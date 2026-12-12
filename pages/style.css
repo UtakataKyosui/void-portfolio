@@ -59,6 +59,8 @@
 }
 
 .starter {
+  position: relative;
+  isolation: isolate;
   width: 1126px;
   max-width: 100%;
   margin: 0 auto;
@@ -68,6 +70,20 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+}
+
+.cursor-bubbles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.starter > :not(.cursor-bubbles) {
+  position: relative;
+  z-index: 1;
 }
 
 body {

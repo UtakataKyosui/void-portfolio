@@ -1,9 +1,11 @@
+import { CursorBubbles } from "@/components/cursor-bubbles";
 import "../src/index.css";
 import "./style.css";
 
 export default function HomePage() {
   return (
     <main className="starter">
+      <CursorBubbles />
       <section id="center" aria-labelledby="welcome-title">
         <div className="hero">
           <img className="base" src="/stack.svg" width="170" height="179" alt="" />
