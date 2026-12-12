@@ -2,6 +2,8 @@
 
 Voidで開発したポートフォリオです。水槽の中で、Smooth ScrollとView Transitionを使ったPortfolioになります。
 
+[サイトの情報設計](design/information-architecture.md) に、追加するページ、各ページの掲載順、公開までに必要な素材をまとめています。
+
 ## 開発
 
 ### デザイン制作で使える Agent Skills
