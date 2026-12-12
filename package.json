@@ -1,0 +1,27 @@
+{
+  "name": "void-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "postinstall": "void prepare"
+  },
+  "dependencies": {
+    "hono": "^4.13.24",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@void/react": "^1.14.0",
+    "oxc-transform-react": "^0.156.0",
+    "typescript": "^7.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.0",
+    "vite-plus": "^1.9.0",
+    "void": "^1.14.0"
+  }
+}
