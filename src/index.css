@@ -132,6 +132,80 @@
   }
 }
 
+.ocean {
+  background:
+    radial-gradient(ellipse 57% 55% at 68% 0%, #79e5f3 0%, #117797 21%, transparent 75%),
+    linear-gradient(#104869, #07273f 35%, #041629 65%, var(--abyss));
+}
+
+/* 水面と光芒を別々に揺らす。光源は本文の右上に寄せる。 */
+.ocean::before,
+.ocean::after {
+  content: "";
+  position: absolute;
+  inset: 0 -5%;
+}
+
+.ocean::before {
+  background: conic-gradient(
+    from 135deg at 66% -9%,
+    transparent 0deg,
+    #8ffaff24 13deg,
+    transparent 16deg 27deg,
+    #afffff45 31deg,
+    transparent 32deg 39deg,
+    #afffff22 42deg,
+    transparent 48deg 51deg,
+    #afffff55 57deg,
+    transparent 59deg,
+    #afffff26 62deg,
+    transparent 67deg 72deg,
+    #afffff40 74deg,
+    transparent 80deg 85deg,
+    #afffff33 89deg,
+    transparent 93deg 360deg
+  );
+  mask-image: linear-gradient(black, transparent 74%);
+  transform-origin: 66% 0;
+}
+
+.ocean::after {
+  height: 22%;
+  background: url("/ripples.svg") center / 100% 100%;
+  mask-image: radial-gradient(ellipse 58% 95% at 66% 0%, black, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ocean::before {
+    animation: light-drift 9s ease-in-out infinite alternate;
+  }
+
+  .ocean::after {
+    animation: surface-drift 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes light-drift {
+  to {
+    transform: skewX(-7deg);
+    opacity: 0.55;
+  }
+}
+
+@keyframes surface-drift {
+  to {
+    transform: translateX(-3%) scaleY(1.15);
+    opacity: 0.6;
+  }
+}
+
+.ocean-bubble {
+  background:
+    radial-gradient(ellipse 12% 8% at 30% 22%, #fff, transparent),
+    radial-gradient(circle at 52% 46%, transparent 50%, #94edff30 61%, #c4ffff88 68%, transparent 71%);
+  box-shadow: inset 1px 2px 2px #c6ffff66, inset -1px -2px 3px #40dcff55;
+}
+
 /* 背景の泡（装飾）。下から上へゆっくり昇る */
 @keyframes bubble-rise {
   /* 泡は画面の下端のすぐ外から始まり、上端の外まで昇って消える */

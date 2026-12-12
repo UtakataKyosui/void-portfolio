@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="180" viewBox="0 0 1200 180" preserveAspectRatio="none">
+  <filter id="water" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".013 .095" numOctaves="3" seed="12"/>
+    <feColorMatrix values="0 0 0 0 .7
+                           0 0 0 0 1
+                           0 0 0 0 1
+                           6 0 0 0 -3.05"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#water)"/>
+</svg>

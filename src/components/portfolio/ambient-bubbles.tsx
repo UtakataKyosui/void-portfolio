@@ -29,31 +29,33 @@ const bubbles = [
   { left: 98, size: 32, duration: 34, delay: -16, desktopOnly: true },
 ] as const;
 
-/** 画面下から上へ昇る装飾用の泡。`prefers-reduced-motion` では非表示にする。 */
+/** 海中の背景。動きを抑える設定では光を静止させ、泡を非表示にする。 */
 export function AmbientBubbles() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden motion-reduce:hidden"
+      className="ocean pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {bubbles.map((bubble, index) => (
-        <span
-          key={index}
-          className={
-            "absolute -bottom-14 animate-bubble-rise rounded-full border border-primary/45 bg-[radial-gradient(circle_at_30%_28%,rgb(255_255_255/55%),rgb(125_244_255/16%)_38%,rgb(0_240_255/6%)_70%,transparent)] shadow-[inset_0_0_8px_rgb(0_240_255/25%)] will-change-transform" +
-            ("desktopOnly" in bubble ? " hidden md:block" : "")
-          }
-          style={
-            {
-              left: `${bubble.left}%`,
-              width: bubble.size,
-              height: bubble.size,
-              "--bubble-duration": `${bubble.duration}s`,
-              animationDelay: `${bubble.delay}s`,
-            } as CSSProperties
-          }
-        />
-      ))}
+      <div className="motion-reduce:hidden">
+        {bubbles.map((bubble, index) => (
+          <span
+            key={index}
+            className={
+              "ocean-bubble absolute -bottom-14 animate-bubble-rise rounded-full" +
+              ("desktopOnly" in bubble ? " hidden md:block" : "")
+            }
+            style={
+              {
+                left: `${bubble.left}%`,
+                width: bubble.size,
+                height: bubble.size,
+                "--bubble-duration": `${bubble.duration}s`,
+                animationDelay: `${bubble.delay}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
     </div>
   );
 }
