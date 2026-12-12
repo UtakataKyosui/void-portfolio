@@ -15,13 +15,65 @@ const MAX_BUBBLES = 60;
 const EMIT_INTERVAL = 60;
 const GPU_BUFFER_USAGE_VERTEX = 0x20;
 const GPU_BUFFER_USAGE_COPY_DST = 0x08;
+const GPU_BUBBLE_TEXTURE_USAGE = 0x16; // COPY_DST | TEXTURE_BINDING | RENDER_ATTACHMENT
+const SPRITE_SIZE = 64;
+const SPRITE_RADIUS = SPRITE_SIZE / 2 - 1;
+const SPRITE_SCALE = SPRITE_SIZE / (SPRITE_RADIUS * 2);
+
+/** .ocean-bubble の透明な中心、水色の縁、左上の反射を両方の描画で使う。 */
+function createBubbleSprite() {
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = SPRITE_SIZE;
+  const context = sprite.getContext("2d");
+  if (!context) {
+    return null;
+  }
+
+  context.translate(SPRITE_SIZE / 2, SPRITE_SIZE / 2);
+  context.scale(SPRITE_RADIUS, SPRITE_RADIUS);
+  context.beginPath();
+  context.arc(0, 0, 1, 0, Math.PI * 2);
+  context.clip();
+
+  const rim = context.createRadialGradient(0.04, -0.08, 0, 0.04, -0.08, Math.hypot(1.04, 1.08));
+  rim.addColorStop(0.5, "#94edff00");
+  rim.addColorStop(0.61, "#94edff30");
+  rim.addColorStop(0.68, "#c4ffff88");
+  rim.addColorStop(0.71, "#c4ffff00");
+  context.fillStyle = rim;
+  context.fillRect(-1, -1, 2, 2);
+
+  const upperRim = context.createRadialGradient(0.07, 0.12, 0.8, 0.07, 0.12, 1.13);
+  upperRim.addColorStop(0, "#c6ffff00");
+  upperRim.addColorStop(1, "#c6ffff66");
+  context.fillStyle = upperRim;
+  context.fillRect(-1, -1, 2, 2);
+
+  const lowerRim = context.createRadialGradient(-0.07, -0.12, 0.76, -0.07, -0.12, 1.13);
+  lowerRim.addColorStop(0, "#40dcff00");
+  lowerRim.addColorStop(1, "#40dcff55");
+  context.fillStyle = lowerRim;
+  context.fillRect(-1, -1, 2, 2);
+
+  context.translate(-0.4, -0.56);
+  context.scale(0.24, 0.16);
+  const reflection = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+  reflection.addColorStop(0, "#fff");
+  reflection.addColorStop(1, "#ffffff00");
+  context.fillStyle = reflection;
+  context.fillRect(-1, -1, 2, 2);
+
+  return sprite;
+}
 
 const shader = `
+@group(0) @binding(0) var bubbleSampler: sampler;
+@group(0) @binding(1) var bubbleTexture: texture_2d<f32>;
+
 struct VertexOutput {
   @builtin(position) position: vec4f,
-  @location(0) local: vec2f,
-  @location(1) radius: f32,
-  @location(2) opacity: f32,
+  @location(0) uv: vec2f,
+  @location(1) opacity: f32,
 }
 
 @vertex
@@ -29,8 +81,7 @@ fn vertexMain(
   @builtin(vertex_index) vertexIndex: u32,
   @location(0) center: vec2f,
   @location(1) extent: vec2f,
-  @location(2) radius: f32,
-  @location(3) opacity: f32,
+  @location(2) opacity: f32,
 ) -> VertexOutput {
   let corners = array<vec2f, 6>(
     vec2f(-1.0, -1.0),
@@ -43,23 +94,14 @@ fn vertexMain(
   let local = corners[vertexIndex];
   var output: VertexOutput;
   output.position = vec4f(center + local * extent, 0.0, 1.0);
-  output.local = local;
-  output.radius = radius;
+  output.uv = local * vec2f(0.5, -0.5) + vec2f(0.5);
   output.opacity = opacity;
   return output;
 }
 
 @fragment
 fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
-  let distance = length(input.local);
-  let antialias = fwidth(distance);
-  let rim = 1.0 - smoothstep(1.0 - antialias, 1.0 + antialias, distance);
-  let fill = 1.0 - smoothstep(0.82, 0.94, distance);
-  let highlightDistance = length(input.local - vec2f(-0.3, -0.3));
-  let highlight = (1.0 - smoothstep(0.12, 0.2, highlightDistance)) * rim;
-  let alpha = max(max(rim * 0.68, fill * 0.12), highlight) * input.opacity;
-  let color = mix(vec3f(0.08, 0.55, 0.66), vec3f(0.8, 0.96, 1.0), highlight);
-  return vec4f(color * alpha, alpha);
+  return textureSample(bubbleTexture, bubbleSampler, input.uv) * input.opacity;
 }
 `;
 
@@ -74,6 +116,11 @@ export function CursorBubbles() {
     if (!gpuCanvas || !fallbackCanvas || !fallbackContext) {
       return;
     }
+    const sprite = createBubbleSprite();
+    if (!sprite) {
+      return;
+    }
+    const bubbleSprite = sprite;
     const activeGpuCanvas = gpuCanvas;
     const activeFallbackCanvas = fallbackCanvas;
     const activeFallbackContext = fallbackContext;
@@ -91,11 +138,13 @@ export function CursorBubbles() {
     let gpuContext: GPUCanvasContext | null = null;
     let device: GPUDevice | null = null;
     let vertexBuffer: GPUBuffer | null = null;
+    let bubbleTexture: GPUTexture | null = null;
+    let bubbleBindGroup: GPUBindGroup | null = null;
     let pipeline: GPURenderPipeline | null = null;
     let gpuReady = false;
     let gpuInitialization: Promise<void> | null = null;
     let gpuFailed = false;
-    const instances = new Float32Array(MAX_BUBBLES * 6);
+    const instances = new Float32Array(MAX_BUBBLES * 5);
 
     function resize() {
       width = window.innerWidth;
@@ -121,30 +170,15 @@ export function CursorBubbles() {
         const age = (now - bubble.start) / bubble.lifetime;
         const x = bubble.x + bubble.drift * age + Math.sin(age * Math.PI * 2) * bubble.radius * 0.4;
         const y = bubble.y - bubble.rise * age;
-        const opacity = bubble.opacity * Math.min(age * 5, 1) * (1 - age);
-
-        activeFallbackContext.beginPath();
-        activeFallbackContext.arc(x, y, bubble.radius, 0, Math.PI * 2);
-        activeFallbackContext.fillStyle = `rgba(87, 205, 225, ${opacity * 0.2})`;
-        activeFallbackContext.fill();
-        activeFallbackContext.strokeStyle = `rgba(21, 153, 183, ${opacity})`;
-        activeFallbackContext.lineWidth = 1;
-        activeFallbackContext.stroke();
-        activeFallbackContext.beginPath();
-        activeFallbackContext.arc(
-          x - bubble.radius * 0.28,
-          y - bubble.radius * 0.28,
-          bubble.radius * 0.28,
-          Math.PI,
-          Math.PI * 1.65,
-        );
-        activeFallbackContext.strokeStyle = `rgba(255, 255, 255, ${opacity})`;
-        activeFallbackContext.stroke();
+        const extent = bubble.radius * SPRITE_SCALE;
+        activeFallbackContext.globalAlpha = bubble.opacity * Math.min(age * 5, 1) * (1 - age);
+        activeFallbackContext.drawImage(bubbleSprite, x - extent, y - extent, extent * 2, extent * 2);
       }
+      activeFallbackContext.globalAlpha = 1;
     }
 
     function drawGpu(now: number) {
-      if (!device || !gpuContext || !vertexBuffer || !pipeline) {
+      if (!device || !gpuContext || !vertexBuffer || !pipeline || !bubbleBindGroup) {
         return;
       }
       for (let index = 0; index < bubbles.length; index += 1) {
@@ -152,17 +186,17 @@ export function CursorBubbles() {
         const age = (now - bubble.start) / bubble.lifetime;
         const x = bubble.x + bubble.drift * age + Math.sin(age * Math.PI * 2) * bubble.radius * 0.4;
         const y = bubble.y - bubble.rise * age;
-        const offset = index * 6;
+        const extent = bubble.radius * SPRITE_SCALE;
+        const offset = index * 5;
         instances[offset] = (x / width) * 2 - 1;
         instances[offset + 1] = 1 - (y / height) * 2;
-        instances[offset + 2] = ((bubble.radius + 1) / width) * 2;
-        instances[offset + 3] = ((bubble.radius + 1) / height) * 2;
-        instances[offset + 4] = bubble.radius;
-        instances[offset + 5] = bubble.opacity * Math.min(age * 5, 1) * (1 - age);
+        instances[offset + 2] = (extent / width) * 2;
+        instances[offset + 3] = (extent / height) * 2;
+        instances[offset + 4] = bubble.opacity * Math.min(age * 5, 1) * (1 - age);
       }
 
       if (bubbles.length) {
-        device.queue.writeBuffer(vertexBuffer, 0, instances, 0, bubbles.length * 6);
+        device.queue.writeBuffer(vertexBuffer, 0, instances, 0, bubbles.length * 5);
       }
       const encoder = device.createCommandEncoder();
       const pass = encoder.beginRenderPass({
@@ -175,9 +209,12 @@ export function CursorBubbles() {
           },
         ],
       });
-      pass.setPipeline(pipeline);
-      pass.setVertexBuffer(0, vertexBuffer);
-      pass.draw(6, bubbles.length);
+      if (bubbles.length) {
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bubbleBindGroup);
+        pass.setVertexBuffer(0, vertexBuffer);
+        pass.draw(6, bubbles.length);
+      }
       pass.end();
       device.queue.submit([encoder.finish()]);
     }
@@ -189,6 +226,9 @@ export function CursorBubbles() {
       activeFallbackCanvas.style.display = "block";
       vertexBuffer?.destroy();
       vertexBuffer = null;
+      bubbleTexture?.destroy();
+      bubbleTexture = null;
+      bubbleBindGroup = null;
       gpuContext?.unconfigure();
       device?.destroy();
       device = null;
@@ -245,9 +285,13 @@ export function CursorBubbles() {
         resize();
         const module = device.createShaderModule({ code: shader });
         const compilation = await module.getCompilationInfo();
+        if (disposed) {
+          return;
+        }
         if (compilation.messages.some((message) => message.type === "error")) {
           throw new Error("WebGPU bubble shader compilation failed");
         }
+        const instanceStride = 5 * Float32Array.BYTES_PER_ELEMENT;
         device.pushErrorScope("validation");
         pipeline = device.createRenderPipeline({
           layout: "auto",
@@ -256,13 +300,12 @@ export function CursorBubbles() {
             entryPoint: "vertexMain",
             buffers: [
               {
-                arrayStride: 24,
+                arrayStride: instanceStride,
                 stepMode: "instance",
                 attributes: [
                   { shaderLocation: 0, offset: 0, format: "float32x2" },
                   { shaderLocation: 1, offset: 8, format: "float32x2" },
                   { shaderLocation: 2, offset: 16, format: "float32" },
-                  { shaderLocation: 3, offset: 20, format: "float32" },
                 ],
               },
             ],
@@ -282,16 +325,37 @@ export function CursorBubbles() {
           },
           primitive: { topology: "triangle-list" },
         });
+        const textureSize = [bubbleSprite.width, bubbleSprite.height];
+        bubbleTexture = device.createTexture({
+          size: textureSize,
+          format: "rgba8unorm",
+          usage: GPU_BUBBLE_TEXTURE_USAGE,
+        });
+        device.queue.copyExternalImageToTexture(
+          { source: bubbleSprite },
+          { texture: bubbleTexture, premultipliedAlpha: true },
+          textureSize,
+        );
+        bubbleBindGroup = device.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: device.createSampler({ magFilter: "linear", minFilter: "linear" }) },
+            { binding: 1, resource: bubbleTexture.createView() },
+          ],
+        });
         const pipelineError = await device.popErrorScope();
         if (pipelineError) {
           throw new Error(pipelineError.message);
         }
         const compilationAfterPipeline = await module.getCompilationInfo();
+        if (disposed) {
+          return;
+        }
         if (compilationAfterPipeline.messages.some((message) => message.type === "error")) {
           throw new Error("WebGPU bubble pipeline compilation failed");
         }
         vertexBuffer = device.createBuffer({
-          size: MAX_BUBBLES * 24,
+          size: MAX_BUBBLES * instanceStride,
           usage: GPU_BUFFER_USAGE_VERTEX | GPU_BUFFER_USAGE_COPY_DST,
         });
         gpuContext.configure({
@@ -352,7 +416,7 @@ export function CursorBubbles() {
         radius: 3 + Math.random() * 9,
         drift: (Math.random() - 0.5) * 35,
         rise: 45 + Math.random() * 65,
-        opacity: 0.35 + Math.random() * 0.35,
+        opacity: 0.65 + Math.random() * 0.3,
         start: now,
         lifetime: 2200 + Math.random() * 1800,
       });
@@ -387,6 +451,7 @@ export function CursorBubbles() {
       disposed = true;
       clear();
       vertexBuffer?.destroy();
+      bubbleTexture?.destroy();
       device?.destroy();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
