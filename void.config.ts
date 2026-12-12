@@ -16,6 +16,8 @@ export default defineConfig({
     title,
     htmlAttrs: { lang: "en" },
     meta: [
+      // HTML の仕様上、charset の値は "utf-8" と書く（lint の "utf8" 推奨は JS 用の表記）
+      // oxlint-disable-next-line unicorn/text-encoding-identifier-case
       { charset: "utf-8" },
       // スマホで画面幅どおりに表示するために必要
       { name: "viewport", content: "width=device-width, initial-scale=1" },
