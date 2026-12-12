@@ -2,7 +2,7 @@
 import { defineConfig } from "void/config";
 import { site } from "./src/content/portfolio";
 
-const title = `${site.brand} — ${site.role}`;
+const title = `${site.name} | ${site.brand}`;
 
 export default defineConfig({
   routing: {
@@ -14,7 +14,7 @@ export default defineConfig({
   // 全ページ共通の <head>。タイトルや説明文は src/content/portfolio.ts の内容に合わせる
   head: {
     title,
-    htmlAttrs: { lang: "en" },
+    htmlAttrs: { lang: "ja" },
     meta: [
       // HTML の仕様上、charset の値は "utf-8" と書く（lint の "utf8" 推奨は JS 用の表記）
       // oxlint-disable-next-line unicorn/text-encoding-identifier-case
@@ -26,6 +26,18 @@ export default defineConfig({
       { property: "og:type", content: "website" },
       { property: "og:title", content: title },
       { property: "og:description", content: site.intro },
+    ],
+    // Google Fonts は CSS の @import だと index.css を読み終えるまで取得が始まらないので、<head> から読む。
+    // 太さは実際に使っているものだけにする（Inter: 本文の 400 と font-medium の 500。
+    // Space Grotesk: h3 の 500、h1・h2 の 600、サイト名の 700）
+    link: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      // フォントファイルは CORS で取得されるので、crossorigin を付けないと接続を使い回せない
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap",
+      },
     ],
   },
 });

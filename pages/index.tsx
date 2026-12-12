@@ -6,11 +6,13 @@ import { SiteHeader } from "@/components/portfolio/site-header";
 import { UnderwaterBackground } from "@/components/portfolio/underwater-background";
 import { WorksSection } from "@/components/portfolio/works-section";
 import { CursorBubbles } from "@/components/cursor-bubbles";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import "../src/index.css";
 
 export default function HomePage() {
   return (
     <>
+      <SmoothScroll />
       <UnderwaterBackground />
       <CursorBubbles />
       <SiteHeader />

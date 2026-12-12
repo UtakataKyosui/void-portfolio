@@ -34,7 +34,7 @@ export function HeroSection() {
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <Button asChild className="min-h-11 px-6">
             <a href="#works">
-              Explore Works
+              作品を見る
               <ArrowDown aria-hidden="true" />
             </a>
           </Button>
@@ -43,7 +43,7 @@ export function HeroSection() {
             variant="outline"
             className="min-h-11 border-primary/40 bg-card px-6 text-foreground backdrop-blur-sm hover:border-primary hover:bg-secondary"
           >
-            <a href="#contact">Get in Touch</a>
+            <a href="#contact">連絡する</a>
           </Button>
         </div>
       </div>

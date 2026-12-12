@@ -1,5 +1,23 @@
 # Agent guidance
 
+## ポートフォリオの情報設計ルール
+
+ページ、導線、掲載内容を変更する前に、[情報設計書](design/information-architecture.md) で対象ページの役割と掲載順を確認する。水中の表現や操作は [デザイン方針](DESIGN.md) に合わせる。サイト構成を変更したら、情報設計書も同じ変更で更新する。
+
+### ページ構成と公開順
+
+- Home `/` は Hero → Selected Works（最大3件）→ Profile の要約 → Contact の順にする。
+- 最初に作品詳細 `/works/{slug}` を作る。冒頭で用途と本人の担当を伝え、完成したもの、課題、判断と実装、結果を紹介する。末尾から連絡先と作品一覧へ進めるようにする。
+- 経歴や仕事の進め方を掲載できたら `/profile` を作る。得意領域から、それを示す作品へリンクする。
+- 代表作以外の公開作品が増えたら `/works` を作り、制作時期の新しい順に並べる。それまでは Home の作品欄を一覧として使う。
+
+### 導線と公開前の確認
+
+- ヘッダー、モバイルメニュー、フッターは Works → Profile → Contact の順に統一する。Works と Profile はそれぞれの公開に合わせて `/#works`、`/#profile` から独立ページへ切り替える。Home の既存アンカーは残す。Contact は全ページから `/#contact` にリンクする。
+- 作品カードは公開済みの詳細へつなぐ。デモやコードは詳細に置く。Home と一覧では [共通の作品データ](src/content/portfolio.ts) を使い、作品名を変えても公開済みの slug は維持する。
+- 詳細を直接開いた場合の戻り先、存在しない作品の 404、モバイルメニューからの移動を確認する。
+- 仮の経歴・実績・SNS は公開しない。問い合わせは実際に届く窓口を使い、フォームは送信成功時だけ完了を表示する。
+
 ## UI and design work
 
 - Read `DESIGN.md` and inspect the existing page and components before changing the interface. Keep the portfolio’s underwater visual direction, established tokens, and interaction patterns unless the user asks for a different direction.
@@ -8,4 +26,4 @@
 - Use `impeccable` for a requested interface critique, audit, polish, or broader redesign. For a focused review, prefer the matching `better-*` skill such as `better-interface`, `better-layout`, `better-motion`, or `better-accessibility`.
 - For interaction details, prefer `emil-design-eng`; use `better-motion`, `threejs-animation`, or `web-motion-view-transitions` when the task is specifically about those areas.
 - The user’s brief and `DESIGN.md` define the project direction. Treat skill advice as guidance and adapt it to the existing code, accessibility needs, and requested scope.
-- Preserve upstream skill references, invocation metadata, and license files when updating imported skills. Their source commits are recorded in `README.md`.
+- Preserve upstream skill references, invocation metadata, and license files when updating imported skills. Their source commits are recorded in `docs/agent-skills.md`.
