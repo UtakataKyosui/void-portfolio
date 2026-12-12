@@ -26,7 +26,7 @@ export function AmbientBubbles() {
         <span
           key={index}
           className={
-            "absolute -bottom-8 animate-bubble-rise rounded-full border border-primary/20 bg-primary/10 will-change-transform" +
+            "absolute -bottom-8 animate-bubble-rise rounded-full border border-primary/30 bg-[radial-gradient(circle_at_30%_30%,rgb(255_255_255/35%),rgb(0_240_255/8%)_60%,transparent)] will-change-transform" +
             ("desktopOnly" in bubble ? " hidden md:block" : "")
           }
           style={

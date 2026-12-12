@@ -134,18 +134,19 @@
 
 /* 背景の泡（装飾）。下から上へゆっくり昇る */
 @keyframes bubble-rise {
+  /* 泡は画面の下端のすぐ外から始まり、上端の外まで昇って消える */
   0% {
-    transform: translate3d(0, 105vh, 0);
+    transform: translate3d(0, 0, 0);
     opacity: 0;
   }
-  15% {
-    opacity: 0.22;
+  12% {
+    opacity: 0.55;
   }
   85% {
-    opacity: 0.14;
+    opacity: 0.35;
   }
   100% {
-    transform: translate3d(12px, -10vh, 0);
+    transform: translate3d(18px, -115vh, 0);
     opacity: 0;
   }
 }
