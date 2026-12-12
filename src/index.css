@@ -206,26 +206,27 @@
   box-shadow: inset 1px 2px 2px #c6ffff66, inset -1px -2px 3px #40dcff55;
 }
 
-/* 背景の泡（装飾）。下から上へゆっくり昇る */
+/* 区間ごとの移動距離を変え、潮に流されながら緩急をつけて昇る。 */
 @keyframes bubble-rise {
-  /* 泡は画面の下端のすぐ外から始まり、上端の外まで昇って消える */
   0% {
     transform: translate3d(0, 0, 0);
     opacity: 0;
   }
-  10% {
+  12% {
     opacity: 0.9;
   }
-  /* 横にゆらぎながら昇る */
-  35% {
-    transform: translate3d(-14px, -40vh, 0);
+  25% {
+    transform: translate3d(var(--sway), var(--launch), 0);
   }
-  65% {
-    transform: translate3d(16px, -75vh, 0);
+  50% {
+    transform: translate3d(var(--counter-sway), -55vh, 0);
+  }
+  75% {
+    transform: translate3d(var(--current), var(--surge), 0);
     opacity: 0.8;
   }
   100% {
-    transform: translate3d(-6px, -120vh, 0);
+    transform: translate3d(var(--sway), calc(-100vh - 9rem), 0);
     opacity: 0;
   }
 }
