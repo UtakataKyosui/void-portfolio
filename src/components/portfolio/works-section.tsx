@@ -12,7 +12,7 @@ export function WorksSection() {
       <SectionHeading
         id="works-heading"
         title="Selected Works"
-        description="Recent systems, interfaces, and interactive experiments."
+        description="npm や crates.io で公開しているライブラリと、日々の開発のためのツール。"
       />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {projects.map((project) => (
