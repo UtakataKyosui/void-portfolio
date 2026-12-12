@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/portfolio/site-footer";
 import { SiteHeader } from "@/components/portfolio/site-header";
 import { UnderwaterBackground } from "@/components/portfolio/underwater-background";
 import { CursorBubbles } from "@/components/cursor-bubbles";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import "../src/index.css";
 
 /**
@@ -13,6 +14,7 @@ import "../src/index.css";
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <SmoothScroll />
       <UnderwaterBackground />
       <CursorBubbles />
       <SiteHeader />

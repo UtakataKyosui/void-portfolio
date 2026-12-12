@@ -130,6 +130,29 @@
       scroll-behavior: auto;
     }
   }
+
+  /* ページ内リンクで移動先の見出しへフォーカスを移すとき、セクション全体に枠を出さない */
+  main[tabindex="-1"]:focus,
+  section[tabindex="-1"]:focus {
+    outline: none;
+  }
+}
+
+/*
+ * スムーススクロール（SmoothScroll が html に .lenis を付ける）。lenis/dist/lenis.css から必要な指定だけを取り込む。
+ * 停止中の overflow: clip は入れない。メニューを開いたときの背面の固定は Radix の Sheet が行う。
+ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
 .ocean {
