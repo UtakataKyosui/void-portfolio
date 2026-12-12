@@ -175,6 +175,17 @@
   mask-image: radial-gradient(ellipse 42% 87% at 66% 0%, black, transparent);
 }
 
+.ocean:has(.underwater-background canvas)::before,
+.ocean:has(.underwater-background canvas)::after {
+  display: none;
+}
+
+.underwater-background canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .ocean::before {
     animation: light-drift 9s ease-in-out infinite alternate;

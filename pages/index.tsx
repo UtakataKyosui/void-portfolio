@@ -1,9 +1,9 @@
-import { AmbientBubbles } from "@/components/portfolio/ambient-bubbles";
 import { ContactSection } from "@/components/portfolio/contact-section";
 import { HeroSection } from "@/components/portfolio/hero-section";
 import { ProfileSection } from "@/components/portfolio/profile-section";
 import { SiteFooter } from "@/components/portfolio/site-footer";
 import { SiteHeader } from "@/components/portfolio/site-header";
+import { UnderwaterBackground } from "@/components/portfolio/underwater-background";
 import { WorksSection } from "@/components/portfolio/works-section";
 import { CursorBubbles } from "@/components/cursor-bubbles";
 import "../src/index.css";
@@ -11,7 +11,7 @@ import "../src/index.css";
 export default function HomePage() {
   return (
     <>
-      <AmbientBubbles />
+      <UnderwaterBackground />
       <CursorBubbles />
       <SiteHeader />
       <main

@@ -21,7 +21,7 @@ function randomizePath(bubble: HTMLElement) {
   style.setProperty("--surge", `${between(-98, -64)}vh`);
 }
 
-/** 海中の背景。乱数はマウント後に生成し、SSR と初回描画を一致させる。 */
+/** 海中を昇る泡。乱数はマウント後に生成し、SSR と初回描画を一致させる。 */
 export function AmbientBubbles() {
   const layer = useRef<HTMLDivElement>(null);
 
@@ -37,19 +37,17 @@ export function AmbientBubbles() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="ocean pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div ref={layer} className="motion-reduce:hidden">
-        {Array.from({ length: DESKTOP_COUNT }, (_, index) => (
-          <span
-            key={index}
-            className={
-              "ocean-bubble absolute -bottom-18 animate-bubble-rise rounded-full" +
-              (index >= MOBILE_COUNT ? " hidden md:block" : "")
-            }
-            onAnimationIteration={(event) => randomizePath(event.currentTarget)}
-          />
-        ))}
-      </div>
+    <div ref={layer} className="absolute inset-0 z-20 motion-reduce:hidden">
+      {Array.from({ length: DESKTOP_COUNT }, (_, index) => (
+        <span
+          key={index}
+          className={
+            "ocean-bubble absolute -bottom-18 animate-bubble-rise rounded-full" +
+            (index >= MOBILE_COUNT ? " hidden md:block" : "")
+          }
+          onAnimationIteration={(event) => randomizePath(event.currentTarget)}
+        />
+      ))}
     </div>
   );
 }
