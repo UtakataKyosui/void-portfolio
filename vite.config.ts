@@ -24,5 +24,5 @@ export default defineConfig({
       ".agents/**",
     ],
   },
-  plugins: [tailwindcss(), voidPlugin(), voidReact({ react: { compiler: true } })],
+  plugins: [tailwindcss(), voidPlugin(), voidReact({ react: { compiler: true }, viewTransitions: true })],
 });

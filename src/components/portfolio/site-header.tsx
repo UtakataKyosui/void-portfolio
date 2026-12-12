@@ -24,10 +24,14 @@ function Brand() {
 /** 上部ナビゲーション。モバイルはシート形式のメニュー、md 以上はインライン表示。 */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 w-full bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/60">
+    <header
+      className="sticky top-0 z-50 w-full bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/60"
+      // ページの移動中もヘッダーを作品カードより手前に保つため、独立した要素として扱う
+      style={{ viewTransitionName: "site-header" }}
+    >
       <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-4 py-2 md:px-6 md:py-3">
         <a
-          href="#top"
+          href="/#top"
           className="flex min-h-11 items-center rounded-lg px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <Brand />

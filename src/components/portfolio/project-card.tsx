@@ -1,4 +1,6 @@
+import { Link } from "@void/react";
 import { ArrowUpRight } from "lucide-react";
+import { routeUrl } from "void/routes";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Project } from "@/content/portfolio";
+import { workTransitionNames } from "@/lib/view-transition";
 
 type ProjectCardProps = {
   project: Project;
@@ -19,8 +22,14 @@ type ProjectCardProps = {
 };
 
 export function ProjectCard({ project, imageSrc }: ProjectCardProps) {
+  const transitionNames = workTransitionNames(project.slug);
+
   return (
-    <Card className="h-full gap-0 overflow-hidden border-border bg-card py-0 backdrop-blur-md transition-colors hover:border-primary/40">
+    <Card
+      className="h-full gap-0 overflow-hidden border-border bg-card py-0 backdrop-blur-md transition-colors hover:border-primary/40"
+      // 詳細ページの本文の枠と同じ名前。カードが広がって詳細ページになるように見せる
+      style={{ viewTransitionName: transitionNames.card }}
+    >
       {/* サムネイルはモバイルのみ。画像が未設定の間、広い画面ではテキストだけのカードにする */}
       <div
         className={
@@ -39,7 +48,16 @@ export function ProjectCard({ project, imageSrc }: ProjectCardProps) {
 
       <CardHeader className="gap-2 px-5 pt-5 sm:px-6 md:pt-6">
         <CardTitle className="text-2xl font-medium">
-          <h3>{project.title}</h3>
+          {/* 幅を文字に合わせ、詳細ページの見出しへ拡大するときに文字の比率を保つ */}
+          <h3 className="w-fit" style={{ viewTransitionName: transitionNames.title }}>
+            <Link
+              href={routeUrl("/works/[slug]", { params: { slug: project.slug } })}
+              prefetch
+              className="rounded-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {project.title}
+            </Link>
+          </h3>
         </CardTitle>
         <CardDescription className="text-base leading-relaxed">
           {project.description}

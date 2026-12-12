@@ -277,3 +277,48 @@ html.lenis body {
 .cursor-bubbles-gpu {
   display: none;
 }
+
+/*
+ * View Transition（作品カード ⇄ 作品の詳細ページ）
+ * Void の Link による移動は document.startViewTransition（vite.config.ts の viewTransitions）で、
+ * ページの再読み込みを伴う移動（ヘッダーのリンクなど）は @view-transition で同じ演出にする。
+ * 作品カードと詳細ページには同じ view-transition-name を付けている（src/lib/view-transition.ts）。
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* 水中で漂うように、ゆっくり動き出して静かに止まる */
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/*
+ * ページ全体は短めのクロスフェードにする。水中の背景はレイアウトに置いていて移動の前後で同じ絵になるため、
+ * ここに含めたまま重ねても色は変わらない。背景だけに名前を付けると全体より手前に描かれ、
+ * 背景の抜けたページ全体の画面（body の単色のグラデーション）が見えてしまうので名前は付けない。
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+
+/* ヘッダーは移動の前後で同じ位置にあるため、重ねて薄くせずそのまま見せる */
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
