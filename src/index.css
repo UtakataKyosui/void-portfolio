@@ -1,8 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* 水槽テーマはダーク専用。shadcn/ui の dark: バリアントを常に有効にする */
+@custom-variant dark (&);
 
 @theme inline {
   --color-background: var(--background);
@@ -43,73 +45,121 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-abyss: var(--abyss);
+  --color-glow: var(--glow);
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-heading: "Space Grotesk", "Inter", ui-sans-serif, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --animate-bubble-rise: bubble-rise var(--bubble-duration, 28s) linear infinite;
 }
 
+/*
+ * 水槽テーマ（Stitch「Aquatic Developer Portfolio」のモバイルデザインがベース）
+ * 背景は水面の明るい青から深海の黒へ。シアンはリンク・強調・フォーカスだけに使う。
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: dark;
+  --radius: 0.75rem;
+  --glow: #172a45;
+  --abyss: #020813;
+  --background: #0d1515;
+  --foreground: #ffffff;
+  --card: oklch(0.2 0.012 200 / 60%);
+  --card-foreground: #ffffff;
+  --popover: #151d1e;
+  --popover-foreground: #ffffff;
+  --primary: #00f0ff;
+  --primary-foreground: #00363a;
+  --secondary: #232b2c;
+  --secondary-foreground: #dce4e5;
+  --muted: #232b2c;
+  --muted-foreground: #b9cacb;
+  --accent: #232b2c;
+  --accent-foreground: #ffffff;
+  --destructive: #ffb4ab;
+  --border: #3b494b66;
+  --input: #3b494b99;
+  --ring: #00f0ff;
+  --chart-1: #00f0ff;
+  --chart-2: #7df4ff;
+  --chart-3: #b9c7e4;
+  --chart-4: #fed639;
+  --chart-5: #ffb4ab;
+  --sidebar: #151d1e;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #00f0ff;
+  --sidebar-primary-foreground: #00363a;
+  --sidebar-accent: #232b2c;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #3b494b66;
+  --sidebar-ring: #00f0ff;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html {
+    background-color: var(--abyss);
+  }
+
+  /* グラデーションはページ全体の高さに合わせる。スクロールするほど深く暗くなる */
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    min-height: 100dvh;
+    background-image: linear-gradient(to bottom, var(--glow), var(--background) 45%, var(--abyss));
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+
+  ::selection {
+    background: oklch(0.85 0.13 200 / 25%);
+    color: #dbfcff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* 背景の泡（装飾）。下から上へゆっくり昇る */
+@keyframes bubble-rise {
+  0% {
+    transform: translate3d(0, 105vh, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.22;
+  }
+  85% {
+    opacity: 0.14;
+  }
+  100% {
+    transform: translate3d(12px, -10vh, 0);
+    opacity: 0;
+  }
+}
+
+/* カーソル追従の泡（CursorBubbles が使う）。コンテンツの背面に固定する */
+.cursor-bubbles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cursor-bubbles-gpu {
+  display: none;
 }
