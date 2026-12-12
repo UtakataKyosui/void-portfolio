@@ -18,6 +18,8 @@ export default defineConfig({
       "**/.void/**",
       "**/.wrangler/**",
       "**/.cloudflare/**",
+      // shadcn/ui が生成するファイル。CLI で再生成されるため lint 対象外にする
+      "src/components/ui/**",
     ],
   },
   plugins: [tailwindcss(), voidPlugin(), voidReact({ react: { compiler: true } })],
