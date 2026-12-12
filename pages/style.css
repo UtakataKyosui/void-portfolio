@@ -81,6 +81,10 @@
   pointer-events: none;
 }
 
+.cursor-bubbles-gpu {
+  display: none;
+}
+
 .starter > :not(.cursor-bubbles) {
   position: relative;
   z-index: 1;
