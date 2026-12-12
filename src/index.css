@@ -139,14 +139,19 @@
     transform: translate3d(0, 0, 0);
     opacity: 0;
   }
-  12% {
-    opacity: 0.55;
+  10% {
+    opacity: 0.9;
   }
-  85% {
-    opacity: 0.35;
+  /* 横にゆらぎながら昇る */
+  35% {
+    transform: translate3d(-14px, -40vh, 0);
+  }
+  65% {
+    transform: translate3d(16px, -75vh, 0);
+    opacity: 0.8;
   }
   100% {
-    transform: translate3d(18px, -115vh, 0);
+    transform: translate3d(-6px, -120vh, 0);
     opacity: 0;
   }
 }
