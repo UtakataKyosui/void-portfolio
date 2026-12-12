@@ -8,4 +8,4 @@
 - Use `impeccable` for a requested interface critique, audit, polish, or broader redesign. For a focused review, prefer the matching `better-*` skill such as `better-interface`, `better-layout`, `better-motion`, or `better-accessibility`.
 - For interaction details, prefer `emil-design-eng`; use `better-motion`, `threejs-animation`, or `web-motion-view-transitions` when the task is specifically about those areas.
 - The user’s brief and `DESIGN.md` define the project direction. Treat skill advice as guidance and adapt it to the existing code, accessibility needs, and requested scope.
-- Preserve upstream skill references, invocation metadata, and license files when updating imported skills. Their source commits are recorded in `README.md`.
+- Preserve upstream skill references, invocation metadata, and license files when updating imported skills. Their source commits are recorded in `docs/agent-skills.md`.
