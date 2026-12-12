@@ -2,7 +2,7 @@
 import { defineConfig } from "void/config";
 import { site } from "./src/content/portfolio";
 
-const title = `${site.brand} — ${site.role}`;
+const title = `${site.name} | ${site.brand}`;
 
 export default defineConfig({
   routing: {
@@ -14,7 +14,7 @@ export default defineConfig({
   // 全ページ共通の <head>。タイトルや説明文は src/content/portfolio.ts の内容に合わせる
   head: {
     title,
-    htmlAttrs: { lang: "en" },
+    htmlAttrs: { lang: "ja" },
     meta: [
       // HTML の仕様上、charset の値は "utf-8" と書く（lint の "utf8" 推奨は JS 用の表記）
       // oxlint-disable-next-line unicorn/text-encoding-identifier-case
