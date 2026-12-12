@@ -95,6 +95,7 @@ export function CursorBubbles() {
     let gpuReady = false;
     let gpuInitialization: Promise<void> | null = null;
     let gpuFailed = false;
+    const instances = new Float32Array(MAX_BUBBLES * 6);
 
     function resize() {
       width = window.innerWidth;
@@ -146,7 +147,6 @@ export function CursorBubbles() {
       if (!device || !gpuContext || !vertexBuffer || !pipeline) {
         return;
       }
-      const instances = new Float32Array(bubbles.length * 6);
       for (let index = 0; index < bubbles.length; index += 1) {
         const bubble = bubbles[index];
         const age = (now - bubble.start) / bubble.lifetime;
@@ -161,8 +161,8 @@ export function CursorBubbles() {
         instances[offset + 5] = bubble.opacity * Math.min(age * 5, 1) * (1 - age);
       }
 
-      if (instances.length) {
-        device.queue.writeBuffer(vertexBuffer, 0, instances);
+      if (bubbles.length) {
+        device.queue.writeBuffer(vertexBuffer, 0, instances, 0, bubbles.length * 6);
       }
       const encoder = device.createCommandEncoder();
       const pass = encoder.beginRenderPass({
