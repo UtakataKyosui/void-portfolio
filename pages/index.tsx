@@ -1,3 +1,4 @@
+import "../src/index.css";
 import "./style.css";
 
 export default function HomePage() {

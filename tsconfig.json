@@ -7,6 +7,10 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "void/routes": ["./.void/routes.d.ts"]
+    },
     "types": ["void/env"],
     "jsx": "react-jsx"
   },

@@ -13,6 +13,16 @@ npm run dev
 
 ブラウザで表示されたURLを開いてください。Reactのページは `pages/` に配置し、VoidのAPIルートは `routes/` に追加できます。
 
+## UIコンポーネント
+
+Tailwind CSSとshadcn/uiを設定済みです。コンポーネントは次のコマンドで追加できます。
+
+```sh
+npx shadcn add button
+```
+
+`components.json` と `@/*` エイリアスにより、生成先はルーティング対象外の `src/components/ui/` です。`@/components/ui/button` のようにインポートできます。共通スタイルは `src/index.css` にあります。新しいページでもこのスタイルシートを読み込んでください。
+
 ```sh
 npm run build
 ```
