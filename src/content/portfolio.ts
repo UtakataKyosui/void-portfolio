@@ -15,13 +15,16 @@ export const site = {
   copyright: "© 2026 UtakataKyosui",
 } as const;
 
+// 作品の詳細ページからも戻れるよう、トップページのパスを付けておく
 export const navItems = [
-  { label: "Works", href: "#works" },
-  { label: "Profile", href: "#profile" },
-  { label: "Contact", href: "#contact" },
+  { label: "Works", href: "/#works" },
+  { label: "Profile", href: "/#profile" },
+  { label: "Contact", href: "/#contact" },
 ] as const;
 
 export type Project = {
+  /** 詳細ページの URL（/works/<slug>）と View Transition の名前に使う。リポジトリ名を小文字にしたもの */
+  slug: string;
   title: string;
   description: string;
   tags: ReadonlyArray<string>;
@@ -32,6 +35,7 @@ export type Project = {
 // TODO(#14): 載せる作品の数と並び順は未定。今は下書きの8件をすべて並べている。
 export const projects: ReadonlyArray<Project> = [
   {
+    slug: "zenn-book-studio",
     title: "Zenn Book Studio",
     description:
       "Zennの記事と本をWYSIWYGで編集し、同じMarkdownからZennの表示と技術書典向けの本文PDFを確認できるCMS。Cloudflare Workers版とMCPサーバーも用意し、4つのパッケージをnpmで公開しています。",
@@ -40,6 +44,7 @@ export const projects: ReadonlyArray<Project> = [
     linkLabel: "リポジトリを見る",
   },
   {
+    slug: "utakata-ui",
     title: "Utakata-UI",
     description:
       "Lism CSSとBase UIを基盤にした、ReactとTypeScript向けのUIフレームワーク。アクセシビリティを標準で組み込み、AIも仕様どおりに実装できるよう公開仕様をまとめています。",
@@ -48,6 +53,7 @@ export const projects: ReadonlyArray<Project> = [
     linkLabel: "リポジトリを見る",
   },
   {
+    slug: "entities-models",
     title: "entities-models",
     description:
       "持ち物・服・定期タスク・支出予定を扱うTypeScriptのドメインモデル集。純粋関数とResultで業務ルールをアプリから切り離し、6パッケージをnpmで公開しています。",
@@ -56,6 +62,7 @@ export const projects: ReadonlyArray<Project> = [
     linkLabel: "リポジトリを見る",
   },
   {
+    slug: "gearmesh",
     title: "gear-mesh",
     description:
       "Rustの型にderiveを付けるだけで、TypeScriptの型定義とバリデーション、Zodスキーマを生成するクレート。crates.ioで公開しています。",
@@ -65,6 +72,7 @@ export const projects: ReadonlyArray<Project> = [
   },
   {
     // TODO(#14): 表示名は未定（リポジトリ名は vercel-container-rust-backend-server）
+    slug: "vercel-container-rust-backend-server",
     title: "生活タスク管理アプリ（仮称）",
     description:
       "タスクごとに必要な持ち物と前提タスクを登録し、準備が整うまで完了できないようにしたRust製のWebアプリ。Google連携とMCPエンドポイントを備え、Vercelのコンテナで動かしています。",
@@ -73,6 +81,7 @@ export const projects: ReadonlyArray<Project> = [
     linkLabel: "リポジトリを見る",
   },
   {
+    slug: "utakata-cc-mod",
     title: "utakata-cc-mod",
     description:
       "Claude Codeの動作をカスタマイズする28個のプラグイン集。タスク分解とSubAgentへの委譲、別エージェントによる差分レビューなどを組み合わせて使えます。",
@@ -81,6 +90,7 @@ export const projects: ReadonlyArray<Project> = [
     linkLabel: "リポジトリを見る",
   },
   {
+    slug: "gh-pj-synker",
     title: "gh-pj-synker",
     description:
       "条件を満たしたIssueとPull RequestだけをGitHub Projectsに追加するGitHub CLIの拡張機能。ローカルでもGitHub Actionsでも同じ設定で動きます。",
@@ -89,6 +99,7 @@ export const projects: ReadonlyArray<Project> = [
     linkLabel: "リポジトリを見る",
   },
   {
+    slug: "utakata-my-gas-ts",
     title: "utakata-my-gas-ts",
     description:
       "GmailとGoogleカレンダーの定型作業を、TypeScriptで書いたGoogle Apps Scriptで自動化。ビルド・テスト・CIは1つのリポジトリで共通にしています。",
@@ -97,6 +108,11 @@ export const projects: ReadonlyArray<Project> = [
     linkLabel: "リポジトリを見る",
   },
 ];
+
+/** slug に対応する作品。見つからなければ undefined */
+export function findProject(slug: string) {
+  return projects.find((project) => project.slug === slug);
+}
 
 export const profile = {
   // TODO(#14): 自己紹介は作品の内容から書いた仮の文。経歴や所属は本人の言葉で書き直す

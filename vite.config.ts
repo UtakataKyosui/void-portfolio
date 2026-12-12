@@ -22,5 +22,5 @@ export default defineConfig({
       "src/components/ui/**",
     ],
   },
-  plugins: [tailwindcss(), voidPlugin(), voidReact({ react: { compiler: true } })],
+  plugins: [tailwindcss(), voidPlugin(), voidReact({ react: { compiler: true }, viewTransitions: true })],
 });
