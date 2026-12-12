@@ -21,19 +21,32 @@ export function ContactSection() {
   }
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="flex scroll-mt-20 flex-col gap-6">
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="grid scroll-mt-20 grid-cols-1 gap-6 md:grid-cols-12 md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-6"
+    >
+      {/* モバイルは 見出し → フォーム → SNS の縦並び。md 以上は左に見出しと SNS、右にフォーム */}
       <SectionHeading
         id="contact-heading"
         title="Contact"
         description="Have a project in mind or want to discuss systems architecture? Send a note below."
+        className="md:col-span-5 md:col-start-1 md:row-start-1"
       />
 
-      <Card className="border-border bg-card backdrop-blur-md">
-        <CardContent className="px-5 sm:px-6">
+      <Card className="border-border bg-card backdrop-blur-md md:col-span-7 md:col-start-6 md:row-span-2 md:row-start-1">
+        <CardContent className="px-5 sm:px-6 md:px-8">
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" required autoComplete="name" placeholder="Ada Lovelace" className="min-h-11" />
+              <Input
+                id="name"
+                name="name"
+                required
+                autoComplete="name"
+                placeholder="Ada Lovelace"
+                className="min-h-11"
+              />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>
@@ -70,7 +83,10 @@ export function ContactSection() {
         </CardContent>
       </Card>
 
-      <ul className="flex flex-wrap items-center gap-3" aria-label="Social links">
+      <ul
+        className="flex flex-wrap items-center gap-3 md:col-span-5 md:col-start-1 md:row-start-2 md:self-start"
+        aria-label="Social links"
+      >
         {socials.map((social) => (
           <li key={social.label}>
             <Button

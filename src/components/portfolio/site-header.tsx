@@ -25,7 +25,7 @@ function Brand() {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 w-full bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/60">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-2">
+      <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-4 py-2 md:px-6 md:py-3">
         <a
           href="#top"
           className="flex min-h-11 items-center rounded-lg px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -33,7 +33,7 @@ export function SiteHeader() {
           <Brand />
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-2 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
           {navItems.map((item) => (
             <Button key={item.href} asChild variant="ghost" className="min-h-11 px-4">
               <a href={item.href}>{item.label}</a>

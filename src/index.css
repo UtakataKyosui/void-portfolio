@@ -103,11 +103,15 @@
     scroll-behavior: smooth;
   }
 
+  html {
+    background-color: var(--abyss);
+  }
+
+  /* グラデーションはページ全体の高さに合わせる。スクロールするほど深く暗くなる */
   body {
     @apply bg-background font-sans text-foreground antialiased;
     min-height: 100dvh;
     background-image: linear-gradient(to bottom, var(--glow), var(--background) 45%, var(--abyss));
-    background-attachment: fixed;
   }
 
   h1,

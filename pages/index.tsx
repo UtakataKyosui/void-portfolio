@@ -14,7 +14,10 @@ export default function HomePage() {
       <AmbientBubbles />
       <CursorBubbles />
       <SiteHeader />
-      <main id="top" className="relative z-10 mx-auto flex max-w-3xl flex-col gap-20 px-4 pt-12 pb-20 sm:gap-28 sm:px-6">
+      <main
+        id="top"
+        className="relative z-10 mx-auto flex max-w-[1120px] flex-col gap-20 px-4 pt-12 pb-20 sm:gap-28 sm:px-6 lg:pt-16 lg:pb-28"
+      >
         <HeroSection />
         <WorksSection />
         <ProfileSection />
