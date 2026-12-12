@@ -1,8 +1,7 @@
 import type { CSSProperties } from "react";
 
 // 大きさ・位置・速度・開始タイミングをあえて不揃いにして、規則的な列に見えないようにする。
-// 同時に表示する数には上限を設ける。モバイルは 16 個、md 以上は 24 個までにして描画負荷を抑える。
-const bubbles = [
+const foregroundBubbles = [
   { left: 5, size: 14, duration: 24, delay: 0 },
   { left: 12, size: 34, duration: 33, delay: -9 },
   { left: 21, size: 10, duration: 19, delay: -4 },
@@ -29,6 +28,20 @@ const bubbles = [
   { left: 98, size: 32, duration: 34, delay: -16, desktopOnly: true },
 ] as const;
 
+// 遠景の細かな泡。SSR とブラウザで同じ配置になるよう固定の数列を使う。
+const smallBubbles = Array.from({ length: 120 }, (_, index) => {
+  const duration = 16 + ((index * 7) % 23);
+  return {
+    left: (index * 61.803) % 100,
+    size: 3 + ((index * 5) % 9),
+    duration,
+    delay: -duration * (((index * 37) % 121) / 121),
+    desktopOnly: index >= 48,
+  };
+});
+
+const bubbles = [...foregroundBubbles, ...smallBubbles];
+
 /** 海中の背景。動きを抑える設定では光を静止させ、泡を非表示にする。 */
 export function AmbientBubbles() {
   return (
@@ -42,7 +55,7 @@ export function AmbientBubbles() {
             key={index}
             className={
               "ocean-bubble absolute -bottom-14 animate-bubble-rise rounded-full" +
-              ("desktopOnly" in bubble ? " hidden md:block" : "")
+              ("desktopOnly" in bubble && bubble.desktopOnly ? " hidden md:block" : "")
             }
             style={
               {

@@ -134,8 +134,8 @@
 
 .ocean {
   background:
-    radial-gradient(ellipse 57% 55% at 68% 0%, #79e5f3 0%, #117797 21%, transparent 75%),
-    linear-gradient(#104869, #07273f 35%, #041629 65%, var(--abyss));
+    radial-gradient(ellipse 43% 46% at 68% 0%, #67cddd, #0c516e 19%, transparent 74%),
+    linear-gradient(#06243b, #031225 32%, #010918 62%, #01040c);
 }
 
 /* 水面と光芒を別々に揺らす。光源は本文の右上に寄せる。 */
@@ -165,14 +165,14 @@
     #afffff33 89deg,
     transparent 93deg 360deg
   );
-  mask-image: linear-gradient(black, transparent 74%);
+  mask-image: linear-gradient(black, #0007 33%, transparent 80%);
   transform-origin: 66% 0;
 }
 
 .ocean::after {
   height: 22%;
   background: url("/ripples.svg") center / 100% 100%;
-  mask-image: radial-gradient(ellipse 58% 95% at 66% 0%, black, transparent);
+  mask-image: radial-gradient(ellipse 42% 87% at 66% 0%, black, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
