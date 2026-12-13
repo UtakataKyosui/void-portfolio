@@ -45,6 +45,22 @@ export type Consultation = {
   draft: Action | null;
 };
 
+/** Notion データベースのページ。id はハイフンなし小文字 32 桁 */
+export type ArticleOption = { id: string; title: string; published: boolean };
+export type ArticlesResult = {
+  pages: Array<ArticleOption>;
+  /** 一覧が先頭 100 件までで、残りがあるとき true */
+  truncated: boolean;
+  works: Array<{ slug: string; title: string; pageId: string | null }>;
+};
+
+export type ArticleWork = ArticlesResult["works"][number];
+
+/** 作品に紐づいているページを一覧から探す。一覧にない（先頭 100 件の外など）ときは null */
+export function linkedPage(work: ArticleWork, pages: ReadonlyArray<ArticleOption>) {
+  return pages.find((page) => page.id === work.pageId) ?? null;
+}
+
 // External JSON fields remain unknown until each consumer checks the fields it uses.
 // oxlint-disable-next-line quality/no-unsafe-dictionary-type
 export type JsonRecord = Record<string, unknown>;

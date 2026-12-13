@@ -2,16 +2,20 @@ import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
 import { findProject, site } from "@/content/portfolio";
+import { hasReadableArticle } from "@/lib/article-page";
+import { articleSources } from "@/lib/article-sources";
 
 export type Props = InferProps<typeof loader>;
 
-export const loader = defineHandler((c) => {
+export const loader = defineHandler(async (c) => {
   const project = findProject(c.req.param("slug") ?? "");
   // 存在しない作品には作品一覧へ戻れる 404 ページを表示する。
   if (!project) {
     return c.notFound();
   }
-  return { project };
+  // 記事を表示できる作品だけ「記事を読む」を出す。取得に失敗しても詳細は表示する
+  const hasArticle = await hasReadableArticle(project.slug, articleSources(c.env));
+  return { project, hasArticle };
 });
 
 export const head = defineHead<Props>((_c, { project }) => {

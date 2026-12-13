@@ -11,6 +11,9 @@ import {
   validToken,
 } from "./auth";
 import type { Config, DashboardEnv } from "./auth";
+import { articleOverview, linkArticle, notionRateLimit, unlinkArticle } from "./articles";
+import { ArticleLinkStore } from "../article-links";
+import type { ArticleConfig } from "../notion-article";
 import { consult } from "./consult";
 import type { Model } from "./consult";
 import {
@@ -200,11 +203,19 @@ async function updateRun(
   return json(presentRun(run));
 }
 
+function articleLinks(env: DashboardEnv) {
+  if (!env.DB) {
+    throw new DashboardError("not_configured", 503);
+  }
+  return new ArticleLinkStore(env.DB);
+}
+
 export async function dashboardApi(
   request: Request,
   env: DashboardEnv & { AI?: Model },
   fetcher: Fetch = fetch,
   now = Date.now,
+  notion: ArticleConfig = {},
 ) {
   try {
     const route = new URL(request.url).pathname.slice(apiPrefix.length);
@@ -239,6 +250,9 @@ export async function dashboardApi(
     if (!(await config.store.rate(`${key}:${session.user_id}`, now(), key === "chat" ? 8 : 30))) {
       throw new DashboardError("rate_limited", 429);
     }
+    // Notion を呼ぶ操作は、通常の上限とは別の枠で制限する
+    const allowNotion = () =>
+      config.store.rate(`notion:${session.user_id}`, now(), notionRateLimit);
     const input = await jsonBody(request);
     switch (route) {
       case "chat":
@@ -255,6 +269,12 @@ export async function dashboardApi(
         return await execute(request, input, config, session, fetcher, now);
       case "run":
         return await updateRun(input, config, session, fetcher, now);
+      case "articles":
+        return json(await articleOverview(notion, articleLinks(env), now(), allowNotion));
+      case "article-link":
+        return json(await linkArticle(input, notion, articleLinks(env), now(), allowNotion));
+      case "article-unlink":
+        return json(await unlinkArticle(input, articleLinks(env)));
       case "history": {
         await config.store.expireRuns(session.user_id, now());
         return json({ runs: await config.store.history(session.user_id) });

@@ -5,8 +5,12 @@ import { configFor, digest, getSession } from "./auth";
 import { gemma } from "./consult";
 import type { Model } from "./consult";
 import type { Fetch } from "./github";
+import { clearArticleListCache } from "./articles";
 import { dashboardApi } from "./service";
-import type { Action, Consultation, Review, Run } from "./shared";
+import { linkedPage } from "./shared";
+import type { Action, ArticlesResult, Consultation, Review, Run } from "./shared";
+import type { ArticleConfig } from "../notion-article";
+import { clearArticleCache } from "../notion-article";
 import type { DashboardDb } from "./store";
 
 const origin = "https://dashboard.example.test";
@@ -51,6 +55,50 @@ const migrations = readdirSync(migrationDir)
   .filter((name) => name.endsWith(".sql"))
   .sort()
   .map((name) => readFileSync(new URL(name, migrationDir), "utf8"));
+
+const notionToken = "secret-notion-token";
+const notionDatabase = "0123456789abcdef0123456789abcdef";
+const otherDatabase = "fedcba9876543210fedcba9876543210";
+const pageIds = {
+  published: "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+  draft: "b1b2c3d4e5f60718293a4b5c6d7e8f90",
+  stranger: "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+  second: "d1b2c3d4e5f60718293a4b5c6d7e8f90",
+};
+
+function notionPage(id: string, title: string, published: boolean, database = notionDatabase) {
+  return {
+    id,
+    archived: false,
+    last_edited_time: "2026-12-01T00:00:00.000Z",
+    parent: { type: "database_id", database_id: database },
+    properties: {
+      タイトル: { type: "title", title: [{ plain_text: title }] },
+      公開: { type: "checkbox", checkbox: published },
+    },
+  };
+}
+
+const notionPages = [
+  notionPage(pageIds.published, "公開記事", true),
+  notionPage(pageIds.draft, "下書き", false),
+  notionPage(pageIds.stranger, "別のデータベース", true, otherDatabase),
+  notionPage(pageIds.second, "二つ目の記事", true),
+];
+
+type NotionMock = (url: string, init?: RequestInit) => Response;
+let notionRoutes: NotionMock = () => new Response(null, { status: 500 });
+const defaultNotion: NotionMock = (url, init) => {
+  const { pathname } = new URL(url);
+  if (pathname === `/v1/databases/${notionDatabase}/query` && init?.method === "POST") {
+    return Response.json({
+      results: notionPages.slice(0, 2).concat(notionPages[3] ?? []),
+      has_more: false,
+    });
+  }
+  const page = notionPages.find((item) => pathname === `/v1/pages/${item.id}`);
+  return page ? Response.json(page) : new Response(null, { status: 404 });
+};
 
 function mockGithub(url: URL, options: RequestInit | undefined, person = owner) {
   if (url.pathname === "/user") {
@@ -102,7 +150,8 @@ function testApp(sqlite: DatabaseSync) {
     DASHBOARD_GITHUB_CLIENT_ID: "mock-client",
     DASHBOARD_GITHUB_CLIENT_SECRET: "mock-secret",
   };
-  const call = (request: Request) => dashboardApi(request, env, fetcher, now);
+  const notion: ArticleConfig = { token: notionToken, databaseId: notionDatabase };
+  const call = (request: Request) => dashboardApi(request, env, fetcher, now, notion);
   const endpoint = (route: string) => `${origin}/api/dashboard/${route}`;
   const begin = () => call(new Request(endpoint("login"), { method: "POST", headers: { origin } }));
   function oauth(response: Response, code = "mock-code", stateOverride?: string) {
@@ -171,6 +220,7 @@ function testApp(sqlite: DatabaseSync) {
     execute,
     writes,
     fetcher,
+    notion,
     model,
     advance: (ms: number) => {
       clock += ms;
@@ -602,5 +652,209 @@ describe("GitHub operation approvals", () => {
     expect(app.writes()).toHaveLength(2);
     const history = await payload<{ runs: Array<Run> }>(await app.post("history", auth));
     expect(history.runs.map((run) => run.status).sort()).toEqual(["closed", "failed"]);
+  });
+});
+
+const links = () => sqlite.prepare("SELECT slug, page_id FROM article_links ORDER BY slug").all();
+
+describe("Notion article links", () => {
+  const notionFetch = vi.fn((url: string | URL, init?: RequestInit) =>
+    Promise.resolve(notionRoutes(String(url), init)),
+  );
+
+  beforeEach(() => {
+    notionRoutes = defaultNotion;
+    notionFetch.mockClear();
+    vi.stubGlobal("fetch", notionFetch);
+    clearArticleListCache();
+    clearArticleCache();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("denies the three routes without a session, a matching CSRF token, or the same origin", async () => {
+    const input = { slug: "utakata-ui", pageId: pageIds.published };
+    for (const route of ["articles", "article-link", "article-unlink"]) {
+      const anonymous = await app.call(
+        new Request(`${origin}/api/dashboard/${route}`, { method: "POST" }),
+      );
+      expect(anonymous.status).toBe(401);
+    }
+    const auth = await app.signIn();
+    for (const route of ["articles", "article-link", "article-unlink"]) {
+      expect((await app.post(route, { ...auth, csrf: "wrong" }, input)).status).toBe(403);
+      expect(
+        (await app.post(route, auth, input, { origin: "https://elsewhere.example.test" })).status,
+      ).toBe(403);
+      const get = await app.call(
+        new Request(`${origin}/api/dashboard/${route}`, { headers: { cookie: auth.cookie } }),
+      );
+      expect(get.status).toBe(405);
+    }
+    expect(notionFetch).not.toHaveBeenCalled();
+    expect(links()).toEqual([]);
+  });
+
+  it("denies an account that is not the owner", async () => {
+    app.fetcher.mockImplementation((url, options) =>
+      Promise.resolve(mockGithub(new URL(url), options, { ...owner, id: 999 })),
+    );
+    const denied = await app.oauth(await app.begin());
+    expect(denied.headers.get("location")).toContain("login=denied");
+    const cookie = denied.headers.getSetCookie().join(";");
+    const response = await app.call(
+      new Request(`${origin}/api/dashboard/article-link`, {
+        method: "POST",
+        headers: { origin, cookie, "content-type": "application/json" },
+        body: JSON.stringify({ slug: "utakata-ui", pageId: pageIds.published }),
+      }),
+    );
+    expect(response.status).toBe(401);
+    expect(links()).toEqual([]);
+  });
+
+  it("lists database pages and the current link of each work, and keeps the token out", async () => {
+    const auth = await app.signIn();
+    sqlite
+      .prepare("INSERT INTO article_links (slug, page_id, updated_at) VALUES (?, ?, ?)")
+      .run("utakata-ui", pageIds.draft, 1);
+    const response = await app.post("articles", auth);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(await response.clone().text()).not.toContain(notionToken);
+    const body = await payload<ArticlesResult>(response);
+    expect(body.pages.map((page) => [page.title, page.published])).toEqual([
+      ["公開記事", true],
+      ["下書き", false],
+      ["二つ目の記事", true],
+    ]);
+    expect(body.truncated).toBe(false);
+    const work = body.works.find((item) => item.slug === "utakata-ui");
+    expect(work?.pageId).toBe(pageIds.draft);
+    expect(work && linkedPage(work, body.pages)?.published).toBe(false);
+    expect(body.works.filter((item) => item.pageId !== null)).toHaveLength(1);
+    const call = notionFetch.mock.calls[0];
+    expect(new Headers(call?.[1]?.headers).get("authorization")).toBe(`Bearer ${notionToken}`);
+  });
+
+  it("caches the page list for a minute and reports a truncated list", async () => {
+    const auth = await app.signIn();
+    notionRoutes = () => Response.json({ results: notionPages.slice(0, 1), has_more: true });
+    expect((await payload<ArticlesResult>(await app.post("articles", auth))).truncated).toBe(true);
+    await app.post("articles", auth);
+    expect(notionFetch).toHaveBeenCalledTimes(1);
+    app.advance(61_000);
+    await app.post("articles", auth);
+    expect(notionFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("links, overwrites, and unlinks idempotently", async () => {
+    const auth = await app.signIn();
+    const link = (pageId: string) => app.post("article-link", auth, { slug: "utakata-ui", pageId });
+    const saved = await link(pageIds.published.toUpperCase());
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({ ok: true, title: "公開記事" });
+    expect(links()).toEqual([{ slug: "utakata-ui", page_id: pageIds.published }]);
+    expect((await link(pageIds.published)).status).toBe(200);
+    const hyphenated = pageIds.second.replace(
+      /^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
+      "$1-$2-$3-$4-$5",
+    );
+    expect((await link(hyphenated)).status).toBe(200);
+    expect(links()).toEqual([{ slug: "utakata-ui", page_id: pageIds.second }]);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const removed = await app.post("article-unlink", auth, { slug: "utakata-ui" });
+      expect(removed.status).toBe(200);
+    }
+    expect(links()).toEqual([]);
+  });
+
+  it("rejects an unknown work and malformed page IDs before calling Notion", async () => {
+    const auth = await app.signIn();
+    for (const input of [
+      { slug: "no-such-work", pageId: pageIds.published },
+      { slug: "utakata-ui", pageId: "not-an-id" },
+      { slug: "utakata-ui", pageId: `${pageIds.published}/../x` },
+      { slug: "utakata-ui", pageId: 12 },
+      { slug: 5, pageId: pageIds.published },
+      { pageId: pageIds.published },
+    ]) {
+      const response = await app.post("article-link", auth, input);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: "article_input" });
+    }
+    expect((await app.post("article-unlink", auth, { slug: "no-such-work" })).status).toBe(400);
+    expect(notionFetch).not.toHaveBeenCalled();
+    expect(links()).toEqual([]);
+  });
+
+  it("refuses pages outside the database, unpublished pages, and missing pages", async () => {
+    const auth = await app.signIn();
+    const cases = [
+      [pageIds.stranger, "article_not_in_database"],
+      [pageIds.draft, "article_not_published"],
+      ["e1b2c3d4e5f60718293a4b5c6d7e8f90", "article_not_found"],
+    ] as const;
+    for (const [pageId, error] of cases) {
+      const response = await app.post("article-link", auth, { slug: "utakata-ui", pageId });
+      expect(response.status).toBe(422);
+      expect(await response.clone().text()).not.toContain(notionToken);
+      expect(await payload(response)).toEqual({ error });
+    }
+    expect(links()).toEqual([]);
+  });
+
+  it("reports Notion failures without leaking the token or the raw response", async () => {
+    const auth = await app.signIn();
+    notionRoutes = () => new Response(`raw ${notionToken} body`, { status: 500 });
+    const listed = await app.post("articles", auth);
+    expect(listed.status).toBe(503);
+    const saved = await app.post("article-link", auth, {
+      slug: "utakata-ui",
+      pageId: pageIds.published,
+    });
+    expect(saved.status).toBe(503);
+    for (const response of [listed, saved]) {
+      expect(await response.clone().text()).not.toContain("raw");
+      expect(await payload(response)).toEqual({ error: "article_unavailable" });
+    }
+    notionRoutes = () => {
+      throw new Error(`network ${notionToken}`);
+    };
+    expect((await app.post("articles", auth)).status).toBe(503);
+    expect(links()).toEqual([]);
+  });
+
+  it("answers with not_configured when Notion is not set up, but still unlinks", async () => {
+    const auth = await app.signIn();
+    sqlite
+      .prepare("INSERT INTO article_links (slug, page_id, updated_at) VALUES (?, ?, ?)")
+      .run("utakata-ui", pageIds.published, 1);
+    app.notion.token = undefined;
+    for (const [route, input] of [
+      ["articles", {}],
+      ["article-link", { slug: "utakata-ui", pageId: pageIds.published }],
+    ] as const) {
+      const response = await app.post(route, auth, input);
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ error: "notion_not_configured" });
+    }
+    expect(notionFetch).not.toHaveBeenCalled();
+    expect((await app.post("article-unlink", auth, { slug: "utakata-ui" })).status).toBe(200);
+    expect(links()).toEqual([]);
+  });
+
+  it("limits Notion calls separately from the general limit", async () => {
+    const auth = await app.signIn();
+    const link = () =>
+      app.post("article-link", auth, { slug: "utakata-ui", pageId: pageIds.published });
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      expect((await link()).status).toBe(200);
+    }
+    const limited = await link();
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBe("60");
+    expect((await app.post("article-unlink", auth, { slug: "utakata-ui" })).status).toBe(200);
+    app.advance(61_000);
+    expect((await link()).status).toBe(200);
   });
 });

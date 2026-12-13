@@ -5,6 +5,10 @@ export default defineEnv({
   // どちらかが未設定のときは実績欄を表示しない。
   NOTION_TOKEN: string().optional(),
   NOTION_ACHIEVEMENTS_DATABASE_ID: string().optional(),
+  // 作品ごとの記事ページの取得元になる Notion インテグレーションのトークンと、記事データベースの ID。
+  // 実績用の NOTION_TOKEN とは別で、どちらかが未設定のときは記事を表示しない。
+  NOTION_API_TOKEN: string().optional(),
+  NOTION_DATABASE_ID: string().optional(),
   DASHBOARD_ORIGIN: string().optional(),
   DASHBOARD_OWNER_ID: string().optional(),
   DASHBOARD_GITHUB_CLIENT_ID: string().optional(),

@@ -48,3 +48,9 @@ export const dashboardActions = sqliteTable(
     index("dashboard_action_history").on(table.userId, table.updatedAt),
   ],
 );
+
+export const articleLinks = sqliteTable("article_links", {
+  slug: text("slug").primaryKey(),
+  pageId: text("page_id").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});
