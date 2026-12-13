@@ -35,6 +35,14 @@ const messages = new Map(
     reconcile_wait: "操作開始から5分以上経過し、結果不明になった操作を照合できます。",
     write_unconfirmed:
       "書き込みの成否を確認できません。再実行する前に GitHub と操作履歴を照合してください。",
+    notion_not_configured: "Notion の設定が未完了です。",
+    article_input: "作品とページの指定を確認してください。",
+    article_not_found:
+      "そのページが見つかりません。削除されたか、共有が外れている可能性があります。",
+    article_not_in_database: "そのページは記事用のデータベースに属していません。",
+    article_not_published:
+      "そのページは「公開」がオフです。Notion で公開にしてから紐づけてください。",
+    article_unavailable: "Notion に接続できませんでした。時間をおいて再試行してください。",
     network_timeout: "通信がタイムアウトしました。時間をおいて再試行してください。",
   }),
 );
@@ -53,6 +61,8 @@ type DashboardInput = Partial<{
   id: string;
   action: Action;
   confirmedAbsent: boolean;
+  slug: string;
+  pageId: string;
 }>;
 
 export async function post<T>(csrf: string, route: string, value: DashboardInput): Promise<T> {

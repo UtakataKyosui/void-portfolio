@@ -29,6 +29,8 @@
 | `DASHBOARD_ORIGIN` | ダッシュボードの正規オリジン。スキーム・ホスト・必要ならポートを含む。末尾の `/` は省く。ローカル確認には HTTPS またはブラウザーが Secure Cookie を許可する localhost を使う。 |
 | `DASHBOARD_OWNER_ID` | 本人の数値 GitHub ユーザー ID |
 | `DASHBOARD_GITHUB_CLIENT_ID` / `DASHBOARD_GITHUB_CLIENT_SECRET` | OAuth App のクライアント ID とシークレット |
+| `NOTION_API_TOKEN` | 任意。Notion 記事の紐づけに使うインテグレーションのシークレット。実績用の `NOTION_TOKEN` とは別。 |
+| `NOTION_DATABASE_ID` | 任意。記事用の Notion データベースの ID。実績用の `NOTION_ACHIEVEMENTS_DATABASE_ID` とは別。 |
 | `DB` | Void が管理する Cloudflare D1 バインディング |
 | `AI` | Workers AI バインディング |
 
@@ -37,6 +39,35 @@ OAuth トークンは Worker で AES-256-GCM により暗号化して D1 のセ�
 ログアウトすると該当セッションと暗号文が削除される。GitHub 側の認可も取り消すには **Settings → Applications → Authorized OAuth Apps** を使う。すべてのアプリセッションを直ちに失効させる場合は D1 の `dashboard_sessions` を空にする。
 
 [Void のシークレット管理](https://void.cloud/reference/cli/secrets)・[Workers AI Gemma 4](https://developers.cloudflare.com/ai/models/@cf/google/gemma-4-26b-a4b-it/)
+
+## Notion 記事の紐づけ
+
+作品ごとに Notion のページを 1 つ選び、`/hobby/{slug}/article` に本文を表示する。紐づけは D1 の `article_links`（`slug`、ページ ID、更新時刻）に保存する。既存のテーブルは変更しない。ログイン不要の公開ページはこのテーブルを読むだけで、書き込めるのは下記の API だけ。
+
+### Notion の準備
+
+1. [Notion のインテグレーション](https://www.notion.so/profile/integrations)を作り、権限は「コンテンツを読み取る」だけにする。
+2. 記事用のデータベースに、チェックボックスのプロパティ「公開」と、タイトルのプロパティを用意する。タイトルは「タイトル」という名前を優先し、なければタイトル型のプロパティを使う。「公開」がオンのページだけが記事として表示され、オフに戻すと最大 5 分で記事が消える。「公開」がないページは表示しない。
+3. データベースの **…** メニュー → **コネクト** で、作成したインテグレーションを追加する。配下のページにも共有が及ぶ。
+4. `NOTION_API_TOKEN`（インテグレーションのシークレット）と `NOTION_DATABASE_ID`（データベース URL の 32 桁）を、上の設定手順と同じ方法で設定する。値は出力しない。どちらかが未設定のときは、ダッシュボードに「Notion の設定が未完了です」と表示し、記事ページは 404 になる。
+
+### 操作
+
+`/dashboard` の「記事の紐づけ」で、作品ごとに現在の紐づけ（ページ名。未公開なら「未公開」）を確認し、データベースのタイトル一覧から選んで「紐づけを確認」→「確認して保存」を押す。解除は「解除」。ページ ID や URL の直接入力はできない。一覧は更新の新しい先頭 100 件までで、超える場合は画面に注記する。ページ一覧は 1 分間保持する。
+
+保存時に Notion へ問い合わせ、ページが存在しアーカイブされていないこと、`NOTION_DATABASE_ID` のデータベースに属すること、「公開」がオンであることを確認する。満たさなければ保存しない。公開ページでの反映は、保存した Worker では直ちに、ほかの Worker では最大 5 分遅れる。
+
+### API
+
+すべて `POST /api/dashboard/{action}`。本人のセッション、同一オリジン、`x-dashboard-csrf`、JSON 本文（64 KiB まで）を既存の API と同じ順で確認し、本人以外・未ログインは 401、CSRF や Origin の不一致は 403 で拒否する。応答は `no-store, private`。トークンと Notion の応答本文は、レスポンスにもログにも含めない（ログには HTTP ステータスだけを残す）。
+
+| action | 入力 | 応答 | 主なエラー |
+| --- | --- | --- | --- |
+| `articles` | なし | `pages`（`id`、`title`、`published`）、`truncated`、`works`（`slug`、`title`、`pageId`） | 503 `notion_not_configured`、503 `article_unavailable`、429 |
+| `article-link` | `slug`、`pageId`（32 桁の 16 進。ハイフンの有無は問わない） | `ok`、`slug`、`pageId`、`title` | 400 `article_input`、422 `article_not_found` / `article_not_in_database` / `article_not_published`、503、429 |
+| `article-unlink` | `slug` | `ok`、`slug`（未設定でも成功） | 400 `article_input` |
+
+`slug` は `src/content/portfolio.ts` の作品だけを受け付ける。`articles` と `article-link` は Notion を呼ぶため、通常の 1 分 30 回とは別に、本人あたり 1 分 6 回の枠で制限する（ページ一覧がキャッシュにあるときは枠を使わない）。
 
 ## 検索・承認・結果の照合
 
@@ -50,5 +81,7 @@ OAuth トークンは Worker で AES-256-GCM により暗号化して D1 のセ�
 ## 検証
 
 `npm test` は SQLite メモリデータベースに実際のマイグレーションを適用し、GitHub と Workers AI をモックする。次に `npx tsc --noEmit -p .`、`npx vp lint`、`npm run build` を実行する。
+
+Notion 記事の紐づけは、同じテストで本人以外・CSRF・Origin の拒否、不正な slug とページ ID、データベース外・未公開・見つからないページの拒否、保存・上書き・解除、レート制限、Notion の未設定と取得失敗、トークンがレスポンスに含まれないことを、Notion の応答をモックして確認する。
 
 実サービスを検証する許可を得たら、ログイン前の `/` と `/dashboard`、別アカウントの拒否、本人ログイン、検索語の確認を経た複数ターンの相談を確認する。書き込みは許可済みの検証対象を使い、非公開リポジトリの作成、本人所有リポジトリへの Issue 作成、公開 OSS の Fork がそれぞれ確認画面と承認を経て GitHub に反映されることを照合する。
