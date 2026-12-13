@@ -1,9 +1,16 @@
 {
   "version": 1,
-  "source": {},
+  "source": {
+    "ai": {
+      "binding": "AI"
+    }
+  },
   "resolved": {
     "account_id": "a5fe722b1d3ed1cb2dd9665abafcd39e",
-    "name": "portfolio"
+    "name": "portfolio",
+    "ai": {
+      "binding": "AI"
+    }
   },
-  "text": "{\n  \"account_id\": \"a5fe722b1d3ed1cb2dd9665abafcd39e\",\n  \"name\": \"portfolio\"\n}\n"
+  "text": "{\n  \"account_id\": \"a5fe722b1d3ed1cb2dd9665abafcd39e\",\n  \"name\": \"portfolio\",\n  \"ai\": {\n    \"binding\": \"AI\"\n  }\n}\n"
 }

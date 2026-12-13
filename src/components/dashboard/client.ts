@@ -1,0 +1,96 @@
+import { record } from "@/lib/dashboard/shared";
+import type { Action, Message } from "@/lib/dashboard/shared";
+
+const messages = new Map(
+  Object.entries({
+    unauthenticated: "セッションが切れました。このページを再読み込みしてログインし直してください。",
+    csrf: "リクエストを確認できませんでした。ページを再読み込みしてください。",
+    not_configured: "ダッシュボードの設定が必要です。",
+    dashboard_unavailable: "ダッシュボードに接続できませんでした。時間をおいて再試行してください。",
+    rate_limited: "操作の上限に達しました。1分ほど待ってから再試行してください。",
+    too_large: "送信できるサイズを超えています。入力を短くしてください。",
+    chat_input: "相談内容と検索語の長さを確認し、検索語の送信を承認してください。",
+    search_limited: "GitHub 検索の上限に達しました。時間をおいて再試行してください。",
+    search_unavailable: "GitHub 検索に接続できなかったか、検索結果が不完全でした。再試行できます。",
+    search_timeout: "GitHub 検索がタイムアウトしました。再試行できます。",
+    invalid_search: "GitHub が検索語を受け付けませんでした。内容を確認して再試行してください。",
+    model_config: "Workers AI の設定が必要です。",
+    model_format: "相談の回答を読み取れませんでした。再試行できます。",
+    model_timeout: "相談の回答がタイムアウトしました。再試行できます。",
+    model_limited: "Workers AI の利用上限に達しました。時間をおいて再試行してください。",
+    model_unavailable:
+      "Workers AI から回答を取得できませんでした。時間をおいて再試行してください。",
+    action_input: "操作の入力内容を確認してください。",
+    issue_destination: "本人所有のリポジトリを確認できませんでした。作成先を確認してください。",
+    fork_source: "その Fork 元を公開リポジトリとして確認できませんでした。",
+    github_actor: "GitHub で本人を確認できませんでした。再ログインしてください。",
+    github_permissions: "GitHub に再ログインして repo 権限を許可してください。",
+    github_unavailable: "GitHub に接続できませんでした。時間をおいて再試行してください。",
+    approval_required: "送信内容を確認し、操作を承認してください。",
+    review_invalid:
+      "確認の期限が切れたか、内容が変更されたか、すでに使用されています。履歴を確認し、必要なら確認画面からやり直してください。",
+    review_conflict:
+      "承認が使用済みか、同じ操作が処理中か、直近で完了しています。履歴を確認してください。",
+    run_missing: "操作履歴が見つかりませんでした。",
+    reconcile_wait: "操作開始から5分以上経過し、結果不明になった操作を照合できます。",
+    write_unconfirmed:
+      "書き込みの成否を確認できません。再実行する前に GitHub と操作履歴を照合してください。",
+    network_timeout: "通信がタイムアウトしました。時間をおいて再試行してください。",
+  }),
+);
+
+export class ApiError extends Error {
+  constructor(readonly code: string) {
+    super(messages.get(code) ?? "通信に失敗しました。内容を確認して再試行してください。");
+  }
+}
+
+type DashboardInput = Partial<{
+  message: string;
+  query: string;
+  approved: boolean;
+  history: Array<Message>;
+  id: string;
+  action: Action;
+  confirmedAbsent: boolean;
+}>;
+
+export async function post<T>(csrf: string, route: string, value: DashboardInput): Promise<T> {
+  try {
+    const response = await fetch(`/api/dashboard/${route}`, {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      headers: { "content-type": "application/json", "x-dashboard-csrf": csrf },
+      body: JSON.stringify(value),
+      signal: AbortSignal.timeout(40_000),
+    });
+    const data = await response.json();
+    const error = record(data)?.error;
+    if (!response.ok) {
+      throw new ApiError(typeof error === "string" ? error : "network");
+    }
+    // This same-origin API returns the dashboard response contract for the selected route.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    return data as T;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new ApiError("network_timeout");
+    }
+    throw new ApiError("network");
+  }
+}
+
+export function errorMessage(error: unknown) {
+  return error instanceof ApiError ? error.message : "ダッシュボードに接続できませんでした。";
+}
+
+export const panel = "min-w-0 rounded-2xl border border-border bg-abyss/90 p-4 sm:p-6";
+export const field =
+  "min-h-11 w-full rounded-md border border-muted-foreground/45 bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+export const linkStyle =
+  "break-words text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
