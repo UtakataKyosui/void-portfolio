@@ -1,9 +1,13 @@
-import { useId, useRef, useState } from 'react';
+import { Fragment, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { formatMonth, formatSignedYen, formatYen } from '@/lib/money-check/format';
 import { validateProvisionalInput } from '@/lib/money-check/provisional';
-import type { ProvisionalKind, ProvisionalPayment, SupersededProvisional } from '@/lib/money-check/types';
+import { provisionalKey } from '@/lib/money-check/tags';
+import type { ProvisionalKind, ProvisionalPayment, SupersededProvisional, Tag } from '@/lib/money-check/types';
 import { formatCount, provisionalKindLabel } from './labels';
+import { TagChips } from './tag-chips';
+import { TagEditor } from './tag-editor';
+import type { RowTagActions } from './tag-editor';
 
 export type ProvisionalDraft = Omit<ProvisionalPayment, 'id'>;
 
@@ -16,7 +20,12 @@ interface Props {
   onUpdate: (item: ProvisionalPayment) => void;
   onDelete: (id: string) => void;
   onDeleteAll: () => void;
+  /** 暫定支払いのID → 付いているタグID（呼び出し側で useMemo により事前計算する）。tagging とともに渡すとタグ列を出す */
+  tagIds?: ReadonlyMap<string, Array<string>>;
+  tagging?: RowTagActions;
 }
+
+const NO_TAGS: Array<string> = [];
 
 interface FormState {
   month: string;
@@ -55,12 +64,16 @@ export function ProvisionalPanel({
   onUpdate,
   onDelete,
   onDeleteAll,
+  tagIds,
+  tagging,
 }: Props) {
   const uid = useId();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [status, setStatus] = useState('');
+  // タグ編集中の行（暫定支払いID）
+  const [tagEditingId, setTagEditingId] = useState<string | null>(null);
   const inputs = {
     month: useRef<HTMLInputElement>(null),
     label: useRef<HTMLInputElement>(null),
@@ -71,6 +84,19 @@ export function ProvisionalPanel({
   const supersededById = new Map(superseded.map((s) => [s.item.id, s]));
   const supersededCount = items.filter((i) => supersededById.has(i.id)).length;
   const sorted = [...items].sort((a, b) => a.month.localeCompare(b.month));
+
+  const tagsById = useMemo(() => new Map((tagging?.tags ?? []).map((t) => [t.id, t])), [tagging?.tags]);
+  const tagsOf = (id: string): Array<Tag> =>
+    (tagIds?.get(id) ?? NO_TAGS).flatMap((tagId) => {
+      const tag = tagsById.get(tagId);
+      return tag ? [tag] : [];
+    });
+  const tagButtonId = (id: string) => `${uid}-tag-btn-${id}`;
+  const tagEditorId = (id: string) => `${uid}-tag-editor-${id}`;
+  const closeTagEditor = (id: string) => {
+    setTagEditingId(null);
+    requestAnimationFrame(() => document.getElementById(tagButtonId(id))?.focus());
+  };
 
 
   const ids = {
@@ -146,6 +172,7 @@ export function ProvisionalPanel({
 
   const handleDelete = (item: ProvisionalPayment) => {
     if (editingId === item.id) {resetForm();}
+    if (tagEditingId === item.id) {setTagEditingId(null);}
     onDelete(item.id);
     setStatus(`「${item.label}」を削除しました。`);
   };
@@ -153,6 +180,7 @@ export function ProvisionalPanel({
   const handleDeleteAll = () => {
     if (!window.confirm('登録済みの暫定支払いをすべて削除します。元に戻せません。よろしいですか？')) {return;}
     resetForm();
+    setTagEditingId(null);
     onDeleteAll();
     setStatus('暫定支払いをすべて削除しました。');
   };
@@ -342,6 +370,7 @@ export function ProvisionalPanel({
                   <tr>
                     <th scope="col">月</th>
                     <th scope="col">支払先・内容</th>
+                    {tagging && <th scope="col">タグ</th>}
                     <th scope="col">種別</th>
                     <th scope="col" className="num">金額</th>
                     <th scope="col">状態</th>
@@ -353,16 +382,33 @@ export function ProvisionalPanel({
                     const sup = supersededById.get(item.id);
                     const by = sup?.by;
                     const replacement = sup?.replacement;
-                    const rowClass = [item.id === editingId ? 'is-editing' : '', by !== undefined ? 'is-superseded' : '']
+                    const rowClass = [item.id === editingId || item.id === tagEditingId ? 'is-editing' : '', by !== undefined ? 'is-superseded' : '']
                       .filter(Boolean)
                       .join(' ');
                     return (
-                    <tr key={item.id} className={rowClass || undefined}>
+                    <Fragment key={item.id}>
+                    <tr className={rowClass || undefined}>
                       <th scope="row" className="nowrap">{formatMonth(item.month)}</th>
                       <td className="desc">
                         {item.label}
                         {item.note && <span className="cell-sub muted">{item.note}</span>}
                       </td>
+                      {tagging && (
+                        <td className="tag-cell">
+                          <TagChips tags={tagsOf(item.id)} />
+                          <button
+                            type="button"
+                            id={tagButtonId(item.id)}
+                            className="btn btn-small btn-ghost tag-edit-btn"
+                            aria-label={`${item.label}のタグを編集`}
+                            aria-expanded={tagEditingId === item.id}
+                            aria-controls={tagEditingId === item.id ? tagEditorId(item.id) : undefined}
+                            onClick={() => (tagEditingId === item.id ? closeTagEditor(item.id) : setTagEditingId(item.id))}
+                          >
+                            タグを編集
+                          </button>
+                        </td>
+                      )}
                       <td>
                         <span className={`badge badge-kind-${item.kind}`}>{provisionalKindLabel(item.kind)}</span>
                       </td>
@@ -422,6 +468,22 @@ export function ProvisionalPanel({
                         </button>
                       </td>
                     </tr>
+                    {tagging && tagEditingId === item.id && (
+                      <tr className="tag-editor-row">
+                        <td colSpan={7}>
+                          <TagEditor
+                            id={tagEditorId(item.id)}
+                            title={item.label}
+                            actions={tagging}
+                            itemKey={provisionalKey(item)}
+                            currentIds={tagIds?.get(item.id) ?? NO_TAGS}
+                            ruleKeyword={item.label}
+                            onClose={() => closeTagEditor(item.id)}
+                          />
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                     );
                   })}
                 </tbody>
