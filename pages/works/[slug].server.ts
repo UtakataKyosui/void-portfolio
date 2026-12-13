@@ -7,7 +7,7 @@ export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler((c) => {
   const project = findProject(c.req.param("slug") ?? "");
-  // 存在しない作品は Void の 404 ページを返す
+  // 存在しない作品には作品一覧へ戻れる 404 ページを表示する。
   if (!project) {
     return c.notFound();
   }

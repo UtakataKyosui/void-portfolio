@@ -2,7 +2,7 @@
 import { defineConfig } from "void/config";
 import { site } from "./src/content/portfolio";
 
-const title = `${site.name} | ${site.brand}`;
+const title = `${site.name} | ${site.role} | ${site.brand}`;
 
 export default defineConfig({
   routing: {

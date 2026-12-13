@@ -6,20 +6,17 @@
 export const site = {
   brand: "UtakataKyosui",
   name: "泡沫 京水",
-  // TODO(#14): 肩書きは作品の傾向から書いた仮の文言
-  role: "TypeScript と Rust でつくる開発者",
+  role: "フロントエンドエンジニア",
   intro:
-    "UIフレームワーク、ドメインモデル、開発ツールを中心に作っています。作ったものの多くは npm と crates.io で公開しています。",
-  // TODO(#14): 受け付けている相談の種類が決まったら書き換える
-  availability: "個人開発の作品集",
+    "ReactとTypeScriptを中心に、Webアプリの画面や、UIを組み立てるためのライブラリを作っています。",
   copyright: "© 2026 UtakataKyosui",
 } as const;
 
 // 作品の詳細ページからも戻れるよう、トップページのパスを付けておく
 export const navItems = [
-  { label: "Works", href: "/#works" },
-  { label: "Profile", href: "/#profile" },
-  { label: "Contact", href: "/#contact" },
+  { label: "制作実績", href: "/works" },
+  { label: "プロフィール", href: "/#profile" },
+  { label: "お問い合わせ", href: "/#contact" },
 ] as const;
 
 export type Project = {
@@ -27,30 +24,71 @@ export type Project = {
   slug: string;
   title: string;
   description: string;
+  role: string;
+  /** 公開リポジトリの作成日を一覧の並び順に使う。 */
+  startedOn: string;
   tags: ReadonlyArray<string>;
   href: string;
-  linkLabel: string;
+  caseStudy?: {
+    visual: "studio" | "dialog" | "gearmesh";
+    completed: string;
+    challenge: string;
+    implementation: string;
+    outcome: string;
+    resource: { label: string; href: string };
+  };
 };
 
-// TODO(#14): 載せる作品の数と並び順は未定。今は下書きの8件をすべて並べている。
 export const projects: ReadonlyArray<Project> = [
   {
     slug: "zenn-book-studio",
     title: "Zenn Book Studio",
     description:
-      "Zennの記事と本をWYSIWYGで編集し、同じMarkdownからZennの表示と技術書典向けの本文PDFを確認できるCMS。Cloudflare Workers版とMCPサーバーも用意し、4つのパッケージをnpmで公開しています。",
+      "Zennの記事と本を執筆し、同じMarkdownからWebの表示と技術書典向けの本文PDFを確認できるCMS。",
+    role: "編集画面、原稿変換、プレビューの設計・実装",
+    startedOn: "2026-11-28",
     tags: ["TypeScript", "React", "Typst", "Cloudflare Workers", "MCP"],
     href: "https://github.com/UtakataKyosui/zenn-book-studio",
-    linkLabel: "リポジトリを見る",
+    caseStudy: {
+      visual: "studio",
+      completed:
+        "記事や本の章をWYSIWYGとMarkdownの両方で編集できます。編集画面からZennでの表示を確認し、本の本文は技術書典向けPDFとして確認できます。",
+      challenge:
+        "Zenn独自の記法を含む原稿をWYSIWYGで編集するときも、保存後に元の記法で表示できる必要があります。また、紙面にはZennとは異なる組版設定が必要です。",
+      implementation:
+        "原稿ライブラリでYAMLヘッダーを分離し、Zennの独自記法を編集時に保護して保存時に復元します。Web向けにはZennのエディターパッケージ、紙面向けにはTypstを使用し、原稿の変換処理をCMSの画面から切り出しました。",
+      outcome:
+        "サンプルの章を開くと、Zennのメッセージ記法を含む原稿を編集しながら、Zenn表示と本文PDFの両方へ同じ画面から進めます。公開ドキュメントにローカルでの利用手順があります。",
+      resource: {
+        label: "使い方を読む",
+        href: "https://utakatakyosui.github.io/zenn-book-studio/",
+      },
+    },
   },
   {
     slug: "utakata-ui",
     title: "Utakata-UI",
     description:
-      "Lism CSSとBase UIを基盤にした、ReactとTypeScript向けのUIフレームワーク。アクセシビリティを標準で組み込み、AIも仕様どおりに実装できるよう公開仕様をまとめています。",
+      "人とAIが同じコンポーネント仕様を参照してReactの画面を実装するためのUIフレームワーク。",
+    role: "コンポーネントAPI、公開仕様、検証方法の設計・実装",
+    startedOn: "2026-10-31",
     tags: ["React", "TypeScript", "Base UI", "Accessibility"],
     href: "https://github.com/UtakataKyosui/Utakata-UI",
-    linkLabel: "リポジトリを見る",
+    caseStudy: {
+      visual: "dialog",
+      completed:
+        "Button、Field、DialogなどのReactコンポーネントと、その構成・Props・アクセシビリティ要件を記述した公開仕様を用意しました。",
+      challenge:
+        "UIを組み立てる人やAIが、見た目に加えてラベルの関連付けやキーボード操作を把握できる仕様が必要でした。",
+      implementation:
+        "Base UIで操作と状態を扱い、Lism CSSで余白や色などを調整できる構成にしました。Dialogでは名前を与える条件や閉じたときに起点へフォーカスを戻す動作も扱い、実装と公開仕様をテストで確認する形にしています。",
+      outcome:
+        "公開manifestからコンポーネントの構成や要件を確認でき、ドキュメントの実例から操作を試せます。テーマ変更後のコントラストなどは利用側で確認する範囲として案内しています。",
+      resource: {
+        label: "公開仕様のコードを見る",
+        href: "https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/react/src/metadata/manifest.ts",
+      },
+    },
   },
   {
     slug: "entities-models",
@@ -58,27 +96,41 @@ export const projects: ReadonlyArray<Project> = [
     description:
       "持ち物・服・定期タスク・支出予定を扱うTypeScriptのドメインモデル集。純粋関数とResultで業務ルールをアプリから切り離し、6パッケージをnpmで公開しています。",
     tags: ["TypeScript", "Zod", "Effect"],
+    role: "ドメインモデルとパッケージの設計・実装",
+    startedOn: "2026-12-01",
     href: "https://github.com/UtakataKyosui/entities-models",
-    linkLabel: "リポジトリを見る",
   },
   {
     slug: "gearmesh",
-    title: "gear-mesh",
+    title: "GearMesh",
     description:
       "Rustの型にderiveを付けるだけで、TypeScriptの型定義とバリデーション、Zodスキーマを生成するクレート。crates.ioで公開しています。",
+    role: "deriveマクロとTypeScript生成処理の設計・実装",
+    startedOn: "2025-12-13",
     tags: ["Rust", "TypeScript", "proc-macro", "Zod"],
     href: "https://github.com/UtakataKyosui/GearMesh",
-    linkLabel: "リポジトリを見る",
+    caseStudy: {
+      visual: "gearmesh",
+      completed:
+        "Rustで定義した構造体をもとにTypeScriptの型を出力します。設定に応じて実行時のバリデーション関数やZodスキーマも生成できます。",
+      challenge:
+        "RustのバックエンドとTypeScriptのUIで型を別々に管理すると、片方の変更をもう片方にも反映する必要があります。同じ数値型を使うID同士の区別や、実行時に値を確かめるルールも共有したいと考えました。",
+      implementation:
+        "対象の型をderiveで指定し、RustのnewtypeをTypeScriptのBranded Typeとして出力できるようにしました。Rust側で指定した型や検証ルールを生成に使い、ドキュメントコメントもJSDocへ引き継ぎます。",
+      outcome:
+        "公開READMEでは、RustのUserIdとUserから、IDの型を区別するTypeScriptの型定義を生成する例を確認できます。クレートはcrates.ioから入手できます。",
+      resource: { label: "crates.ioで見る", href: "https://crates.io/crates/gear-mesh" },
+    },
   },
   {
-    // TODO(#14): 表示名は未定（リポジトリ名は vercel-container-rust-backend-server）
     slug: "vercel-container-rust-backend-server",
-    title: "生活タスク管理アプリ（仮称）",
+    title: "生活タスク管理アプリ",
     description:
       "タスクごとに必要な持ち物と前提タスクを登録し、準備が整うまで完了できないようにしたRust製のWebアプリ。Google連携とMCPエンドポイントを備え、Vercelのコンテナで動かしています。",
     tags: ["Rust", "Inertia", "React", "PostgreSQL", "MCP"],
+    role: "タスクの完了条件とWebアプリの実装",
+    startedOn: "2026-12-04",
     href: "https://github.com/UtakataKyosui/vercel-container-rust-backend-server",
-    linkLabel: "リポジトリを見る",
   },
   {
     slug: "utakata-cc-mod",
@@ -86,8 +138,9 @@ export const projects: ReadonlyArray<Project> = [
     description:
       "Claude Codeの動作をカスタマイズする28個のプラグイン集。タスク分解とSubAgentへの委譲、別エージェントによる差分レビューなどを組み合わせて使えます。",
     tags: ["Claude Code", "TypeScript", "Bun"],
+    role: "Claude Code向けプラグインの実装",
+    startedOn: "2026-10-03",
     href: "https://github.com/UtakataKyosui/utakata-cc-mod",
-    linkLabel: "リポジトリを見る",
   },
   {
     slug: "gh-pj-synker",
@@ -95,8 +148,9 @@ export const projects: ReadonlyArray<Project> = [
     description:
       "条件を満たしたIssueとPull RequestだけをGitHub Projectsに追加するGitHub CLIの拡張機能。ローカルでもGitHub Actionsでも同じ設定で動きます。",
     tags: ["Go", "GitHub CLI", "GitHub Actions"],
+    role: "GitHub CLI拡張と条件判定の実装",
+    startedOn: "2026-11-08",
     href: "https://github.com/UtakataKyosui/gh-pj-synker",
-    linkLabel: "リポジトリを見る",
   },
   {
     slug: "utakata-my-gas-ts",
@@ -104,10 +158,15 @@ export const projects: ReadonlyArray<Project> = [
     description:
       "GmailとGoogleカレンダーの定型作業を、TypeScriptで書いたGoogle Apps Scriptで自動化。ビルド・テスト・CIは1つのリポジトリで共通にしています。",
     tags: ["TypeScript", "Google Apps Script", "Vitest"],
+    role: "自動化スクリプトと開発環境の実装",
+    startedOn: "2026-12-02",
     href: "https://github.com/UtakataKyosui/utakata-my-gas-ts",
-    linkLabel: "リポジトリを見る",
   },
 ];
+
+export const selectedProjects = projects.filter((project) => project.caseStudy);
+
+export const projectsByDate = [...projects].sort((a, b) => b.startedOn.localeCompare(a.startedOn));
 
 /** slug に対応する作品。見つからなければ undefined */
 export function findProject(slug: string) {
@@ -115,10 +174,8 @@ export function findProject(slug: string) {
 }
 
 export const profile = {
-  // TODO(#14): 自己紹介は作品の内容から書いた仮の文。経歴や所属は本人の言葉で書き直す
-  bio: "TypeScript と Rust を中心に、使う人が迷わないUIと、アプリから切り離せるドメインモデル、日々の開発を楽にするツールを作っています。最近は Claude Code や MCP を使って、AIエージェントと一緒に開発する仕組みづくりにも取り組んでいます。",
-  summary: "GitHub: UtakataKyosui",
-  stack: ["TypeScript", "React", "Rust", "Cloudflare Workers", "Claude Code / MCP"],
+  bio: "ReactとTypeScriptでのフロントエンド開発が中心です。TanStack Start、Laravel、Goが好きで、用途に応じてGoやRustで開発ツールやサーバー側の機能も作ります。",
+  stack: ["React", "TypeScript", "UIコンポーネント設計"],
 } as const;
 
 // TODO(#14): GitHub 以外のアカウントを載せるなら追加する
