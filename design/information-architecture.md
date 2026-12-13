@@ -59,7 +59,7 @@ Home には Zenn Book Studio、Utakata-UI、GearMesh の順で代表作を掲載
 2. **道具本体** — 入力したデータを外部へ送らない道具だけを置く。保存するものがあれば、保存先と消し方をページ内で説明する。
 3. **戻り先** — 冒頭から Home へ、末尾から `/#contact` へ進める。
 
-道具の定義は [道具の定義](../src/content/utils-tools.ts) に置く。存在しない `{tool}` では 404 を表示し、Home と作品一覧へ戻れるようにする。道具のページはヘッダー・フッターには載せず、公開できた道具だけ作品詳細からリンクする。
+道具の定義は [道具の定義](../src/content/utils-tools.ts) に置く。存在しない `{tool}` では 404 を表示し、Home と作品一覧へ戻れるようにする。道具のページはヘッダー・フッターには載せず、公開できた道具だけ作品詳細からリンクする。現在は `my-money-check-app` の作品詳細（`/works/my-money-check-app`）の「ブラウザーで試す」から `/utils-tools/money-check` へ進める。
 
 ### Profile　`/profile`
 

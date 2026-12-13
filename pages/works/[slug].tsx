@@ -66,6 +66,23 @@ export default function WorkPage({ project }: Props) {
             </ul>
           </header>
 
+          {project.tool && (
+            <section
+              aria-labelledby="try-tool"
+              className="grid gap-3 border-t border-border pt-7"
+            >
+              <h2 id="try-tool" className="text-2xl font-semibold">
+                ブラウザーで試す
+              </h2>
+              <p className="max-w-2xl leading-relaxed text-muted-foreground">
+                入力したデータはこのブラウザーの中だけで処理し、サーバーへは送りません。
+              </p>
+              <Button asChild className="min-h-11 self-start whitespace-normal">
+                <Link href={`/utils-tools/${project.tool.slug}`}>{project.tool.label}</Link>
+              </Button>
+            </section>
+          )}
+
           <section
             aria-labelledby="completed-work"
             className="grid gap-4 border-t border-border pt-7"
