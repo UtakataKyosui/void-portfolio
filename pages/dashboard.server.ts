@@ -3,6 +3,8 @@ import type { InferProps } from "void";
 import { configFor, getSession, pageHeaders } from "@/lib/dashboard/auth";
 import type { Run } from "@/lib/dashboard/shared";
 
+export const revalidate = 0;
+
 export const loader = defineHandler(async (c) => {
   for (const [key, value] of Object.entries(pageHeaders)) {
     c.header(key, value);

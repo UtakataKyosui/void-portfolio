@@ -510,6 +510,28 @@ describe("GitHub operation approvals", () => {
     expect(app.writes()).toHaveLength(0);
   });
 
+  it("records a late Fork instead of closing it as absent", async () => {
+    const auth = await app.signIn();
+    const review = await app.review(auth, fork);
+    expect(await payload(await app.execute(auth, review))).toMatchObject({ status: "pending" });
+    app.advance(300_001);
+    app.fetcher.mockResolvedValueOnce(
+      Response.json({
+        fork: true,
+        full_name: "owner/project",
+        private: false,
+        parent: { id: 810 },
+        owner,
+      }),
+    );
+    const result = await app.post("run", auth, { id: review.id, confirmedAbsent: true });
+    expect(await payload(result)).toMatchObject({
+      status: "succeeded",
+      url: "https://github.com/owner/project",
+    });
+    expect(app.writes()).toHaveLength(1);
+  });
+
   it("exposes a processing claim and treats an interrupted execution as unknown", async () => {
     const auth = await app.signIn();
     const review = await app.review(auth, issue);

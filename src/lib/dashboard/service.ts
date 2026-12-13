@@ -178,14 +178,9 @@ async function updateRun(
   if (!run) {
     throw new DashboardError("run_missing", 404);
   }
-  if (input.confirmedAbsent === true) {
-    if (run.status !== "unknown" || run.started_at > now() - approvalMs) {
-      throw new DashboardError("reconcile_wait", 409);
-    }
-    const settled = await config.store.settle(run, "closed", now(), null, null);
-    return json(
-      presentRun(settled ?? (await config.store.findRun(input.id, session.user_id)) ?? run),
-    );
+  const confirmedAbsent = input.confirmedAbsent === true;
+  if (confirmedAbsent && (run.status !== "unknown" || run.started_at > now() - approvalMs)) {
+    throw new DashboardError("reconcile_wait", 409);
   }
   if (run.kind === "fork" && (run.status === "pending" || run.status === "unknown")) {
     const url = await checkFork(fetcher, run, config.owner);
@@ -195,6 +190,12 @@ async function updateRun(
         presentRun(settled ?? (await config.store.findRun(input.id, session.user_id)) ?? run),
       );
     }
+  }
+  if (confirmedAbsent) {
+    const settled = await config.store.settle(run, "closed", now(), null, null);
+    return json(
+      presentRun(settled ?? (await config.store.findRun(input.id, session.user_id)) ?? run),
+    );
   }
   return json(presentRun(run));
 }
