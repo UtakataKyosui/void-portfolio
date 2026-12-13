@@ -1,9 +1,11 @@
-import type { ComponentType } from "react";
+import { MoneyCheckApp } from "@/components/money-check/money-check-app";
 
-/** slug ごとの道具本体。ページを公開する層で登録する。 */
-const toolBodies: Record<string, ComponentType | undefined> = {};
-
+/** slug ごとの道具本体。道具を公開する層で case を足す。 */
 export function ToolBody({ slug }: { slug: string }) {
-  const Body = toolBodies[slug];
-  return Body ? <Body /> : null;
+  switch (slug) {
+    case "money-check":
+      return <MoneyCheckApp />;
+    default:
+      return null;
+  }
 }
