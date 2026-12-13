@@ -19,10 +19,17 @@ export const navItems = [
   { label: "お問い合わせ", href: "/#contact" },
 ] as const;
 
+export const projectCategories = {
+  app: "アプリ",
+  library: "ライブラリ",
+  tool: "開発・自動化ツール",
+} as const;
+
 export type Project = {
   /** 詳細ページの URL（/works/<slug>）と View Transition の名前に使う。リポジトリ名を小文字にしたもの */
   slug: string;
   title: string;
+  category: keyof typeof projectCategories;
   description: string;
   role: string;
   /** 公開リポジトリの作成日を一覧の並び順に使う。 */
@@ -45,6 +52,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "zenn-book-studio",
     title: "Zenn Book Studio",
+    category: "app",
     description:
       "Zennの記事と本を執筆し、同じMarkdownからWebの表示と技術書典向けの本文PDFを確認できるCMS。",
     role: "編集画面、原稿変換、プレビューの設計・実装",
@@ -70,6 +78,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "utakata-ui",
     title: "Utakata-UI",
+    category: "library",
     description:
       "人とAIが同じコンポーネント仕様を参照してReactの画面を実装するためのUIフレームワーク。",
     role: "コンポーネントAPI、公開仕様、検証方法の設計・実装",
@@ -95,6 +104,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "entities-models",
     title: "entities-models",
+    category: "library",
     description:
       "持ち物・服・定期タスク・支出予定を扱うTypeScriptのドメインモデル集。純粋関数とResultで業務ルールをアプリから切り離し、6パッケージをnpmで公開しています。",
     tags: ["TypeScript", "Zod", "Effect"],
@@ -105,6 +115,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "gearmesh",
     title: "GearMesh",
+    category: "tool",
     description:
       "Rustの型にderiveを付けるだけで、TypeScriptの型定義とバリデーション、Zodスキーマを生成するクレート。crates.ioで公開しています。",
     role: "deriveマクロとTypeScript生成処理の設計・実装",
@@ -127,6 +138,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "vercel-container-rust-backend-server",
     title: "生活タスク管理アプリ",
+    category: "app",
     description:
       "タスクごとに必要な持ち物と前提タスクを登録し、準備が整うまで完了できないようにしたRust製のWebアプリ。Google連携とMCPエンドポイントを備え、Vercelのコンテナで動かしています。",
     tags: ["Rust", "Inertia", "React", "PostgreSQL", "MCP"],
@@ -137,6 +149,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "utakata-cc-mod",
     title: "utakata-cc-mod",
+    category: "tool",
     description:
       "Claude Codeの動作をカスタマイズする28個のプラグイン集。タスク分解とSubAgentへの委譲、別エージェントによる差分レビューなどを組み合わせて使えます。",
     tags: ["Claude Code", "TypeScript", "Bun"],
@@ -147,6 +160,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "gh-pj-synker",
     title: "gh-pj-synker",
+    category: "tool",
     description:
       "条件を満たしたIssueとPull RequestだけをGitHub Projectsに追加するGitHub CLIの拡張機能。ローカルでもGitHub Actionsでも同じ設定で動きます。",
     tags: ["Go", "GitHub CLI", "GitHub Actions"],
@@ -157,6 +171,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "utakata-my-gas-ts",
     title: "utakata-my-gas-ts",
+    category: "tool",
     description:
       "GmailとGoogleカレンダーの定型作業を、TypeScriptで書いたGoogle Apps Scriptで自動化。ビルド・テスト・CIは1つのリポジトリで共通にしています。",
     tags: ["TypeScript", "Google Apps Script", "Vitest"],
@@ -167,6 +182,7 @@ export const projects: ReadonlyArray<Project> = [
   {
     slug: "my-money-check-app",
     title: "my-money-check-app",
+    category: "app",
     description:
       "生活の資金繰りを確認するためのWebアプリ。三井住友銀行の口座明細と楽天カードの利用明細のCSVを、月別・摘要別に整理して表示します。",
     tags: ["React", "TypeScript", "Vite", "Vitest"],
@@ -179,7 +195,13 @@ export const projects: ReadonlyArray<Project> = [
 
 export const selectedProjects = projects.filter((project) => project.caseStudy);
 
-export const projectsByDate = [...projects].sort((a, b) => b.startedOn.localeCompare(a.startedOn));
+const projectsByDate = [...projects].sort((a, b) => b.startedOn.localeCompare(a.startedOn));
+
+export function filterProjectsByCategory(category = "all") {
+  return category === "all"
+    ? projectsByDate
+    : projectsByDate.filter((project) => project.category === category);
+}
 
 /** slug に対応する作品。見つからなければ undefined */
 export function findProject(slug: string) {

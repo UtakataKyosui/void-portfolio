@@ -1,11 +1,15 @@
 import { Link } from "@void/react";
 import { ArrowLeft } from "lucide-react";
+import { useState } from "react";
 
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { Button } from "@/components/ui/button";
-import { projectsByDate } from "@/content/portfolio";
+import { filterProjectsByCategory, projectCategories } from "@/content/portfolio";
 
 export default function WorksPage() {
+  const [category, setCategory] = useState("all");
+  const visibleProjects = filterProjectsByCategory(category);
+
   return (
     <main
       id="top"
@@ -23,10 +27,33 @@ export default function WorksPage() {
           執筆ツール、UIライブラリ、日々の開発や作業を支えるツールを紹介します。掲載年と並び順は公開リポジトリの作成日をもとにしています。
         </p>
       </header>
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+        <label className="grid min-w-0 gap-2 text-sm font-medium" htmlFor="works-category">
+          用途で絞り込む
+          <select
+            id="works-category"
+            className="min-h-11 max-w-full rounded-md border border-muted-foreground bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            value={category}
+            onChange={(event) => setCategory(event.currentTarget.value)}
+          >
+            <option value="all">すべて</option>
+            {Object.entries(projectCategories).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p role="status" className="pb-2 text-sm text-muted-foreground">
+          {visibleProjects.length === 0
+            ? "該当する作品はありません"
+            : `${visibleProjects.length}件の作品`}
+        </p>
+      </div>
       <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {projectsByDate.map((project) => (
+        {visibleProjects.map((project) => (
           <li key={project.slug}>
-            <ProjectCard project={project} showYear heading="h2" />
+            <ProjectCard project={project} showYear showCategory heading="h2" />
           </li>
         ))}
       </ul>

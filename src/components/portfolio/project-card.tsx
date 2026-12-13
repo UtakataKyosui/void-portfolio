@@ -6,16 +6,19 @@ import { ProjectVisual } from "@/components/portfolio/project-visual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { projectCategories } from "@/content/portfolio";
 import type { Project } from "@/content/portfolio";
 import { workTransitionNames } from "@/lib/view-transition";
 
 export function ProjectCard({
   project,
   showYear = false,
+  showCategory = false,
   heading = "h3",
 }: {
   project: Project;
   showYear?: boolean;
+  showCategory?: boolean;
   heading?: "h2" | "h3";
 }) {
   const Heading = heading;
@@ -30,10 +33,13 @@ export function ProjectCard({
       {project.caseStudy && <ProjectVisual visual={project.caseStudy.visual} thumbnail />}
       <div className="flex grow flex-col gap-4 p-5">
         <div className="grid gap-2">
-          {showYear && (
-            <time dateTime={project.startedOn} className="text-sm text-muted-foreground">
-              {project.startedOn.slice(0, 4)}年
-            </time>
+          {(showCategory || showYear) && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              {showCategory && <span>{projectCategories[project.category]}</span>}
+              {showYear && (
+                <time dateTime={project.startedOn}>{project.startedOn.slice(0, 4)}年</time>
+              )}
+            </div>
           )}
           <Heading
             className="w-fit text-2xl font-medium leading-tight"
