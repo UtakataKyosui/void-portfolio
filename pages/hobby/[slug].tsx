@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { workTransitionNames } from "@/lib/view-transition";
 import type { Props } from "./[slug].server";
 
-export default function WorkPage({ project }: Props) {
+export default function WorkPage({ project, hasArticle }: Props) {
   const transitionNames = workTransitionNames(project.slug);
   const study = project.caseStudy;
 
@@ -112,6 +112,23 @@ export default function WorkPage({ project }: Props) {
               )}
             </div>
           </section>
+
+          {hasArticle && (
+            <section
+              aria-labelledby="read-article"
+              className="grid gap-3 border-t border-border pt-7"
+            >
+              <h2 id="read-article" className="text-2xl font-semibold">
+                制作記事
+              </h2>
+              <p className="max-w-2xl leading-relaxed text-muted-foreground">
+                制作中の試行錯誤や経緯を、記事にまとめています。
+              </p>
+              <Button asChild variant="outline" className="min-h-11 self-start whitespace-normal">
+                <Link href={`/hobby/${project.slug}/article`}>記事を読む</Link>
+              </Button>
+            </section>
+          )}
 
           {study && (
             <div className="grid gap-7">
