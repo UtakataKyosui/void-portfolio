@@ -12,7 +12,8 @@ export default defineConfig({
     compatibility_date: "2026-03-24",
   },
   database: { readReplication: false },
-  cloudflare: { ai: { binding: "AI" } },
+  // ダッシュボードで管理している公開範囲。デプロイで変えないよう現在の値を明示する
+  cloudflare: { ai: { binding: "AI" }, workers_dev: true, preview_urls: false },
   // 全ページ共通の <head>。タイトルや説明文は src/content/portfolio.ts の内容に合わせる
   head: {
     title,

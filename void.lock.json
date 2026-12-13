@@ -3,14 +3,18 @@
   "source": {
     "ai": {
       "binding": "AI"
-    }
+    },
+    "workers_dev": true,
+    "preview_urls": false
   },
   "resolved": {
-    "account_id": "a5fe722b1d3ed1cb2dd9665abafcd39e",
-    "name": "portfolio",
     "ai": {
       "binding": "AI"
-    }
+    },
+    "account_id": "a5fe722b1d3ed1cb2dd9665abafcd39e",
+    "name": "portfolio",
+    "workers_dev": true,
+    "preview_urls": false
   },
-  "text": "{\n  \"account_id\": \"a5fe722b1d3ed1cb2dd9665abafcd39e\",\n  \"name\": \"portfolio\",\n  \"ai\": {\n    \"binding\": \"AI\"\n  }\n}\n"
+  "text": "{\n  \"ai\": {\n    \"binding\": \"AI\"\n  },\n  \"account_id\": \"a5fe722b1d3ed1cb2dd9665abafcd39e\",\n  \"name\": \"portfolio\",\n  \"workers_dev\": true,\n  \"preview_urls\": false\n}\n"
 }
