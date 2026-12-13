@@ -18,7 +18,7 @@
 └─ /profile  Profile（今後）  得意領域・経歴・仕事の進め方
 ```
 
-Home には Zenn Book Studio、Utakata-UI、GearMesh の順で代表作を掲載し、全作品を /works にまとめる。プロフィールは経歴と仕事の進め方を公開できるまで Home 内に置く。問い合わせは Home 末尾に集約する。
+Home には Zenn Book Studio、Utakata-UI、GearMesh の順で代表作を掲載し、全作品を /works にまとめる。詳細を持つ作品が増えても Home の代表作は 3 件を保ち、gh-sync-issues のように代表作以外で詳細を持つ作品は /works から読む。プロフィールは経歴と仕事の進め方を公開できるまで Home 内に置く。問い合わせは Home 末尾に集約する。
 
 ## 訪問目的と読み進め方
 

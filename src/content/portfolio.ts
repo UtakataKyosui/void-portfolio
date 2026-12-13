@@ -39,7 +39,7 @@ export type Project = {
   /** このサイトで試せる道具（/utils-tools/<slug>）。公開済みのものだけ指定する */
   tool?: { slug: string; label: string };
   caseStudy?: {
-    visual: "studio" | "dialog" | "gearmesh";
+    visual: "studio" | "dialog" | "gearmesh" | "plan";
     completed: string;
     challenge: string;
     implementation: string;
@@ -132,7 +132,36 @@ export const projects: ReadonlyArray<Project> = [
         "対象の型をderiveで指定し、RustのnewtypeをTypeScriptのBranded Typeとして出力できるようにしました。Rust側で指定した型や検証ルールを生成に使い、ドキュメントコメントもJSDocへ引き継ぎます。",
       outcome:
         "公開READMEでは、RustのUserIdとUserから、IDの型を区別するTypeScriptの型定義を生成する例を確認できます。クレートはcrates.ioから入手できます。",
-      resource: { label: "crates.ioで見る", href: "https://crates.io/crates/gear-mesh" },
+      resource: {
+        label: "crates.ioで見る",
+        href: "https://crates.io/crates/gear-mesh",
+      },
+    },
+  },
+  {
+    slug: "gh-sync-issues",
+    title: "gh-sync-issues",
+    category: "tool",
+    description:
+      "GitHubのIssueをYAMLファイルと同期するGitHub CLI拡張。Sub-issueの親子関係とStacked PRの実装順もYAMLに書いてまとめて作成できます。",
+    role: "Fork元のPython実装のGo移行と、Sub-issue・Stacked PR順・Projects連携の実装、AELによる契約検証の導入",
+    startedOn: "2026-12-13",
+    tags: ["Go", "GitHub CLI", "YAML", "AEL"],
+    href: "https://github.com/UtakataKyosui/gh-sync-issues",
+    caseStudy: {
+      visual: "plan",
+      completed:
+        "YAMLに書いたIssueをpushすると、GitHubへまとめて作成・更新されます。idとparentでSub-issueの親子関係を張り、親Issueにstacked_prsを書くと、子Issueの実装順がStacked PR向けのリンク一覧として本文に入ります。マイルストーンやProjects v2の項目も同じファイルで扱えます。",
+      challenge:
+        "AIエージェントにIssueを作らせると、Sub-issueやStacked PRのように関係を持つIssueが増えます。1件ずつ作成すると親子や実装順の整合を保ちにくく、作る前に全体を見直す手段もありませんでした。",
+      implementation:
+        "Issueの一括同期を持つjrs65/gh-sync-issuesをForkし、Python 1ファイルの実装をGoへ移しました。そのうえで、YAMLの検証、Sub-issue、マイルストーン、Stacked PR順、Projects v2を機能ごとに追加しています。コマンドの仕様、YAMLの互換性、dry-runが書き込みをしないことはAELで契約として記述し、関数のシグネチャが変わると検出する構成にしました。テストはGitHubの代わりに偽のバックエンドを使い、オフラインで動かします。",
+      outcome:
+        "pushの前に-nで作成内容と順序を確認できます。シグネチャを変えるとコンパイルは通りますが、AELがdrift/signature-changedとして報告することを手順つきで確認しました。一方で、AELは関数の中身までは見ないため、テストの省略判断にはGoのテストキャッシュを使っています。Agent Skillも用意し、エージェントから使い方を読めるようにしています。",
+      resource: {
+        label: "AELの検証手順を読む",
+        href: "https://github.com/UtakataKyosui/gh-sync-issues/blob/main/docs/ael.md",
+      },
     },
   },
   {
@@ -193,9 +222,16 @@ export const projects: ReadonlyArray<Project> = [
   },
 ];
 
-export const selectedProjects = projects.filter((project) => project.caseStudy);
+// Home に載せる代表作。詳細ページを持つ作品が増えても最大3件を保つ
+const selectedSlugs = ["zenn-book-studio", "utakata-ui", "gearmesh"];
 
-const projectsByDate = [...projects].sort((a, b) => b.startedOn.localeCompare(a.startedOn));
+export const selectedProjects = selectedSlugs.flatMap((slug) =>
+  projects.filter((project) => project.slug === slug),
+);
+
+const projectsByDate = [...projects].sort((a, b) =>
+  b.startedOn.localeCompare(a.startedOn),
+);
 
 export function filterProjectsByCategory(category = "all") {
   return category === "all"
@@ -216,9 +252,12 @@ export const profile = {
     "個人開発で使う技術は、自分で調べてみて、心から「これを使ってみたい」と思えたものを選んでいます。",
     "自分の暮らしに合わせて作ったものでも、そこで試した工夫や、うまくいかなかった理由は、誰かが別の課題を解くヒントになるかもしれません。そんな試行錯誤を持ち寄って、みんなで開発を楽しみながら、それぞれの課題を解決できるのが理想です。",
   ],
-  currentActivity: "今は、個人開発で得た知見を共有するために、同人技術書を執筆しています。",
+  currentActivity:
+    "今は、個人開発で得た知見を共有するために、同人技術書を執筆しています。",
   stack: ["React", "TypeScript", "UIコンポーネント設計"],
 } as const;
 
 // TODO(#14): GitHub 以外のアカウントを載せるなら追加する
-export const socials = [{ label: "GitHub", href: "https://github.com/UtakataKyosui" }] as const;
+export const socials = [
+  { label: "GitHub", href: "https://github.com/UtakataKyosui" },
+] as const;

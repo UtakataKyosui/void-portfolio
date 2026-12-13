@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { filterProjectsByCategory, selectedProjects } from "./portfolio";
 
 describe("filterProjectsByCategory", () => {
-  it("shows all nine works in descending creation order by default", () => {
+  it("shows all ten works in descending creation order by default", () => {
     const slugs = [
+      "gh-sync-issues",
       "vercel-container-rust-backend-server",
       "utakata-my-gas-ts",
       "entities-models",
@@ -15,17 +16,42 @@ describe("filterProjectsByCategory", () => {
       "utakata-cc-mod",
       "gearmesh",
     ];
-    expect(filterProjectsByCategory().map((project) => project.slug)).toEqual(slugs);
-    expect(filterProjectsByCategory("all").map((project) => project.slug)).toEqual(slugs);
+    expect(filterProjectsByCategory().map((project) => project.slug)).toEqual(
+      slugs,
+    );
+    expect(
+      filterProjectsByCategory("all").map((project) => project.slug),
+    ).toEqual(slugs);
   });
 
   it.each([
-    ["app", ["vercel-container-rust-backend-server", "zenn-book-studio", "my-money-check-app"]],
+    [
+      "app",
+      [
+        "vercel-container-rust-backend-server",
+        "zenn-book-studio",
+        "my-money-check-app",
+      ],
+    ],
     ["library", ["entities-models", "utakata-ui"]],
-    ["tool", ["utakata-my-gas-ts", "gh-pj-synker", "utakata-cc-mod", "gearmesh"]],
-  ])("returns only %s works in descending creation order", (category, slugs) => {
-    expect(filterProjectsByCategory(category).map((project) => project.slug)).toEqual(slugs);
-  });
+    [
+      "tool",
+      [
+        "gh-sync-issues",
+        "utakata-my-gas-ts",
+        "gh-pj-synker",
+        "utakata-cc-mod",
+        "gearmesh",
+      ],
+    ],
+  ])(
+    "returns only %s works in descending creation order",
+    (category, slugs) => {
+      expect(
+        filterProjectsByCategory(category).map((project) => project.slug),
+      ).toEqual(slugs);
+    },
+  );
 });
 
 it("keeps the Home selections in their editorial order", () => {
