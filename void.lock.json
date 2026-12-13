@@ -5,16 +5,18 @@
       "binding": "AI"
     },
     "workers_dev": true,
-    "preview_urls": false
+    "preview_urls": false,
+    "routes": []
   },
   "resolved": {
     "ai": {
       "binding": "AI"
     },
+    "workers_dev": true,
+    "preview_urls": false,
     "account_id": "a5fe722b1d3ed1cb2dd9665abafcd39e",
     "name": "portfolio",
-    "workers_dev": true,
-    "preview_urls": false
+    "routes": []
   },
-  "text": "{\n  \"ai\": {\n    \"binding\": \"AI\"\n  },\n  \"account_id\": \"a5fe722b1d3ed1cb2dd9665abafcd39e\",\n  \"name\": \"portfolio\",\n  \"workers_dev\": true,\n  \"preview_urls\": false\n}\n"
+  "text": "{\n  \"ai\": {\n    \"binding\": \"AI\"\n  },\n  \"workers_dev\": true,\n  \"preview_urls\": false,\n  \"account_id\": \"a5fe722b1d3ed1cb2dd9665abafcd39e\",\n  \"name\": \"portfolio\",\n  \"routes\": []\n}\n"
 }
