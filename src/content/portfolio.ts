@@ -29,6 +29,8 @@ export type Project = {
   startedOn: string;
   tags: ReadonlyArray<string>;
   href: string;
+  /** このサイトで試せる道具（/utils-tools/<slug>）。公開済みのものだけ指定する */
+  tool?: { slug: string; label: string };
   caseStudy?: {
     visual: "studio" | "dialog" | "gearmesh";
     completed: string;
@@ -161,6 +163,17 @@ export const projects: ReadonlyArray<Project> = [
     role: "自動化スクリプトと開発環境の実装",
     startedOn: "2026-12-02",
     href: "https://github.com/UtakataKyosui/utakata-my-gas-ts",
+  },
+  {
+    slug: "my-money-check-app",
+    title: "my-money-check-app",
+    description:
+      "生活の資金繰りを確認するためのWebアプリ。三井住友銀行の口座明細と楽天カードの利用明細のCSVを、月別・摘要別に整理して表示します。",
+    tags: ["React", "TypeScript", "Vite", "Vitest"],
+    role: "CSVの解析・集計ロジックと画面の実装",
+    startedOn: "2026-11-25",
+    href: "https://github.com/UtakataKyosui/my-money-check-app",
+    tool: { slug: "money-check", label: "ブラウザーで試す（Money Check）" },
   },
 ];
 
