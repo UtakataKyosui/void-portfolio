@@ -11,6 +11,8 @@ export default defineConfig({
   worker: {
     compatibility_date: "2026-03-24",
   },
+  database: { readReplication: false },
+  cloudflare: { ai: { binding: "AI" } },
   // 全ページ共通の <head>。タイトルや説明文は src/content/portfolio.ts の内容に合わせる
   head: {
     title,

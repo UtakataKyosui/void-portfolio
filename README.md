@@ -81,6 +81,10 @@ CloudflareへのデプロイにはCloudflareアカウントが必要です。初
 
 環境変数の定義は `env.ts` にあります。
 
+### 本人用の開発ダッシュボード
+
+`/dashboard` では GitHub ログイン後に開発相談と GitHub 操作を利用できます。認可方式と [設定・検証手順](docs/dashboard.md) を参照してください。
+
 ### Notion から実績を更新する
 
 Home の Profile にある「実績」欄は、Notion のデータベースから取得します（`src/lib/notion.ts`）。コードを編集せず、Notion でページを追加・編集・非公開化するだけで反映されます。

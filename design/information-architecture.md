@@ -14,6 +14,7 @@
 ├─ /works    Works            公開作品の一覧
 │  └─ /works/{slug}           作品ごとの詳細
 ├─ /utils-tools/{tool}        Utils Tools（ブラウザだけで動く道具。一覧ページは作らない）
+├─ /dashboard                本人用の開発相談（GitHub ログイン）
 └─ /profile  Profile（今後）  得意領域・経歴・仕事の進め方
 ```
 
@@ -60,6 +61,15 @@ Home には Zenn Book Studio、Utakata-UI、GearMesh の順で代表作を掲載
 3. **戻り先** — 冒頭から Home へ、末尾から `/#contact` へ進める。
 
 道具の定義は [道具の定義](../src/content/utils-tools.ts) に置く。存在しない `{tool}` では 404 を表示し、Home と作品一覧へ戻れるようにする。道具のページはヘッダー・フッターには載せず、公開できた道具だけ作品詳細からリンクする。現在は `my-money-check-app` の作品詳細（`/works/my-money-check-app`）の「ブラウザーで試す」から `/utils-tools/money-check` へ進める。
+
+### 開発ダッシュボード　`/dashboard`
+
+本人が URL を直接開き、GitHub でログインする。公開ナビゲーションには掲載せず、ポートフォリオ各ページは Cloudflare Access なしで閲覧できる。
+
+1. **開発相談** — 相談内容と GitHub に送る検索語を入力し、本人が検索語を確認してから公開リポジトリを検索する。候補の根拠を見て、利用・Fork・新規開発を選ぶ。
+2. **GitHub 操作** — 相談で作った案を編集し、作成先と送信内容を確認して承認する。操作履歴で処理状況と作成先を確認する。成否不明の操作は GitHub で結果を照合する。
+
+相談履歴は画面内のメモリに保持する。`/api/dashboard/*` はダッシュボードの API に限り、ログイン開始とコールバック以外はサーバー側でセッションを確認する。[設定と検証](../docs/dashboard.md) を参照。
 
 ### Profile　`/profile`
 

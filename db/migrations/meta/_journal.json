@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797175795488,
+      "tag": "20261213152955_tearful_wild_child",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797179459490,
+      "tag": "20261213163059_gifted_spot",
+      "breakpoints": true
+    }
+  ]
+}
