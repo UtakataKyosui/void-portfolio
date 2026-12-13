@@ -32,8 +32,8 @@ export function HeroSection() {
 
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <Button asChild className="min-h-11 px-6">
-            <a href="#works">
-              制作実績を見る
+            <a href="#hobby">
+              趣味の開発を見る
               <ArrowDown aria-hidden="true" />
             </a>
           </Button>

@@ -22,9 +22,9 @@ export default function WorkPage({ project }: Props) {
         variant="ghost"
         className="-ml-3 min-h-11 self-start px-3 text-muted-foreground"
       >
-        <Link href="/works">
+        <Link href="/hobby">
           <ArrowLeft aria-hidden="true" />
-          作品一覧へ戻る
+          趣味の開発一覧へ戻る
         </Link>
       </Button>
 
@@ -67,10 +67,7 @@ export default function WorkPage({ project }: Props) {
           </header>
 
           {project.tool && (
-            <section
-              aria-labelledby="try-tool"
-              className="grid gap-3 border-t border-border pt-7"
-            >
+            <section aria-labelledby="try-tool" className="grid gap-3 border-t border-border pt-7">
               <h2 id="try-tool" className="text-2xl font-semibold">
                 ブラウザーで試す
               </h2>
@@ -138,7 +135,7 @@ export default function WorkPage({ project }: Props) {
 
       <nav aria-label="作品詳細の関連リンク" className="flex flex-wrap gap-3">
         <Button asChild variant="outline" className="min-h-11">
-          <Link href="/works">作品一覧へ戻る</Link>
+          <Link href="/hobby">趣味の開発一覧へ戻る</Link>
         </Button>
         <Button asChild className="min-h-11">
           <Link href="/#contact">お問い合わせ</Link>

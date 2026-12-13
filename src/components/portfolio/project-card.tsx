@@ -23,7 +23,7 @@ export function ProjectCard({
 }) {
   const Heading = heading;
   const transitionNames = workTransitionNames(project.slug);
-  const href = routeUrl("/works/[slug]", { params: { slug: project.slug } });
+  const href = routeUrl("/hobby/[slug]", { params: { slug: project.slug } });
 
   return (
     <Card

@@ -1,4 +1,13 @@
-import { ArrowDown, ArrowRight, Braces, Code2, Focus } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  Braces,
+  Code2,
+  FileCode2,
+  Focus,
+  Layers,
+  ListTree,
+} from "lucide-react";
 
 import type { Project } from "@/content/portfolio";
 import { cn } from "@/lib/utils";
@@ -9,6 +18,7 @@ const captions = {
   studio: "実画面 · 書籍の章を編集し、右上からZenn表示と本文PDFを確認",
   dialog: "図解 · Dialogの構成と、閉じた後にフォーカスが戻る位置",
   gearmesh: "図解 · Rustの型からTypeScriptの型と実行時の検証を生成",
+  plan: "図解 · YAMLの計画からIssue、Sub-issue、Stacked PRの順序を作成",
 } satisfies Record<Visual, string>;
 
 export function ProjectVisual({
@@ -73,6 +83,24 @@ export function ProjectVisual({
                 </div>
                 <div className="flex items-center justify-center gap-1 rounded-md border border-violet-200/40 bg-[#362d57] px-2 py-2">
                   <ArrowRight className="size-4 shrink-0 text-violet-200" /> Zod・検証関数
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {visual === "plan" && (
+          <div className="grid aspect-[16/10] place-items-center bg-[radial-gradient(ellipse_at_top_right,#1f5b6b,#0c2029_72%)] px-[7%] py-[5%] text-xs text-cyan-50">
+            <div className="grid w-full max-w-[30rem] justify-items-center gap-2">
+              <div className="flex items-center gap-2 rounded-md border border-cyan-200/30 bg-[#12303b] px-3 py-2 font-mono shadow-lg">
+                <FileCode2 className="size-4 text-cyan-200" /> gh sync-issues push issues.yaml
+              </div>
+              <ArrowDown className="size-4 text-cyan-200" />
+              <div className="grid w-full grid-cols-2 gap-2">
+                <div className="flex items-center justify-center gap-1 rounded-md border border-cyan-200/40 bg-[#17404d] px-2 py-2">
+                  <ListTree className="size-4 shrink-0 text-cyan-200" /> Sub-issue
+                </div>
+                <div className="flex items-center justify-center gap-1 rounded-md border border-cyan-200/40 bg-[#17404d] px-2 py-2">
+                  <Layers className="size-4 shrink-0 text-cyan-200" /> Stacked PR順
                 </div>
               </div>
             </div>
