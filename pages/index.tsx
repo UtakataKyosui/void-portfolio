@@ -2,8 +2,9 @@ import { ContactSection } from "@/components/portfolio/contact-section";
 import { HeroSection } from "@/components/portfolio/hero-section";
 import { ProfileSection } from "@/components/portfolio/profile-section";
 import { WorksSection } from "@/components/portfolio/works-section";
+import type { Props } from "./index.server";
 
-export default function HomePage() {
+export default function HomePage({ achievements }: Props) {
   return (
     <main
       id="top"
@@ -11,7 +12,7 @@ export default function HomePage() {
     >
       <HeroSection />
       <WorksSection />
-      <ProfileSection />
+      <ProfileSection achievements={achievements} />
       <ContactSection />
     </main>
   );

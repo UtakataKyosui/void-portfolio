@@ -2,8 +2,9 @@ import { SectionHeading } from "@/components/portfolio/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { profile, site } from "@/content/portfolio";
+import type { Achievement } from "@/lib/notion";
 
-export function ProfileSection() {
+export function ProfileSection({ achievements }: { achievements: ReadonlyArray<Achievement> }) {
   return (
     <section
       id="profile"
@@ -19,7 +20,17 @@ export function ProfileSection() {
           </div>
 
           <div className="flex flex-col gap-6 md:col-span-8">
-            <p className="portfolio-copy text-muted-foreground">{profile.bio}</p>
+            <div className="flex flex-col gap-4">
+              <p className="portfolio-copy text-foreground">{profile.quote}</p>
+              {profile.philosophy.map((paragraph) => (
+                <p key={paragraph} className="portfolio-copy text-muted-foreground">
+                  {paragraph}
+                </p>
+              ))}
+              <p className="portfolio-copy font-medium text-foreground">
+                {profile.currentActivity}
+              </p>
+            </div>
 
             <div className="flex flex-col gap-3">
               <h3 className="font-sans text-sm font-medium text-muted-foreground">得意領域</h3>
@@ -36,6 +47,43 @@ export function ProfileSection() {
                 ))}
               </ul>
             </div>
+
+            {achievements.length > 0 ? (
+              <div className="flex flex-col gap-3">
+                <h3 className="font-sans text-sm font-medium text-muted-foreground">実績</h3>
+                <ul className="flex flex-col divide-y divide-border">
+                  {achievements.map((item) => (
+                    <li key={item.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        {item.date ? (
+                          <time dateTime={item.date} className="text-xs text-muted-foreground">
+                            {item.date.replaceAll("-", ".")}
+                          </time>
+                        ) : null}
+                        <p className="font-medium text-foreground">
+                          {item.href ? (
+                            <a
+                              href={item.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline-offset-4 hover:underline"
+                            >
+                              {item.title}
+                              <span className="sr-only">（新しいタブで開く）</span>
+                            </a>
+                          ) : (
+                            item.title
+                          )}
+                        </p>
+                      </div>
+                      {item.summary ? (
+                        <p className="text-sm text-muted-foreground">{item.summary}</p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </CardContent>
       </Card>
