@@ -46,9 +46,19 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   --color-abyss: var(--abyss);
   --color-glow: var(--glow);
-  --font-sans: "Inter", ui-sans-serif, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
-  --font-heading: "Space Grotesk", "Inter", ui-sans-serif, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-sans: "Inter", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Meiryo", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Space Grotesk", var(--font-sans);
+  --font-name: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "MS PMincho", serif;
   --animate-bubble-rise: bubble-rise var(--bubble-duration, 28s) linear infinite;
+}
+
+@layer components {
+  .portfolio-copy {
+    max-inline-size: 34em;
+    line-height: 1.85;
+    line-break: strict;
+    overflow-wrap: anywhere;
+  }
 }
 
 /*

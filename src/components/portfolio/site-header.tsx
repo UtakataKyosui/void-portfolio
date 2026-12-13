@@ -1,4 +1,4 @@
-import { Droplet, Menu, MoveRight } from "lucide-react";
+import { Droplet, Menu, MoveRight, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -37,7 +37,7 @@ export function SiteHeader() {
           <Brand />
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="メインメニュー" className="hidden items-center gap-6 md:flex">
           {navItems.map((item) => (
             <Button key={item.href} asChild variant="ghost" className="min-h-11 px-4">
               <a href={item.href}>{item.label}</a>
@@ -51,19 +51,35 @@ export function SiteHeader() {
               variant="ghost"
               size="icon"
               className="size-11 md:hidden"
-              aria-label="Open navigation menu"
+              aria-label="メニューを開く"
             >
               <Menu aria-hidden="true" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="top" className="rounded-b-xl bg-card/95 backdrop-blur-xl">
-            <SheetHeader>
+          <SheetContent
+            side="top"
+            showCloseButton={false}
+            className="rounded-b-xl bg-card/95 backdrop-blur-xl"
+          >
+            <SheetHeader className="relative min-h-16 justify-center pr-16">
               <SheetTitle>
                 <Brand />
               </SheetTitle>
-              <SheetDescription className="sr-only">Site navigation</SheetDescription>
+              <SheetDescription className="sr-only">
+                サイト内のページやセクションへ移動できます。
+              </SheetDescription>
+              <SheetClose asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-2.5 right-4 size-11"
+                  aria-label="メニューを閉じる"
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </SheetClose>
             </SheetHeader>
-            <nav aria-label="Mobile" className="flex flex-col gap-1 px-4 pb-6">
+            <nav aria-label="モバイルメニュー" className="flex flex-col gap-1 px-4 pb-6">
               {navItems.map((item) => (
                 <SheetClose key={item.href} asChild>
                   <Button asChild variant="ghost" className="min-h-11 justify-between px-4">

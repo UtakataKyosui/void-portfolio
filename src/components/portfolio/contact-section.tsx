@@ -138,8 +138,9 @@ export function ContactSection() {
       {/* モバイルは 見出し → フォーム → SNS の縦並び。md 以上は左に見出しと SNS、右にフォーム */}
       <SectionHeading
         id="contact-heading"
-        title="Contact"
-        description="お仕事のご相談や、システム設計についてのご質問など、お気軽にメッセージをお送りください。"
+        eyebrow="03 / CONTACT"
+        title="お問い合わせ"
+        description="Webアプリのフロントエンド開発のご相談や、公開している作品についてのご質問は、こちらのフォームからお送りください。"
         className="md:col-span-5 md:col-start-1 md:row-start-1"
       />
 
