@@ -15,11 +15,13 @@ interface Props {
   totals: SummaryTotals;
   bankExpense: number;
   cardExpense: number;
+  /** 暫定支払いとして支出合計へ加えた額。指定すると内訳に暫定支払いを足す */
+  provisionalExpense?: number;
   /** 概要カードの下に差し込む内容（暫定支払いの内訳など） */
   children?: ReactNode;
 }
 
-export function SummaryCards({ totals, bankExpense, cardExpense, children }: Props) {
+export function SummaryCards({ totals, bankExpense, cardExpense, provisionalExpense, children }: Props) {
   return (
     <section className="panel" aria-labelledby="summary-title">
       <h2 id="summary-title">概要（絞り込み後）</h2>
@@ -52,9 +54,15 @@ export function SummaryCards({ totals, bankExpense, cardExpense, children }: Pro
           <dt>カードの支出</dt>
           <dd data-testid="summary-card-expense">{formatYen(cardExpense)}</dd>
         </div>
+        {provisionalExpense !== undefined && (
+          <div className="card card-sub">
+            <dt>暫定支払い</dt>
+            <dd data-testid="summary-provisional-expense">{formatYen(provisionalExpense)}</dd>
+          </div>
+        )}
       </dl>
       <p className="muted small" data-testid="summary-expense-breakdown">
-        支出合計（参考値）＝ 銀行の支出 ＋ カードの支出。収支（参考値）＝ 収入合計 − 支出合計。
+        支出合計（参考値）＝ 銀行の支出 ＋ カードの支出{provisionalExpense !== undefined ? " ＋ 暫定支払い（確定・見込みを含む。CSVの支払額で上書きした分は、CSVの利用明細に入っているため含めません）" : ""}。収支（参考値）＝ 収入合計 − 支出合計。
       </p>
       {children}
       <p className="note" role="note">
