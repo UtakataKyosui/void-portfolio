@@ -22,7 +22,7 @@ export default function WorkPage({ project }: Props) {
         variant="ghost"
         className="-ml-3 min-h-11 self-start px-3 text-muted-foreground"
       >
-        <Link href="/works">
+        <Link href="/hobby">
           <ArrowLeft aria-hidden="true" />
           趣味の開発一覧へ戻る
         </Link>
@@ -135,7 +135,7 @@ export default function WorkPage({ project }: Props) {
 
       <nav aria-label="作品詳細の関連リンク" className="flex flex-wrap gap-3">
         <Button asChild variant="outline" className="min-h-11">
-          <Link href="/works">趣味の開発一覧へ戻る</Link>
+          <Link href="/hobby">趣味の開発一覧へ戻る</Link>
         </Button>
         <Button asChild className="min-h-11">
           <Link href="/#contact">お問い合わせ</Link>

@@ -14,7 +14,7 @@ export const site = {
 
 // 作品の詳細ページからも戻れるよう、トップページのパスを付けておく
 export const navItems = [
-  { label: "趣味の開発", href: "/works" },
+  { label: "趣味の開発", href: "/hobby" },
   { label: "プロフィール", href: "/#profile" },
   { label: "お問い合わせ", href: "/#contact" },
 ] as const;
@@ -26,7 +26,7 @@ export const projectCategories = {
 } as const;
 
 export type Project = {
-  /** 詳細ページの URL（/works/<slug>）と View Transition の名前に使う。リポジトリ名を小文字にしたもの */
+  /** 詳細ページの URL（/hobby/<slug>）と View Transition の名前に使う。リポジトリ名を小文字にしたもの */
   slug: string;
   title: string;
   category: keyof typeof projectCategories;

@@ -9,7 +9,7 @@ import { selectedProjects } from "@/content/portfolio";
 export function WorksSection() {
   return (
     <section
-      id="works"
+      id="hobby"
       aria-labelledby="works-heading"
       className="flex scroll-mt-20 flex-col gap-8"
     >
@@ -20,7 +20,7 @@ export function WorksSection() {
         ))}
       </div>
       <Button asChild variant="outline" className="min-h-11 self-start">
-        <Link href="/works">
+        <Link href="/hobby">
           趣味の開発をすべて見る
           <ArrowRight aria-hidden="true" />
         </Link>

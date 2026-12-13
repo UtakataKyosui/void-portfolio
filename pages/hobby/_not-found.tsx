@@ -11,7 +11,7 @@ export default function WorkNotFound() {
       <h1 className="text-4xl font-semibold">作品が見つかりません</h1>
       <div className="flex flex-wrap gap-3">
         <Button asChild className="min-h-11">
-          <Link href="/works">趣味の開発一覧へ戻る</Link>
+          <Link href="/hobby">趣味の開発一覧へ戻る</Link>
         </Button>
         <Button asChild variant="outline" className="min-h-11">
           <Link href="/">ホームへ戻る</Link>
