@@ -29,11 +29,7 @@ export function ProjectVisual({
   thumbnail?: boolean;
 }) {
   return (
-    <figure
-      className={
-        thumbnail ? "" : "overflow-hidden rounded-xl border border-border"
-      }
-    >
+    <figure className={thumbnail ? "" : "overflow-hidden rounded-xl border border-border"}>
       <div aria-hidden="true" className="overflow-hidden">
         {visual === "studio" && (
           <div
@@ -83,12 +79,10 @@ export function ProjectVisual({
               <ArrowDown className="size-4 text-violet-200" />
               <div className="grid w-full grid-cols-2 gap-2">
                 <div className="flex items-center justify-center gap-1 rounded-md border border-violet-200/40 bg-[#362d57] px-2 py-2">
-                  <Braces className="size-4 shrink-0 text-violet-200" />{" "}
-                  TypeScriptの型
+                  <Braces className="size-4 shrink-0 text-violet-200" /> TypeScriptの型
                 </div>
                 <div className="flex items-center justify-center gap-1 rounded-md border border-violet-200/40 bg-[#362d57] px-2 py-2">
-                  <ArrowRight className="size-4 shrink-0 text-violet-200" />{" "}
-                  Zod・検証関数
+                  <ArrowRight className="size-4 shrink-0 text-violet-200" /> Zod・検証関数
                 </div>
               </div>
             </div>
@@ -98,18 +92,15 @@ export function ProjectVisual({
           <div className="grid aspect-[16/10] place-items-center bg-[radial-gradient(ellipse_at_top_right,#1f5b6b,#0c2029_72%)] px-[7%] py-[5%] text-xs text-cyan-50">
             <div className="grid w-full max-w-[30rem] justify-items-center gap-2">
               <div className="flex items-center gap-2 rounded-md border border-cyan-200/30 bg-[#12303b] px-3 py-2 font-mono shadow-lg">
-                <FileCode2 className="size-4 text-cyan-200" /> gh sync-issues
-                push issues.yaml
+                <FileCode2 className="size-4 text-cyan-200" /> gh sync-issues push issues.yaml
               </div>
               <ArrowDown className="size-4 text-cyan-200" />
               <div className="grid w-full grid-cols-2 gap-2">
                 <div className="flex items-center justify-center gap-1 rounded-md border border-cyan-200/40 bg-[#17404d] px-2 py-2">
-                  <ListTree className="size-4 shrink-0 text-cyan-200" />{" "}
-                  Sub-issue
+                  <ListTree className="size-4 shrink-0 text-cyan-200" /> Sub-issue
                 </div>
                 <div className="flex items-center justify-center gap-1 rounded-md border border-cyan-200/40 bg-[#17404d] px-2 py-2">
-                  <Layers className="size-4 shrink-0 text-cyan-200" /> Stacked
-                  PR順
+                  <Layers className="size-4 shrink-0 text-cyan-200" /> Stacked PR順
                 </div>
               </div>
             </div>
@@ -122,11 +113,7 @@ export function ProjectVisual({
           thumbnail ? "px-5 pt-3 text-xs" : "px-4 py-3 text-sm",
         )}
       >
-        {thumbnail
-          ? visual === "studio"
-            ? "実画面"
-            : "図解"
-          : captions[visual]}
+        {thumbnail ? (visual === "studio" ? "実画面" : "図解") : captions[visual]}
       </figcaption>
     </figure>
   );

@@ -14,7 +14,7 @@ export default function UtilsToolNotFound() {
           <Link href="/">ホームへ戻る</Link>
         </Button>
         <Button asChild variant="outline" className="min-h-11">
-          <Link href="/works">作品一覧へ</Link>
+          <Link href="/works">趣味の開発一覧へ</Link>
         </Button>
       </div>
     </main>

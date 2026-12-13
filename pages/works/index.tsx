@@ -4,11 +4,16 @@ import { useState } from "react";
 
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { Button } from "@/components/ui/button";
-import { filterProjectsByCategory, projectCategories } from "@/content/portfolio";
+import {
+  filterProjectsByCategory,
+  groupProjectsByCategory,
+  projectCategories,
+} from "@/content/portfolio";
 
 export default function WorksPage() {
   const [category, setCategory] = useState("all");
   const visibleProjects = filterProjectsByCategory(category);
+  const groups = groupProjectsByCategory(visibleProjects);
 
   return (
     <main
@@ -22,9 +27,9 @@ export default function WorksPage() {
         </Link>
       </Button>
       <header className="grid gap-3">
-        <h1 className="text-4xl font-semibold sm:text-5xl">作品一覧</h1>
+        <h1 className="text-4xl font-semibold sm:text-5xl">趣味の個人開発</h1>
         <p className="leading-relaxed text-muted-foreground">
-          執筆ツール、UIライブラリ、日々の開発や作業を支えるツールを紹介します。掲載年と並び順は公開リポジトリの作成日をもとにしています。
+          暮らしや開発の手間を減らすために、趣味で作っているアプリ、ライブラリ、ツールを紹介します。掲載年と並び順は公開リポジトリの作成日をもとにしています。
         </p>
       </header>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
@@ -46,17 +51,24 @@ export default function WorksPage() {
         </label>
         <p role="status" className="pb-2 text-sm text-muted-foreground">
           {visibleProjects.length === 0
-            ? "該当する作品はありません"
-            : `${visibleProjects.length}件の作品`}
+            ? "該当する開発はありません"
+            : `${visibleProjects.length}件`}
         </p>
       </div>
-      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleProjects.map((project) => (
-          <li key={project.slug}>
-            <ProjectCard project={project} showYear showCategory heading="h2" />
-          </li>
-        ))}
-      </ul>
+      {groups.map(({ key, label, projects }) => (
+        <section key={key} aria-labelledby={`works-${key}`} className="grid gap-5">
+          <h2 id={`works-${key}`} className="text-2xl font-semibold">
+            {label}
+          </h2>
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project) => (
+              <li key={project.slug}>
+                <ProjectCard project={project} showYear />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <Button asChild variant="outline" className="min-h-11 self-start">
         <Link href="/#contact">お問い合わせ</Link>
       </Button>

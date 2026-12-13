@@ -14,7 +14,7 @@ export const site = {
 
 // 作品の詳細ページからも戻れるよう、トップページのパスを付けておく
 export const navItems = [
-  { label: "制作実績", href: "/works" },
+  { label: "趣味の開発", href: "/works" },
   { label: "プロフィール", href: "/#profile" },
   { label: "お問い合わせ", href: "/#contact" },
 ] as const;
@@ -229,14 +229,23 @@ export const selectedProjects = selectedSlugs.flatMap((slug) =>
   projects.filter((project) => project.slug === slug),
 );
 
-const projectsByDate = [...projects].sort((a, b) =>
-  b.startedOn.localeCompare(a.startedOn),
-);
+const projectsByDate = [...projects].sort((a, b) => b.startedOn.localeCompare(a.startedOn));
 
 export function filterProjectsByCategory(category = "all") {
   return category === "all"
     ? projectsByDate
     : projectsByDate.filter((project) => project.category === category);
+}
+
+/** 区分ごとにまとめる。区分の順は projectCategories に従い、区分内は渡された順を保つ。空の区分は返さない */
+export function groupProjectsByCategory(list: ReadonlyArray<Project>) {
+  return (Object.keys(projectCategories) as Array<keyof typeof projectCategories>)
+    .map((key) => ({
+      key,
+      label: projectCategories[key],
+      projects: list.filter((project) => project.category === key),
+    }))
+    .filter((group) => group.projects.length > 0);
 }
 
 /** slug に対応する作品。見つからなければ undefined */
@@ -252,12 +261,9 @@ export const profile = {
     "個人開発で使う技術は、自分で調べてみて、心から「これを使ってみたい」と思えたものを選んでいます。",
     "自分の暮らしに合わせて作ったものでも、そこで試した工夫や、うまくいかなかった理由は、誰かが別の課題を解くヒントになるかもしれません。そんな試行錯誤を持ち寄って、みんなで開発を楽しみながら、それぞれの課題を解決できるのが理想です。",
   ],
-  currentActivity:
-    "今は、個人開発で得た知見を共有するために、同人技術書を執筆しています。",
+  currentActivity: "今は、個人開発で得た知見を共有するために、同人技術書を執筆しています。",
   stack: ["React", "TypeScript", "UIコンポーネント設計"],
 } as const;
 
 // TODO(#14): GitHub 以外のアカウントを載せるなら追加する
-export const socials = [
-  { label: "GitHub", href: "https://github.com/UtakataKyosui" },
-] as const;
+export const socials = [{ label: "GitHub", href: "https://github.com/UtakataKyosui" }] as const;
