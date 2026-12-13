@@ -239,10 +239,10 @@ export function filterProjectsByCategory(category = "all") {
 
 /** 区分ごとにまとめる。区分の順は projectCategories に従い、区分内は渡された順を保つ。空の区分は返さない */
 export function groupProjectsByCategory(list: ReadonlyArray<Project>) {
-  return (Object.keys(projectCategories) as Array<keyof typeof projectCategories>)
-    .map((key) => ({
+  return Object.entries(projectCategories)
+    .map(([key, label]) => ({
       key,
-      label: projectCategories[key],
+      label,
       projects: list.filter((project) => project.category === key),
     }))
     .filter((group) => group.projects.length > 0);
@@ -265,5 +265,8 @@ export const profile = {
   stack: ["React", "TypeScript", "UIコンポーネント設計"],
 } as const;
 
-// TODO(#14): GitHub 以外のアカウントを載せるなら追加する
+// 問い合わせ先。フォームは設けず、メールで受け付ける
+export const contact = { email: "fill.ayaextech@gmail.com" } as const;
+
+// TODO(#14): GitHub 以外のアカウント（X など）を載せるなら追加する
 export const socials = [{ label: "GitHub", href: "https://github.com/UtakataKyosui" }] as const;

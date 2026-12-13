@@ -72,12 +72,9 @@ npm run build
 
 CloudflareへのデプロイにはCloudflareアカウントが必要です。初回は `npx void deploy --platform cloudflare` を実行してください。詳しくは [Void Quickstart](https://void.cloud/guide/quickstart) を参照してください。
 
-### お問い合わせフォームの送信先
+### お問い合わせ
 
-お問い合わせフォームは `POST /api/contact`（`routes/api/contact.ts`）に送られ、環境変数 `CONTACT_WEBHOOK_URL` の Webhook へ転送されます。Discord や Slack の Incoming Webhook の URL を指定してください。未設定の場合、フォームは「送信できません」と表示します。
-
-- ローカル: リポジトリ直下の `.env`（Git の管理外）に `CONTACT_WEBHOOK_URL=https://...` と書きます。
-- 本番: `npx void secret put CONTACT_WEBHOOK_URL` を実行し、表示される入力欄に URL を貼り付けます。値は Worker の暗号化された secret として保存されます。
+お問い合わせフォームは設けず、Home の Contact にメールアドレス（`src/content/portfolio.ts` の `contact.email`）を掲載しています。
 
 環境変数の定義は `env.ts` にあります。
 
