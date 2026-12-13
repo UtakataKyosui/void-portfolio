@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from "react";
 
 import {
   applyFilters,
+  dailyBalance,
+  groupByDescription,
   listMonths,
   mergeTransactions,
   summarizeByMonth,
@@ -18,10 +20,14 @@ import type { Filters, ParsedFile } from "@/lib/money-check/types";
 
 import "./money-check.css";
 import { EmptyState } from "./empty-state";
+import { BalanceChart } from "./balance-chart";
 import { FilterBar } from "./filter-bar";
 import { sourceLabel } from "./labels";
+import { MonthlyChart } from "./monthly-chart";
 import { MonthlyTable } from "./monthly-table";
 import { SummaryCards } from "./summary-cards";
+import { TopExpenses } from "./top-expenses";
+import type { RankSource } from "./top-expenses";
 import { TransactionTable } from "./transaction-table";
 import { UploadPanel } from "./upload-panel";
 import type { LoadMessage } from "./upload-panel";
@@ -41,6 +47,7 @@ export function MoneyCheckApp() {
   const [csvFiles, setCsvFiles] = useState<Array<ParsedFile>>([]);
   const [messages, setMessages] = useState<Array<LoadMessage>>([]);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [rankSource, setRankSource] = useState<RankSource>("all");
   const nextId = useRef(1);
   // ファイル名ごとの「有効な読み込み要求」。消去・削除・再入稿で無効になった要求の結果は捨てる。
   const pending = useRef(new Map<string, number>());
@@ -139,6 +146,22 @@ export function MoneyCheckApp() {
   const bankExpense = useMemo(() => totals(filtered.filter((t) => t.source === "bank")).expense, [filtered]);
   const cardExpense = useMemo(() => totals(filtered.filter((t) => t.source === "card")).expense, [filtered]);
   const monthly = useMemo(() => summarizeByMonth(filtered), [filtered]);
+  const groups = useMemo(
+    () =>
+      groupByDescription(
+        filtered,
+        rankSource === "all" ? { limit: 10 } : { limit: 10, source: rankSource },
+      ),
+    [filtered, rankSource],
+  );
+  const hasBank = csvFiles.some((f) => f.source === "bank");
+  const bankIncluded =
+    effectiveFilters.sources.length === 0 || effectiveFilters.sources.includes("bank");
+  const balance = useMemo(() => {
+    if (!hasBank || !bankIncluded) {return [];}
+    const bank = applyFilters(all, { ...effectiveFilters, sources: ["bank"], keyword: "" });
+    return dailyBalance(bank);
+  }, [all, effectiveFilters, hasBank, bankIncluded]);
 
   return (
     <div className="money-check">
@@ -155,7 +178,9 @@ export function MoneyCheckApp() {
         <>
           <FilterBar months={months} filters={effectiveFilters} onChange={setFilters} />
           <SummaryCards totals={summary} bankExpense={bankExpense} cardExpense={cardExpense} />
-          <MonthlyTable rows={monthly} />
+          <MonthlyTable rows={monthly} before={<MonthlyChart rows={monthly} />} />
+          <TopExpenses groups={groups} source={rankSource} onSourceChange={setRankSource} />
+          {hasBank && bankIncluded && <BalanceChart points={balance} />}
           <TransactionTable transactions={filtered} />
         </>
       )}
