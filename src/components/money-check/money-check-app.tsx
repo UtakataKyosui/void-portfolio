@@ -51,6 +51,7 @@ import { EmptyState } from "./empty-state";
 import { BalanceChart } from "./balance-chart";
 import type { ExtraColumn } from "./extra-columns";
 import { FilterBar } from "./filter-bar";
+import { HelpDialog } from "./help-dialog";
 import { sourceLabel } from "./labels";
 import { MonthlyChart } from "./monthly-chart";
 import { MonthlyTable } from "./monthly-table";
@@ -420,6 +421,11 @@ export function MoneyCheckApp() {
         onDismissMessage={(id) => setMessages((prev) => prev.filter((m) => m.id !== id))}
         onRemoveFile={removeFile}
         onClear={clearAll}
+        intro={
+          <p className="upload-help muted small">
+            読み込めるCSVの形式や保存の扱いは、<HelpDialog />を見てください。
+          </p>
+        }
       />
       {csvFiles.length === 0 && <EmptyState onLoadSample={loadSample} />}
       <ProvisionalPanel

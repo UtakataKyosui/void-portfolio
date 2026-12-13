@@ -1121,3 +1121,97 @@
     margin: 0 0 12px;
   }
 }
+
+/* ---- アプリ内ヘルプ（モーダルは body 直下に出るため、.money-check を自身に付けて使う） ---- */
+.money-check-help-trigger {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.money-check-help-trigger:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.help-modal.money-check {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--popover);
+  color: var(--text);
+  border-left: 1px solid var(--border);
+
+  .help-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .help-title {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .help-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .help-tab {
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .help-tab[aria-selected="true"] {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  .help-panel {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
+
+  .help-panel h3 {
+    margin: 0 0 8px;
+  }
+
+  .help-panel h4 {
+    margin: 16px 0 6px;
+    font-size: 0.95rem;
+  }
+
+  .help-panel p,
+  .help-panel ul {
+    margin: 0 0 8px;
+  }
+
+  .help-panel ul {
+    padding-left: 1.25em;
+    list-style: disc;
+  }
+
+  .help-table th[scope="row"] {
+    white-space: nowrap;
+  }
+}
