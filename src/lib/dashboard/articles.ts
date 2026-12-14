@@ -56,7 +56,7 @@ function toOption(page: ListedPage): ArticleOption | null {
     .map((item) => item.plain_text ?? "")
     .join("")
     .trim();
-  return { id, title: title || "無題", published: properties["公開"]?.checkbox === true };
+  return { id, title: title || "無題" };
 }
 
 async function queryPages(token: string, databaseId: string) {
@@ -124,7 +124,6 @@ const rejections = new Map<string, [code: string, status: number]>(
     invalid_id: ["article_input", 400],
     not_found: ["article_not_found", 422],
     not_in_database: ["article_not_in_database", 422],
-    not_published: ["article_not_published", 422],
     unavailable: ["article_unavailable", 503],
   }),
 );
@@ -136,7 +135,7 @@ function slugOf(input: JsonRecord) {
   return input.slug;
 }
 
-/** 作品とページを紐づける。データベースへの所属と公開条件を、保存前に確認する */
+/** 作品とページを紐づける。データベースへの所属を、保存前に確認する */
 export async function linkArticle(
   input: JsonRecord,
   notion: ArticleConfig,

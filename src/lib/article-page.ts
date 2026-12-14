@@ -12,7 +12,7 @@ export type ArticleSources = {
 
 /**
  * 記事ページの状態。
- * no_work: 作品が存在しない。 no_article: 紐づけ・設定・公開のいずれかが満たされない。
+ * no_work: 作品が存在しない。 no_article: 紐づけ・設定のいずれかが満たされない。
  * unavailable: 取得に失敗し、表示できる内容もない。
  */
 export type ArticleView =

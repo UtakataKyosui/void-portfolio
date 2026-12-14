@@ -66,7 +66,7 @@ const pageIds = {
   second: "d1b2c3d4e5f60718293a4b5c6d7e8f90",
 };
 
-function notionPage(id: string, title: string, published: boolean, database = notionDatabase) {
+function notionPage(id: string, title: string, database = notionDatabase) {
   return {
     id,
     archived: false,
@@ -74,16 +74,15 @@ function notionPage(id: string, title: string, published: boolean, database = no
     parent: { type: "database_id", database_id: database },
     properties: {
       タイトル: { type: "title", title: [{ plain_text: title }] },
-      公開: { type: "checkbox", checkbox: published },
     },
   };
 }
 
 const notionPages = [
-  notionPage(pageIds.published, "公開記事", true),
-  notionPage(pageIds.draft, "下書き", false),
-  notionPage(pageIds.stranger, "別のデータベース", true, otherDatabase),
-  notionPage(pageIds.second, "二つ目の記事", true),
+  notionPage(pageIds.published, "公開記事"),
+  notionPage(pageIds.draft, "下書き"),
+  notionPage(pageIds.stranger, "別のデータベース", otherDatabase),
+  notionPage(pageIds.second, "二つ目の記事"),
 ];
 
 type NotionMock = (url: string, init?: RequestInit) => Response;
@@ -722,15 +721,11 @@ describe("Notion article links", () => {
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(await response.clone().text()).not.toContain(notionToken);
     const body = await payload<ArticlesResult>(response);
-    expect(body.pages.map((page) => [page.title, page.published])).toEqual([
-      ["公開記事", true],
-      ["下書き", false],
-      ["二つ目の記事", true],
-    ]);
+    expect(body.pages.map((page) => page.title)).toEqual(["公開記事", "下書き", "二つ目の記事"]);
     expect(body.truncated).toBe(false);
     const work = body.works.find((item) => item.slug === "utakata-ui");
     expect(work?.pageId).toBe(pageIds.draft);
-    expect(work && linkedPage(work, body.pages)?.published).toBe(false);
+    expect(work && linkedPage(work, body.pages)?.title).toBe("下書き");
     expect(body.works.filter((item) => item.pageId !== null)).toHaveLength(1);
     const call = notionFetch.mock.calls[0];
     expect(new Headers(call?.[1]?.headers).get("authorization")).toBe(`Bearer ${notionToken}`);
@@ -787,11 +782,10 @@ describe("Notion article links", () => {
     expect(links()).toEqual([]);
   });
 
-  it("refuses pages outside the database, unpublished pages, and missing pages", async () => {
+  it("refuses pages outside the database and missing pages", async () => {
     const auth = await app.signIn();
     const cases = [
       [pageIds.stranger, "article_not_in_database"],
-      [pageIds.draft, "article_not_published"],
       ["e1b2c3d4e5f60718293a4b5c6d7e8f90", "article_not_found"],
     ] as const;
     for (const [pageId, error] of cases) {

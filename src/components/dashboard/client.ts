@@ -40,8 +40,6 @@ const messages = new Map(
     article_not_found:
       "そのページが見つかりません。削除されたか、共有が外れている可能性があります。",
     article_not_in_database: "そのページは記事用のデータベースに属していません。",
-    article_not_published:
-      "そのページは「公開」がオフです。Notion で公開にしてから紐づけてください。",
     article_unavailable: "Notion に接続できませんでした。時間をおいて再試行してください。",
     network_timeout: "通信がタイムアウトしました。時間をおいて再試行してください。",
   }),

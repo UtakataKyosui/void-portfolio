@@ -46,7 +46,7 @@ export type Consultation = {
 };
 
 /** Notion データベースのページ。id はハイフンなし小文字 32 桁 */
-export type ArticleOption = { id: string; title: string; published: boolean };
+export type ArticleOption = { id: string; title: string };
 export type ArticlesResult = {
   pages: Array<ArticleOption>;
   /** 一覧が先頭 100 件までで、残りがあるとき true */

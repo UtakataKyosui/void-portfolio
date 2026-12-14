@@ -47,15 +47,15 @@ OAuth トークンは Worker で AES-256-GCM により暗号化して D1 のセ�
 ### Notion の準備
 
 1. [Notion のインテグレーション](https://www.notion.so/profile/integrations)を作り、権限は「コンテンツを読み取る」だけにする。
-2. 記事用のデータベースに、チェックボックスのプロパティ「公開」と、タイトルのプロパティを用意する。タイトルは「タイトル」という名前を優先し、なければタイトル型のプロパティを使う。「公開」がオンのページだけが記事として表示され、オフに戻すと最大 5 分で記事が消える。「公開」がないページは表示しない。
+2. 記事用のデータベースにタイトルのプロパティを用意する。タイトルは「タイトル」という名前を優先し、なければタイトル型のプロパティを使う。「公開」チェックボックスは不要で、作品に紐づけたページが記事として表示される。紐づけを解除すると最大 5 分で記事が消える。
 3. データベースの **…** メニュー → **コネクト** で、作成したインテグレーションを追加する。配下のページにも共有が及ぶ。
 4. `NOTION_API_TOKEN`（インテグレーションのシークレット）と `NOTION_DATABASE_ID`（データベース URL の 32 桁）を、上の設定手順と同じ方法で設定する。値は出力しない。どちらかが未設定のときは、ダッシュボードに「Notion の設定が未完了です」と表示し、記事ページは 404 になる。
 
 ### 操作
 
-`/dashboard` の「記事の紐づけ」で、作品ごとに現在の紐づけ（ページ名。未公開なら「未公開」）を確認し、データベースのタイトル一覧から選んで「紐づけを確認」→「確認して保存」を押す。解除は「解除」。ページ ID や URL の直接入力はできない。一覧は更新の新しい先頭 100 件までで、超える場合は画面に注記する。ページ一覧は 1 分間保持する。
+`/dashboard` の「記事の紐づけ」で、作品ごとに現在の紐づけ（ページ名）を確認し、データベースのタイトル一覧から選んで「紐づけを確認」→「確認して保存」を押す。解除は「解除」。ページ ID や URL の直接入力はできない。一覧は更新の新しい先頭 100 件までで、超える場合は画面に注記する。ページ一覧は 1 分間保持する。
 
-保存時に Notion へ問い合わせ、ページが存在しアーカイブされていないこと、`NOTION_DATABASE_ID` のデータベースに属すること、「公開」がオンであることを確認する。満たさなければ保存しない。公開ページでの反映は、保存した Worker では直ちに、ほかの Worker では最大 5 分遅れる。
+保存時に Notion へ問い合わせ、ページが存在しアーカイブされていないこと、`NOTION_DATABASE_ID` のデータベースに属することを確認する。満たさなければ保存しない。公開ページでの反映は、保存した Worker では直ちに、ほかの Worker では最大 5 分遅れる。
 
 ### API
 
@@ -63,8 +63,8 @@ OAuth トークンは Worker で AES-256-GCM により暗号化して D1 のセ�
 
 | action | 入力 | 応答 | 主なエラー |
 | --- | --- | --- | --- |
-| `articles` | なし | `pages`（`id`、`title`、`published`）、`truncated`、`works`（`slug`、`title`、`pageId`） | 503 `notion_not_configured`、503 `article_unavailable`、429 |
-| `article-link` | `slug`、`pageId`（32 桁の 16 進。ハイフンの有無は問わない） | `ok`、`slug`、`pageId`、`title` | 400 `article_input`、422 `article_not_found` / `article_not_in_database` / `article_not_published`、503、429 |
+| `articles` | なし | `pages`（`id`、`title`）、`truncated`、`works`（`slug`、`title`、`pageId`） | 503 `notion_not_configured`、503 `article_unavailable`、429 |
+| `article-link` | `slug`、`pageId`（32 桁の 16 進。ハイフンの有無は問わない） | `ok`、`slug`、`pageId`、`title` | 400 `article_input`、422 `article_not_found` / `article_not_in_database`、503、429 |
 | `article-unlink` | `slug` | `ok`、`slug`（未設定でも成功） | 400 `article_input` |
 
 `slug` は `src/content/portfolio.ts` の作品だけを受け付ける。`articles` と `article-link` は Notion を呼ぶため、通常の 1 分 30 回とは別に、本人あたり 1 分 6 回の枠で制限する（ページ一覧がキャッシュにあるときは枠を使わない）。
