@@ -1,0 +1,80 @@
+import { Link } from "@void/react";
+import { ArrowLeft } from "lucide-react";
+
+import { ArticleBlocks } from "@/components/portfolio/article-blocks";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import type { Props } from "./[id].server";
+
+const mainClass =
+  "relative z-10 mx-auto flex max-w-[1120px] flex-col gap-8 px-4 pt-12 pb-20 sm:px-6 lg:pt-16 lg:pb-28";
+
+export default function AchievementArticlePage(props: Props) {
+  if (props.state !== "ok") {
+    const unavailable = props.state === "unavailable";
+    return (
+      <main id="top" className={mainClass}>
+        <h1 className="text-4xl font-semibold text-balance">
+          {unavailable ? "記事を読み込めませんでした" : "記事が見つかりません"}
+        </h1>
+        <p
+          className="max-w-2xl leading-relaxed text-muted-foreground"
+          role={unavailable ? "alert" : undefined}
+        >
+          {unavailable ? "時間をおいて、もう一度開いてください。" : "この記事は公開していません。"}
+        </p>
+        <nav aria-label="記事の関連リンク" className="flex flex-wrap gap-3">
+          <Button asChild className="min-h-11">
+            <Link href="/#profile">実績へ戻る</Link>
+          </Button>
+          <Button asChild variant="outline" className="min-h-11">
+            <Link href={unavailable ? "/#contact" : "/"}>
+              {unavailable ? "お問い合わせ" : "ホームへ戻る"}
+            </Link>
+          </Button>
+        </nav>
+      </main>
+    );
+  }
+
+  const { article } = props;
+  return (
+    <main id="top" className={mainClass}>
+      <Button
+        asChild
+        variant="ghost"
+        className="-ml-3 min-h-11 self-start px-3 text-muted-foreground"
+      >
+        <Link href="/#profile">
+          <ArrowLeft aria-hidden="true" />
+          実績へ戻る
+        </Link>
+      </Button>
+
+      <Card className="gap-0 border-border bg-card px-5 py-8 backdrop-blur-md sm:px-10 sm:py-10">
+        <article className="flex flex-col gap-10">
+          <header className="grid gap-4">
+            <h1 className="text-4xl font-semibold leading-tight text-balance sm:text-5xl">
+              {article.title}
+            </h1>
+            {article.updatedAt && (
+              <p className="text-sm text-muted-foreground">
+                最終更新: <time dateTime={article.updatedAt}>{article.updatedAt}</time>
+              </p>
+            )}
+          </header>
+          <ArticleBlocks blocks={article.blocks} />
+        </article>
+      </Card>
+
+      <nav aria-label="記事の関連リンク" className="flex flex-wrap gap-3">
+        <Button asChild variant="outline" className="min-h-11">
+          <Link href="/#profile">実績へ戻る</Link>
+        </Button>
+        <Button asChild className="min-h-11">
+          <Link href="/#contact">お問い合わせ</Link>
+        </Button>
+      </nav>
+    </main>
+  );
+}

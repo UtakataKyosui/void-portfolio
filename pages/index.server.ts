@@ -8,11 +8,11 @@ import { getAchievements } from "@/lib/notion";
 
 export type Props = InferProps<typeof loader>;
 
-export const loader = defineHandler(async (c) => {
+export const loader = defineHandler(async () => {
   const sources = await getAchievements({
     token: env.NOTION_TOKEN,
     databaseId: env.NOTION_ACHIEVEMENTS_DATABASE_ID,
   });
-  const achievements = await withRelated(sources, relatedSources(c.env));
+  const achievements = await withRelated(sources, relatedSources());
   return { achievements };
 });

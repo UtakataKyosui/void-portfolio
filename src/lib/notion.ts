@@ -7,7 +7,7 @@
 /** 実績に関連する、記事用データベースの項目 */
 export type RelatedItem = {
   title: string;
-  /** サイト内の記事ページのパス。作品に紐づいていなければ空文字 */
+  /** サイト内で本文を表示するページのパス（/achievements/{id}） */
   href: string;
 };
 
