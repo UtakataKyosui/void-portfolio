@@ -1,17 +1,9 @@
 // Notion の実績データベースから、公開する実績を取得する。
 // 1ページを1件の実績として扱い、次のプロパティを読む。
 //   タイトル（title） / 実績日（date） / 概要（rich_text） / 関連リンク（url） / 公開（checkbox）
-//   関連記事（relation。任意）: 記事用データベースのページ。表示できるものだけを related に載せる
 // ブラウザへ返すのは Achievement の項目だけで、トークンや下書きの内容は含めない。
 
-/** 実績に関連する、記事用データベースの項目 */
-export type RelatedItem = {
-  title: string;
-  /** サイト内の記事ページのパス。作品に紐づいていなければ空文字 */
-  href: string;
-};
-
-export type AchievementBase = {
+export type Achievement = {
   id: string;
   title: string;
   /** YYYY-MM-DD。未入力なら空文字 */
@@ -21,21 +13,12 @@ export type AchievementBase = {
   href: string;
 };
 
-export type Achievement = AchievementBase & { related: Array<RelatedItem> };
-
-/** 取得直後の実績。関連ページの ID は、サーバー側で解決するまでブラウザへ渡さない */
-export type AchievementSource = AchievementBase & { relatedIds: Array<string> };
-
-/** 1 件の実績から辿る関連ページの上限 */
-export const MAX_RELATED_PER_ACHIEVEMENT = 5;
-
 type NotionRichText = { plain_text?: string };
 type NotionProperty = {
   title?: Array<NotionRichText>;
   rich_text?: Array<NotionRichText>;
   date?: { start?: string } | null;
   url?: string | null;
-  relation?: Array<{ id?: string }>;
 };
 type NotionPage = { id: string; properties?: Record<string, NotionProperty> };
 
@@ -64,7 +47,7 @@ const safeHref = (value: string | null | undefined) => {
   }
 };
 
-export function toAchievement(page: NotionPage): AchievementSource | null {
+export function toAchievement(page: NotionPage): Achievement | null {
   const properties = page.properties ?? {};
   const title = text(properties["タイトル"]?.title);
   if (!title) {
@@ -76,13 +59,10 @@ export function toAchievement(page: NotionPage): AchievementSource | null {
     date: (properties["実績日"]?.date?.start ?? "").slice(0, 10),
     summary: text(properties["概要"]?.rich_text),
     href: safeHref(properties["関連リンク"]?.url),
-    relatedIds: (properties["関連記事"]?.relation ?? [])
-      .flatMap((item) => (item.id ? [item.id] : []))
-      .slice(0, MAX_RELATED_PER_ACHIEVEMENT),
   };
 }
 
-async function fetchAchievements(token: string, databaseId: string): Promise<Array<AchievementSource>> {
+async function fetchAchievements(token: string, databaseId: string): Promise<Array<Achievement>> {
   const response = await fetch(
     `https://api.notion.com/v1/databases/${encodeURIComponent(databaseId)}/query`,
     {
@@ -108,7 +88,7 @@ async function fetchAchievements(token: string, databaseId: string): Promise<Arr
   return (body.results ?? []).flatMap((page) => toAchievement(page) ?? []);
 }
 
-let cache: { at: number; items: Array<AchievementSource> } | undefined;
+let cache: { at: number; items: Array<Achievement> } | undefined;
 
 /**
  * 公開する実績を返す。設定がない、または取得に失敗したときは、
@@ -117,7 +97,7 @@ let cache: { at: number; items: Array<AchievementSource> } | undefined;
 export async function getAchievements(config: {
   token?: string;
   databaseId?: string;
-}): Promise<Array<AchievementSource>> {
+}): Promise<Array<Achievement>> {
   const { token, databaseId } = config;
   if (!token || !databaseId) {
     return [];

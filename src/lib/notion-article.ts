@@ -413,10 +413,8 @@ function remember(pageId: string, now: number, outcome: Settled) {
 export function clearArticleCache(pageId?: string) {
   if (pageId) {
     cache.delete(pageId);
-    titleCache.delete(pageId);
   } else {
     cache.clear();
-    titleCache.clear();
   }
 }
 
@@ -453,43 +451,4 @@ export async function getArticle(
     }
     return { status: "unavailable" };
   }
-}
-
-const titleCache = new Map<string, { at: number; title: string | null }>();
-
-/**
- * 実績に関連づける記事ページのタイトルを返す。公開されたページだけが対象で、
- * 見つからない・未公開・データベース外・取得失敗のときは null（理由は区別しない）。
- * 本文は読まないので、記事ページの表示とは別に軽く呼べる。
- */
-export async function getArticleTitle(
-  config: ArticleConfig,
-  rawPageId: string,
-): Promise<string | null> {
-  const { token, databaseId } = config;
-  const pageId = normalizePageId(rawPageId);
-  if (!token || !databaseId || !pageId) {
-    return null;
-  }
-
-  const now = Date.now();
-  const cached = titleCache.get(pageId);
-  if (cached && now - cached.at < ARTICLE_REFRESH_INTERVAL_MS) {
-    return cached.title;
-  }
-
-  let title: string | null;
-  try {
-    const inspection = await inspectPage(token, databaseId, pageId);
-    title = inspection.status === "ok" ? inspection.title : null;
-  } catch (error) {
-    logFailure(error);
-    // 失敗が続いても Notion へ連打しないよう、直前の結果を使って間隔を空ける
-    title = cached?.title ?? null;
-  }
-  if (titleCache.size >= MAX_CACHE_ENTRIES * 2) {
-    titleCache.clear();
-  }
-  titleCache.set(pageId, { at: now, title });
-  return title;
 }

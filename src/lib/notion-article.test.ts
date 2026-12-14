@@ -5,7 +5,6 @@ import {
   checkArticlePage,
   clearArticleCache,
   getArticle,
-  getArticleTitle,
   normalizePageId,
 } from "./notion-article";
 
@@ -437,36 +436,5 @@ describe("checkArticlePage", () => {
     await checkArticlePage(config, pageId);
     await checkArticlePage(config, pageId);
     expect(requests).toHaveLength(2);
-  });
-});
-
-describe("getArticleTitle", () => {
-  it("公開された記事のタイトルを返し、5 分間は取得し直さない", async () => {
-    state.page = page({ title: "関連する記事" });
-    expect(await getArticleTitle(config, pageId)).toBe("関連する記事");
-    await getArticleTitle(config, pageId);
-    expect(requests).toHaveLength(1);
-    expect(requests[0]?.path).toBe(`/v1/pages/${pageId}`);
-  });
-
-  it("未公開・データベース外・見つからない・設定なしは理由を区別せず null", async () => {
-    state.page = page({ published: false });
-    expect(await getArticleTitle(config, pageId)).toBeNull();
-    clearArticleCache();
-    state.page = page({ parent: "ffffffff-2222-3333-4444-555555555555" });
-    expect(await getArticleTitle(config, pageId)).toBeNull();
-    clearArticleCache();
-    state = { pageStatus: 404 };
-    expect(await getArticleTitle(config, pageId)).toBeNull();
-    expect(await getArticleTitle({ databaseId }, pageId)).toBeNull();
-    expect(await getArticleTitle(config, "../users")).toBeNull();
-  });
-
-  it("取得に失敗しても例外にせず、直前の結果を保つ", async () => {
-    state.page = page({ title: "前回" });
-    await getArticleTitle(config, pageId);
-    vi.setSystemTime(new Date("2026-12-14T00:06:00Z"));
-    state = { pageStatus: 500 };
-    expect(await getArticleTitle(config, pageId)).toBe("前回");
   });
 });

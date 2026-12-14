@@ -79,27 +79,6 @@ export function ProfileSection({ achievements }: { achievements: ReadonlyArray<A
                       {item.summary ? (
                         <p className="text-sm text-muted-foreground">{item.summary}</p>
                       ) : null}
-                      {item.related.length > 0 ? (
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-1 text-xs text-muted-foreground">
-                          <span>関連記事</span>
-                          <ul className="flex flex-wrap gap-x-3 gap-y-1">
-                            {item.related.map((related) => (
-                              <li key={related.title}>
-                                {related.href ? (
-                                  <a
-                                    href={related.href}
-                                    className="text-foreground underline-offset-4 hover:underline"
-                                  >
-                                    {related.title}
-                                  </a>
-                                ) : (
-                                  <span className="text-foreground">{related.title}</span>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : null}
                     </li>
                   ))}
                 </ul>
