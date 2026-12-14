@@ -74,10 +74,10 @@ function WorkRow({
         {work.pageId === null
           ? "紐づけ: 未設定"
           : current
-            ? `紐づけ: ${current.title}${current.published ? "" : "（未公開）"}`
+            ? `紐づけ: ${current.title}`
             : "紐づけ: 一覧にないページ（取得できる先頭の100件に含まれていません）"}
       </p>
-      {work.pageId !== null && (current?.published ?? true) && (
+      {work.pageId !== null && (
         <a href={`/hobby/${work.slug}/article`} className={`${linkStyle} text-sm`}>
           記事ページを開く
         </a>
@@ -95,7 +95,6 @@ function WorkRow({
           {pages.map((page) => (
             <option key={page.id} value={page.id}>
               {page.title}
-              {page.published ? "" : "（未公開）"}
             </option>
           ))}
         </select>
@@ -108,8 +107,7 @@ function WorkRow({
         >
           <p className="text-sm leading-relaxed wrap-anywhere">
             「{work.title}」に、Notion ページ「{pending.page.title}」を紐づけます。
-            {!pending.page.published &&
-              "このページは未公開です。Notion で「公開」をオンにしないと保存できません。"}
+            紐づけると、記事ページに公開されます。
           </p>
           <div className="flex flex-wrap gap-3">
             <Button
@@ -207,9 +205,9 @@ export function NotionArticles({ csrf }: { csrf: string }) {
           記事の紐づけ
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          作品ごとに、Notion の記事ページを1つ選びます。「公開」がオンのページだけが
+          作品ごとに、Notion の記事ページを1つ選びます。紐づけたページは
           /hobby/作品名/article
-          に表示され、変更の反映には最大5分かかります。ページ一覧は1分間保持します。
+          に公開され、変更の反映には最大5分かかります。解除すると非公開に戻ります。ページ一覧は1分間保持します。
         </p>
       </div>
       {loading && (

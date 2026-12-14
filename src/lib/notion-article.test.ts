@@ -30,9 +30,8 @@ const block = (type: string, data: Record<string, Json>, extra: Record<string, J
   ...extra,
 });
 
-type PageOptions = { published?: boolean; parent?: string; archived?: boolean; title?: string };
+type PageOptions = { parent?: string; archived?: boolean; title?: string };
 const page = ({
-  published = true,
   parent = databaseId,
   archived = false,
   title = "記事",
@@ -41,7 +40,6 @@ const page = ({
   last_edited_time: "2026-12-01T10:20:30.000Z",
   parent: { type: "database_id", database_id: parent },
   properties: {
-    公開: { type: "checkbox", checkbox: published },
     タイトル: { type: "title", title: [rt(title)] },
   },
 });
@@ -299,7 +297,6 @@ describe("記事の取得", () => {
     state.page = {
       ...page(),
       properties: {
-        公開: { type: "checkbox", checkbox: true },
         Name: { type: "title", title: [rt("別名")] },
       },
     };
@@ -314,16 +311,10 @@ describe("記事の取得", () => {
     expect(requests).toHaveLength(0);
   });
 
-  it("データベース外・未公開・アーカイブ済み・「公開」なしのページは not_found にして、本文を取得しない", async () => {
-    const withoutFlag = {
-      ...page(),
-      properties: { タイトル: { type: "title", title: [rt("記事")] } },
-    };
+  it("データベース外・アーカイブ済みのページは not_found にして、本文を取得しない", async () => {
     for (const candidate of [
       page({ parent: "99999999-9999-9999-9999-999999999999" }),
-      page({ published: false }),
       page({ archived: true }),
-      withoutFlag,
     ]) {
       clearArticleCache();
       state.page = candidate;
@@ -352,9 +343,9 @@ describe("キャッシュ", () => {
     expect(requests.length).toBeGreaterThan(count);
   });
 
-  it("「公開」を外すと、次の取得で not_found になる", async () => {
+  it("ページをアーカイブすると、次の取得で not_found になる", async () => {
     expect((await getArticle(config, pageId)).status).toBe("ok");
-    state.page = page({ published: false });
+    state.page = page({ archived: true });
     vi.advanceTimersByTime(ARTICLE_REFRESH_INTERVAL_MS);
     expect(await getArticle(config, pageId)).toEqual({ status: "not_found" });
   });
@@ -411,7 +402,7 @@ describe("キャッシュ", () => {
 });
 
 describe("checkArticlePage", () => {
-  it("公開済みで同じデータベースのページなら、タイトルを返す", async () => {
+  it("同じデータベースのページなら、「公開」の有無にかかわらずタイトルを返す", async () => {
     expect(await checkArticlePage(config, pageId.toUpperCase())).toEqual({
       status: "ok",
       title: "記事",
@@ -423,8 +414,6 @@ describe("checkArticlePage", () => {
     expect(await checkArticlePage(config, "xyz")).toEqual({ status: "invalid_id" });
     state.page = page({ parent: "99999999-9999-9999-9999-999999999999" });
     expect(await checkArticlePage(config, pageId)).toEqual({ status: "not_in_database" });
-    state.page = page({ published: false });
-    expect(await checkArticlePage(config, pageId)).toEqual({ status: "not_published" });
     state.page = undefined;
     state.pageStatus = 404;
     expect(await checkArticlePage(config, pageId)).toEqual({ status: "not_found" });

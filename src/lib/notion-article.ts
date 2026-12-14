@@ -1,6 +1,7 @@
 // Notion の記事ページを、/hobby/{slug}/article に表示する形へ変換して取得する。
-// 記事に使えるのは、NOTION_DATABASE_ID のデータベースに属し、「公開」チェックボックスが
-// 入っているページだけ。保存時と、表示用に取得し直すたびに確認する。
+// 記事に使えるのは、NOTION_DATABASE_ID のデータベースに属するページだけ。
+// 作品に紐づけた時点で公開する（「公開」チェックボックスは見ない）。
+// 保存時と、表示用に取得し直すたびに所属を確認する。
 // 外へ返す Article には、本文のブロックとタイトル・最終更新日だけを含める。
 // トークン、ページの URL、他のプロパティ、作成者などは含めない。
 
@@ -39,7 +40,7 @@ export type Article = {
 export type ArticleConfig = { token?: string; databaseId?: string };
 
 /**
- * not_found は、ページがない・公開対象でない・設定がない、のいずれも区別せず表す。
+ * not_found は、ページがない・記事用データベースに属さない・設定がない、のいずれも区別せず表す。
  * unavailable は、取得に失敗して表示できる内容もない状態。
  */
 export type ArticleOutcome =
@@ -56,7 +57,6 @@ export type PageCheck =
         | "invalid_id"
         | "not_found"
         | "not_in_database"
-        | "not_published"
         | "unavailable";
     };
 
@@ -95,7 +95,7 @@ type NotionPage = {
   parent?: { type?: string; database_id?: string };
   properties?: Record<
     string,
-    { type?: string; title?: Array<RichText>; checkbox?: boolean } | undefined
+    { type?: string; title?: Array<RichText> } | undefined
   >;
 };
 
@@ -315,9 +315,9 @@ function skip(type: string) {
 
 type Inspection =
   | { status: "ok"; title: string; updatedAt: string }
-  | { status: "not_found" | "not_in_database" | "not_published" };
+  | { status: "not_found" | "not_in_database" };
 
-/** ページが存在し、データベースに属し、公開されているかを確認する */
+/** ページが存在し、記事用データベースに属しているかを確認する。作品に紐づけた時点で公開する */
 async function inspectPage(token: string, databaseId: string, pageId: string): Promise<Inspection> {
   let page: NotionPage;
   try {
@@ -337,9 +337,6 @@ async function inspectPage(token: string, databaseId: string, pageId: string): P
     return { status: "not_in_database" };
   }
   const properties = page.properties ?? {};
-  if (properties["公開"]?.checkbox !== true) {
-    return { status: "not_published" };
-  }
   const titleProperty =
     properties["タイトル"]?.title !== undefined
       ? properties["タイトル"]
