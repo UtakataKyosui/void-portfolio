@@ -2,6 +2,10 @@
 import { defineConfig } from "void/config";
 import { site } from "./src/content/portfolio";
 
+// OGP 画像はクローラーが絶対 URL で取得するので、公開ページの URL を付ける
+const siteUrl = "https://portfolio.utakata.workers.dev";
+const ogImageAlt = `${site.name}のエンブレムと「${site.role}」の文字`;
+
 const title = `${site.name} | ${site.role} | ${site.brand}`;
 
 export default defineConfig({
@@ -30,6 +34,13 @@ export default defineConfig({
       { property: "og:type", content: "website" },
       { property: "og:title", content: title },
       { property: "og:description", content: site.intro },
+      { property: "og:image", content: `${siteUrl}/ogp.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: ogImageAlt },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: `${siteUrl}/ogp.png` },
+      { name: "twitter:image:alt", content: ogImageAlt },
     ],
     // Google Fonts は CSS の @import だと index.css を読み終えるまで取得が始まらないので、<head> から読む。
     // 太さは実際に使っているものだけにする（Inter: 本文の 400 と font-medium の 500。
