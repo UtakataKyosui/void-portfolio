@@ -45,6 +45,10 @@ export default defineConfig({
     // 太さは実際に使っているものだけにする（Inter: 本文の 400 と font-medium の 500。
     // Space Grotesk: h3 の 500、h1・h2 の 600、サイト名の 700）
     link: [
+      // ブラウザのタブとホーム画面のアイコン（public/ に置いた画像）
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", href: "/icon-32.png", type: "image/png", sizes: "32x32" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       // フォントファイルは CORS で取得されるので、crossorigin を付けないと接続を使い回せない
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "anonymous" },
