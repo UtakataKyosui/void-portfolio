@@ -2,8 +2,6 @@
 import { defineConfig } from "void/config";
 import { site } from "./src/content/portfolio";
 
-// OGP 画像はクローラーが絶対 URL で取得するので、公開ページの URL を付ける
-const siteUrl = "https://portfolio.utakata.workers.dev";
 const ogImageAlt = `${site.name}のエンブレムと「${site.role}」の文字`;
 
 const title = `${site.name} | ${site.role} | ${site.brand}`;
@@ -34,12 +32,13 @@ export default defineConfig({
       { property: "og:type", content: "website" },
       { property: "og:title", content: title },
       { property: "og:description", content: site.intro },
-      { property: "og:image", content: `${siteUrl}/ogp.png` },
+      // routes/og.ts が生成する画像。相対パスは Void がリクエストのオリジンで絶対 URL にする
+      { property: "og:image", content: "/og" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: ogImageAlt },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: `${siteUrl}/ogp.png` },
+      { name: "twitter:image", content: "/og" },
       { name: "twitter:image:alt", content: ogImageAlt },
     ],
     // Google Fonts は CSS の @import だと index.css を読み終えるまで取得が始まらないので、<head> から読む。
