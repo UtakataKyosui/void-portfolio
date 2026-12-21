@@ -4,6 +4,7 @@ import type { InferProps } from "void";
 import { findProject, site } from "@/content/portfolio";
 import { hasReadableArticle } from "@/lib/article-page";
 import { articleSources } from "@/lib/article-sources";
+import { ogImageMeta } from "@/lib/og-meta";
 
 export type Props = InferProps<typeof loader>;
 
@@ -26,6 +27,7 @@ export const head = defineHead<Props>((_c, { project }) => {
       { name: "description", content: project.description },
       { property: "og:title", content: title },
       { property: "og:description", content: project.description },
+      ...ogImageMeta(`/hobby/${project.slug}`, `「${project.title}」と${site.name}のエンブレム`),
     ],
   };
 });
