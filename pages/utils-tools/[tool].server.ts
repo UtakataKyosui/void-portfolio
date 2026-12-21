@@ -3,6 +3,7 @@ import type { InferProps } from "void";
 
 import { site } from "@/content/portfolio";
 import { findUtilsTool } from "@/content/utils-tools";
+import { ogImageMeta } from "@/lib/og-meta";
 
 export type Props = InferProps<typeof loader>;
 
@@ -23,6 +24,7 @@ export const head = defineHead<Props>((_c, { tool }) => {
       { name: "description", content: tool.description },
       { property: "og:title", content: title },
       { property: "og:description", content: tool.description },
+      ...ogImageMeta(`/utils-tools/${tool.slug}`, `「${tool.title}」と${site.name}のエンブレム`),
     ],
   };
 });
