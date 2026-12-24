@@ -1,15 +1,16 @@
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
-import { findProject, site } from "@/content/portfolio";
+import { site } from "@/content/portfolio";
 import { hasReadableArticle } from "@/lib/article-page";
 import { articleSources } from "@/lib/article-sources";
 import { ogImageMeta } from "@/lib/og-meta";
+import { workStore } from "@/lib/works";
 
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler(async (c) => {
-  const project = findProject(c.req.param("slug") ?? "");
+  const project = await workStore(c.env).find(c.req.param("slug") ?? "");
   // 存在しない作品には作品一覧へ戻れる 404 ページを表示する。
   if (!project) {
     return c.notFound();
