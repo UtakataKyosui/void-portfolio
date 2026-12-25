@@ -36,7 +36,7 @@ type Form = {
 
 type Editing = { mode: "create" | "update"; form: Form };
 
-const emptyForm: Form = {
+export const emptyForm: Form = {
   slug: "",
   title: "",
   category: "app",
@@ -111,6 +111,16 @@ function draftOf(form: Form) {
   };
 }
 
+/** 補足説明を持つ欄。説明は aria-describedby で入力欄に結びつけ、読み上げられるようにする */
+const hinted: ReadonlySet<keyof Form> = new Set([
+  "slug",
+  "startedOn",
+  "href",
+  "tags",
+  "featured",
+  "resourceHref",
+]);
+
 /** 検証で誤りがあった欄から、フォーカスを移す入力欄の名前 */
 const focusTarget: Record<WorkField, keyof Form> = {
   slug: "slug",
@@ -152,7 +162,7 @@ function Field({
   );
 }
 
-function WorkForm({
+export function WorkForm({
   editing,
   tools,
   busy,
@@ -172,6 +182,7 @@ function WorkForm({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { form, mode } = editing;
   const id = (name: keyof Form) => `${prefix}-${name}`;
+  const describedBy = (name: keyof Form) => (hinted.has(name) ? `${id(name)}-hint` : undefined);
   const set = <K extends keyof Form>(name: K, value: Form[K]) =>
     onChange({ ...form, [name]: value });
   const input = (name: keyof Form, max: number, type = "text") => (
@@ -182,6 +193,7 @@ function WorkForm({
       value={String(form[name])}
       maxLength={max}
       disabled={busy}
+      aria-describedby={describedBy(name)}
       onChange={(event) => set(name, event.target.value)}
     />
   );
@@ -193,6 +205,7 @@ function WorkForm({
       value={String(form[name])}
       maxLength={max}
       disabled={busy}
+      aria-describedby={describedBy(name)}
       onChange={(event) => set(name, event.target.value)}
     />
   );
@@ -249,7 +262,7 @@ function WorkForm({
             value={form.slug}
             maxLength={workLimits.slug}
             disabled={busy || mode === "update"}
-            aria-describedby={`${id("slug")}-hint`}
+            aria-describedby={describedBy("slug")}
             onChange={(event) => set("slug", event.target.value)}
           />
         </Field>
@@ -299,6 +312,7 @@ function WorkForm({
         >
           <select
             id={id("featured")}
+            aria-describedby={describedBy("featured")}
             className={field}
             value={form.featured}
             disabled={busy}
