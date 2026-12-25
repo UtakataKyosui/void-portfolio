@@ -4,9 +4,10 @@ import { ArrowRight } from "lucide-react";
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { SectionHeading } from "@/components/portfolio/section-heading";
 import { Button } from "@/components/ui/button";
-import { selectedProjects } from "@/content/portfolio";
+import type { Project } from "@/content/portfolio";
 
-export function WorksSection() {
+/** Home の代表作。projects は D1 の featured_order 順で渡す */
+export function WorksSection({ projects }: { projects: ReadonlyArray<Project> }) {
   return (
     <section
       id="hobby"
@@ -15,7 +16,7 @@ export function WorksSection() {
     >
       <SectionHeading id="works-heading" eyebrow="01 / FEATURED CREATIONS" title="趣味の個人開発" />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {selectedProjects.map((project) => (
+        {projects.map((project) => (
           <ProjectCard key={project.slug} project={project} />
         ))}
       </div>

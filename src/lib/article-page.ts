@@ -1,10 +1,11 @@
 // 作品の記事ページ（/hobby/{slug}/article）と、作品詳細の「記事を読む」導線の判定をまとめる。
 // D1 と Notion への依存は引数で受け取り、ページの loader から切り離して検証できるようにする。
 import type { Project } from "@/content/portfolio";
-import { findProject } from "@/content/portfolio";
 import type { Article, ArticleOutcome } from "./notion-article";
 
 export type ArticleSources = {
+  /** slug に対応する作品（D1 の works）。なければ null */
+  work: (slug: string) => Promise<Project | null>;
   /** 作品 slug に紐づく Notion ページ ID。紐づけがなければ null */
   linkedPageId: (slug: string) => Promise<string | null>;
   article: (pageId: string) => Promise<ArticleOutcome>;
@@ -25,7 +26,7 @@ export async function resolveArticleView(
   slug: string,
   sources: ArticleSources,
 ): Promise<ArticleView> {
-  const project = findProject(slug);
+  const project = await sources.work(slug);
   if (!project) {
     return { state: "no_work" };
   }

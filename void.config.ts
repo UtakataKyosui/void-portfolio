@@ -2,7 +2,7 @@
 import { defineConfig } from "void/config";
 import type { RouteUrl } from "void/routes";
 
-import { projects, site } from "./src/content/portfolio";
+import { site } from "./src/content/portfolio";
 import { utilsTools } from "./src/content/utils-tools";
 import { ogImageMeta, ogImagePath } from "./src/lib/og-meta";
 
@@ -14,11 +14,11 @@ export default defineConfig({
   routing: {
     typedRoutes: true,
     // OGP 画像はデプロイ時に描画しておき、エッジで 24 時間キャッシュする。
-    // 描画に失敗してもデプロイは止まらず、最初のリクエストで描画する
+    // 描画に失敗してもデプロイは止まらず、最初のリクエストで描画する。
+    // 作品ごとの画像（/og/hobby/<slug>）は作品が D1 にあり設定からは読めないので、最初のリクエストで描画する
     prerender: [
       ogImagePath("/"),
       ogImagePath("/hobby"),
-      ...projects.map((project) => ogImagePath(`/hobby/${project.slug}`)),
       ...utilsTools.map((tool) => ogImagePath(`/utils-tools/${tool.slug}`)),
     ] as Array<RouteUrl>,
     revalidate: { "/og": 86_400, "/og/*": 86_400 },

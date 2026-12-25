@@ -1,9 +1,9 @@
 // ダッシュボードの「記事の紐づけ」。作品の slug と Notion ページを対応づける API の処理。
 // Notion のトークンはここで使うだけで、レスポンスやログには含めない。
-import { findProject, projects } from "@/content/portfolio";
 import type { ArticleLinkStore } from "../article-links";
 import { checkArticlePage, clearArticleCache, normalizePageId } from "../notion-article";
 import type { ArticleConfig } from "../notion-article";
+import type { WorkStore } from "../works";
 import { DashboardError } from "./github";
 import type { ArticleOption, ArticlesResult, JsonRecord } from "./shared";
 
@@ -97,6 +97,7 @@ async function queryPages(token: string, databaseId: string) {
 /** データベースのページ一覧（選択肢）と、作品ごとの現在の紐づけ */
 export async function articleOverview(
   notion: ArticleConfig,
+  works: WorkStore,
   links: ArticleLinkStore,
   now: number,
   allow: () => Promise<boolean>,
@@ -114,7 +115,11 @@ export async function articleOverview(
   return {
     pages: listed.pages,
     truncated: listed.truncated,
-    works: projects.map(({ slug, title }) => ({ slug, title, pageId: linked.get(slug) ?? null })),
+    works: (await works.all()).map(({ slug, title }) => ({
+      slug,
+      title,
+      pageId: linked.get(slug) ?? null,
+    })),
   };
 }
 
@@ -128,8 +133,8 @@ const rejections = new Map<string, [code: string, status: number]>(
   }),
 );
 
-function slugOf(input: JsonRecord) {
-  if (typeof input.slug !== "string" || !findProject(input.slug)) {
+async function slugOf(input: JsonRecord, works: WorkStore) {
+  if (typeof input.slug !== "string" || !(await works.find(input.slug))) {
     throw new DashboardError("article_input", 400);
   }
   return input.slug;
@@ -139,11 +144,12 @@ function slugOf(input: JsonRecord) {
 export async function linkArticle(
   input: JsonRecord,
   notion: ArticleConfig,
+  works: WorkStore,
   links: ArticleLinkStore,
   now: number,
   allow: () => Promise<boolean>,
 ) {
-  const slug = slugOf(input);
+  const slug = await slugOf(input, works);
   const pageId =
     typeof input.pageId === "string" && input.pageId.length <= 64
       ? normalizePageId(input.pageId)
@@ -168,8 +174,12 @@ export async function linkArticle(
 }
 
 /** 紐づけを解除する。未設定でも成功とする */
-export async function unlinkArticle(input: JsonRecord, links: ArticleLinkStore) {
-  const slug = slugOf(input);
+export async function unlinkArticle(
+  input: JsonRecord,
+  works: WorkStore,
+  links: ArticleLinkStore,
+) {
+  const slug = await slugOf(input, works);
   const previous = await links.get(slug);
   await links.remove(slug);
   clearArticleCache(previous?.pageId);

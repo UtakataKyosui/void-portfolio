@@ -67,7 +67,31 @@ OAuth トークンは Worker で AES-256-GCM により暗号化して D1 のセ�
 | `article-link` | `slug`、`pageId`（32 桁の 16 進。ハイフンの有無は問わない） | `ok`、`slug`、`pageId`、`title` | 400 `article_input`、422 `article_not_found` / `article_not_in_database`、503、429 |
 | `article-unlink` | `slug` | `ok`、`slug`（未設定でも成功） | 400 `article_input` |
 
-`slug` は `src/content/portfolio.ts` の作品だけを受け付ける。`articles` と `article-link` は Notion を呼ぶため、通常の 1 分 30 回とは別に、本人あたり 1 分 6 回の枠で制限する（ページ一覧がキャッシュにあるときは枠を使わない）。
+`slug` は D1 の `works` テーブルにある作品だけを受け付ける。`articles` と `article-link` は Notion を呼ぶため、通常の 1 分 30 回とは別に、本人あたり 1 分 6 回の枠で制限する（ページ一覧がキャッシュにあるときは枠を使わない）。
+
+## 作品の編集
+
+`/dashboard` の「作品の編集」で、D1 の `works`（Home の代表作、`/hobby`、`/hobby/{slug}` に載せる作品）を一覧・追加・修正・削除する。公開ページはこのテーブルを読むだけで、書き込めるのは下記の API だけ。
+
+### 操作
+
+- 「作品を追加」で空の入力欄を開く。slug は追加のときだけ決められ、公開済みの URL を保つため後から変えられない。
+- 各作品の「編集」で、作品名、区分、紹介文、担当、作成日、タグ（カンマ区切り）、リンク、Home の代表作の順、このサイトで試せる道具、詳細ページの「完成したもの・課題・判断と実装・結果」と関連リンクを直す。詳細ページの欄は、すべて埋めるか、まとめて外す。
+- 「削除」→「削除する」で作品を消す。記事の紐づけも一緒に消え、元に戻せない。
+- 保存前に画面と API の両方で同じ検証を行い、誤りのある欄を示す。D1 に保存されている値の形が合わず公開ページに出ていない作品は、一覧に注記を出す。
+- 反映は次のリクエストから。作品ごとの OGP 画像は最大 24 時間前のものが表示される。
+
+### API
+
+記事の紐づけと同じく `POST /api/dashboard/{action}` で、本人のセッション、同一オリジン、`x-dashboard-csrf`、JSON 本文を確認する。上限は操作 API と同じ本人あたり1分30回。
+
+| action | 入力 | 応答 | 主なエラー |
+| --- | --- | --- | --- |
+| `works` | なし | `works`（作品の各欄、`featuredOrder`、`problem`）、`tools`（選べる道具の `slug`、`title`） | 503 `not_configured` |
+| `work-save` | `mode`（`create` / `update`）、`work` | `ok`、`work`（保存した値） | 400 `work_input_{欄}`、409 `work_exists` / `work_featured_taken`、404 `work_missing` |
+| `work-delete` | `slug` | `ok`、`slug`（なくても成功） | 400 `work_input` |
+
+入力の上限: slug 100 文字（英小文字・数字・ハイフン）、作品名 100、紹介文 400、担当 200、タグ 12 個（各 40 文字、重複不可）、URL 500（https のみ）、詳細ページの各欄 2,000、関連リンクの文言 60。代表作の順は 1〜3 で、ほかの作品と重ねられない。
 
 ## 検索・承認・結果の照合
 

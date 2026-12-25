@@ -9,10 +9,11 @@ import {
   groupProjectsByCategory,
   projectCategories,
 } from "@/content/portfolio";
+import type { Props } from "./index.server";
 
-export default function WorksPage() {
+export default function WorksPage({ works }: Props) {
   const [category, setCategory] = useState("all");
-  const visibleProjects = filterProjectsByCategory(category);
+  const visibleProjects = filterProjectsByCategory(works, category);
   const groups = groupProjectsByCategory(visibleProjects);
 
   return (

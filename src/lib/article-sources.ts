@@ -1,12 +1,14 @@
-// 記事ページと作品詳細が使う、D1（紐づけ）と Notion（本文）の取得元を組み立てる。
+// 記事ページと作品詳細が使う、D1（作品と紐づけ）と Notion（本文）の取得元を組み立てる。
 import { env } from "void/env";
 import { ArticleLinkStore } from "./article-links";
 import type { ArticleSources } from "./article-page";
 import type { DashboardDb } from "./dashboard/store";
 import { getArticle } from "./notion-article";
+import { workStore } from "./works";
 
 export function articleSources(bindings: { DB?: DashboardDb }): ArticleSources {
   return {
+    work: (slug) => workStore(bindings).find(slug),
     linkedPageId: async (slug) => {
       if (!bindings.DB) {
         return null;
