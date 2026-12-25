@@ -12,6 +12,7 @@ import {
 } from "./auth";
 import type { Config, DashboardEnv } from "./auth";
 import { articleOverview, linkArticle, notionRateLimit, unlinkArticle } from "./articles";
+import { deleteWork, saveWork, worksOverview } from "./works";
 import { ArticleLinkStore } from "../article-links";
 import { WorkStore } from "../works";
 import type { ArticleConfig } from "../notion-article";
@@ -204,7 +205,7 @@ async function updateRun(
   return json(presentRun(run));
 }
 
-function articleStores(env: DashboardEnv) {
+function d1Stores(env: DashboardEnv) {
   if (!env.DB) {
     throw new DashboardError("not_configured", 503);
   }
@@ -271,16 +272,24 @@ export async function dashboardApi(
       case "run":
         return await updateRun(input, config, session, fetcher, now);
       case "articles": {
-        const { works, links } = articleStores(env);
+        const { works, links } = d1Stores(env);
         return json(await articleOverview(notion, works, links, now(), allowNotion));
       }
       case "article-link": {
-        const { works, links } = articleStores(env);
+        const { works, links } = d1Stores(env);
         return json(await linkArticle(input, notion, works, links, now(), allowNotion));
       }
       case "article-unlink": {
-        const { works, links } = articleStores(env);
+        const { works, links } = d1Stores(env);
         return json(await unlinkArticle(input, works, links));
+      }
+      case "works":
+        return json(await worksOverview(d1Stores(env).works));
+      case "work-save":
+        return json(await saveWork(input, d1Stores(env).works));
+      case "work-delete": {
+        const { works, links } = d1Stores(env);
+        return json(await deleteWork(input, works, links));
       }
       case "history": {
         await config.store.expireRuns(session.user_id, now());

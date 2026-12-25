@@ -137,9 +137,7 @@ Home の代表作、`/hobby` の一覧、`/hobby/{slug}` の詳細は、D1 の `
 
 **ローカル**: `npx void db migrate` でテーブルと10件が入ります。
 
-**本番での追加・修正**: 編集画面はまだありません。今は SQL で直接書き換えます（例: `npx void db execute --remote "UPDATE works SET title = '...' WHERE slug = '...'"`）。デプロイは不要で、次のリクエストから反映されます。作品ごとの OGP 画像は最大 24 時間キャッシュされます。
-
-<!-- TODO(#58): 作品の編集手段（ダッシュボードに画面を作るか、SQL のまま運用するか）は未決定 -->
+**本番での追加・修正・削除**: `/dashboard` の「作品の編集」で行います（[docs/dashboard.md](docs/dashboard.md#作品の編集)）。デプロイは不要で、次のリクエストから反映されます。作品ごとの OGP 画像は最大 24 時間キャッシュされます。SQL で直接書き換えることもできます（例: `npx void db execute --remote "UPDATE works SET title = '...' WHERE slug = '...'"`）。
 
 ### Notion から制作記事を表示する
 

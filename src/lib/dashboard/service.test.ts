@@ -12,6 +12,7 @@ import type { Action, ArticlesResult, Consultation, Review, Run } from "./shared
 import type { ArticleConfig } from "../notion-article";
 import { clearArticleCache } from "../notion-article";
 import type { DashboardDb } from "./store";
+import type { WorksResult } from "./work-draft";
 
 const origin = "https://dashboard.example.test";
 const owner = { id: 12_345, login: "owner" };
@@ -850,5 +851,124 @@ describe("Notion article links", () => {
     expect((await app.post("article-unlink", auth, { slug: "utakata-ui" })).status).toBe(200);
     app.advance(61_000);
     expect((await link()).status).toBe(200);
+  });
+});
+
+const row = (slug: string) =>
+  sqlite.prepare("SELECT title, tags, featured_order FROM works WHERE slug = ?").get(slug);
+
+describe("work editing", () => {
+  const draft = {
+    slug: "new-work",
+    title: "新しい作品",
+    category: "tool",
+    description: "説明",
+    role: "担当",
+    startedOn: "2026-12-25",
+    tags: ["TypeScript"],
+    href: "https://github.com/owner/new-work",
+    tool: null,
+    caseStudy: null,
+    featuredOrder: null,
+  };
+  beforeEach(() => clearArticleCache());
+
+  it("denies the work routes without a session, a matching CSRF token, or the same origin", async () => {
+    for (const route of ["works", "work-save", "work-delete"]) {
+      const anonymous = await app.call(
+        new Request(`${origin}/api/dashboard/${route}`, { method: "POST" }),
+      );
+      expect(anonymous.status).toBe(401);
+    }
+    const auth = await app.signIn();
+    for (const route of ["works", "work-save", "work-delete"]) {
+      const input = { mode: "create", work: draft, slug: "gearmesh" };
+      expect((await app.post(route, { ...auth, csrf: "wrong" }, input)).status).toBe(403);
+      expect(
+        (await app.post(route, auth, input, { origin: "https://elsewhere.example.test" })).status,
+      ).toBe(403);
+    }
+    expect(row("new-work")).toBeUndefined();
+    expect(row("gearmesh")).toBeDefined();
+  });
+
+  it("lists every work with its Home order and the tools that can be linked", async () => {
+    const auth = await app.signIn();
+    const body = await payload<WorksResult>(await app.post("works", auth));
+    expect(body.works).toHaveLength(10);
+    expect(body.works.find((work) => work.slug === "utakata-ui")?.featuredOrder).toBe(2);
+    expect(body.works.every((work) => !work.problem)).toBe(true);
+    expect(body.tools.map((tool) => tool.slug)).toEqual(["money-check"]);
+  });
+
+  it("adds a work, then updates it without changing its slug", async () => {
+    const auth = await app.signIn();
+    expect((await app.post("work-save", auth, { mode: "create", work: draft })).status).toBe(200);
+    expect(row("new-work")).toEqual({
+      title: "新しい作品",
+      tags: '["TypeScript"]',
+      featured_order: null,
+    });
+    expect((await app.post("work-save", auth, { mode: "create", work: draft })).status).toBe(409);
+
+    const updated = { ...draft, title: "  改名した作品  ", tags: ["Go", "CLI"] };
+    expect((await app.post("work-save", auth, { mode: "update", work: updated })).status).toBe(200);
+    expect(row("new-work")).toEqual({
+      title: "改名した作品",
+      tags: '["Go","CLI"]',
+      featured_order: null,
+    });
+    const missing = { ...draft, slug: "not-there" };
+    const response = await app.post("work-save", auth, { mode: "update", work: missing });
+    expect(response.status).toBe(404);
+    expect(await payload(response)).toEqual({ error: "work_missing" });
+  });
+
+  it("names the field that failed validation and saves nothing", async () => {
+    const auth = await app.signIn();
+    for (const [work, code] of [
+      [{ ...draft, slug: "Bad Slug" }, "work_input_slug"],
+      [{ ...draft, startedOn: "2026-02-30" }, "work_input_startedOn"],
+      [{ ...draft, href: "http://example.com" }, "work_input_href"],
+      [{ ...draft, tags: ["a", "a"] }, "work_input_tags"],
+      [{ ...draft, tool: { slug: "unknown", label: "試す" } }, "work_input_tool"],
+      [{ ...draft, caseStudy: { visual: "plan", completed: "途中まで" } }, "work_input_caseStudy"],
+      [{ ...draft, featuredOrder: 4 }, "work_input_featuredOrder"],
+    ] as const) {
+      const response = await app.post("work-save", auth, { mode: "create", work });
+      expect(response.status).toBe(400);
+      expect(await payload(response)).toEqual({ error: code });
+    }
+    expect((await app.post("work-save", auth, { mode: "replace", work: draft })).status).toBe(400);
+    expect(row("new-work")).toBeUndefined();
+  });
+
+  it("refuses a Home order that another work already uses", async () => {
+    const auth = await app.signIn();
+    const response = await app.post("work-save", auth, {
+      mode: "create",
+      work: { ...draft, featuredOrder: 1 },
+    });
+    expect(response.status).toBe(409);
+    expect(await payload(response)).toEqual({ error: "work_featured_taken" });
+    // 同じ作品が自分の順を保ったまま保存するのは構わない
+    const gearmesh = (await payload<WorksResult>(await app.post("works", auth))).works.find(
+      (work) => work.slug === "gearmesh",
+    );
+    expect((await app.post("work-save", auth, { mode: "update", work: gearmesh })).status).toBe(
+      200,
+    );
+  });
+
+  it("deletes a work together with its article link", async () => {
+    const auth = await app.signIn();
+    sqlite
+      .prepare("INSERT INTO article_links (slug, page_id, updated_at) VALUES (?, ?, ?)")
+      .run("gearmesh", pageIds.published, 1);
+    expect((await app.post("work-delete", auth, { slug: "gearmesh" })).status).toBe(200);
+    expect(row("gearmesh")).toBeUndefined();
+    expect(links()).toEqual([]);
+    expect((await app.post("work-delete", auth, { slug: "gearmesh" })).status).toBe(200);
+    expect((await app.post("work-delete", auth, {})).status).toBe(400);
   });
 });

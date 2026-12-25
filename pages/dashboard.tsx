@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ConsultationPanel } from "@/components/dashboard/consultation";
 import { GithubActions } from "@/components/dashboard/github-actions";
 import { NotionArticles } from "@/components/dashboard/notion-articles";
+import { WorksEditor } from "@/components/dashboard/works-editor";
 import { errorMessage, linkStyle, panel, post } from "@/components/dashboard/client";
 import { Button } from "@/components/ui/button";
 import type { Action } from "@/lib/dashboard/shared";
@@ -73,6 +74,7 @@ function Workspace({
           onLocked={setLocked}
         />
       </div>
+      <WorksEditor csrf={account.csrf} />
       <NotionArticles csrf={account.csrf} />
     </>
   );
