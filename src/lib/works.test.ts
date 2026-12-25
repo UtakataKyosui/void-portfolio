@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { filterProjectsByCategory, groupProjectsByCategory } from "@/content/portfolio";
 import type { DashboardDb } from "./dashboard/store";
-import { WorkStore, toProject } from "./works";
+import { WorkStore, featuredOrEmpty, toProject } from "./works";
 
 function sqliteDb(sqlite: DatabaseSync): DashboardDb {
   return {
@@ -217,5 +217,29 @@ describe("toProject", () => {
     expect(toProject({ ...row, tags: "[1]" })).toBeNull();
     expect(toProject({ ...row, tags: "not json" })).toBeNull();
     expect(toProject({ ...row, category: "game" })).toBeNull();
+  });
+});
+
+describe("featuredOrEmpty", () => {
+  it("読めれば代表作を返す", async () => {
+    expect(
+      (await featuredOrEmpty({ DB: sqliteDb(sqlite) })).map((project) => project.slug),
+    ).toEqual(["zenn-book-studio", "utakata-ui", "gearmesh"]);
+  });
+
+  it("D1 がない・読めないときは空の一覧を返してログに残す", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken: DashboardDb = {
+      prepare: () => ({
+        bind: () => ({
+          first: () => Promise.reject(new Error("d1 down")),
+          all: () => Promise.reject(new Error("d1 down")),
+          run: () => Promise.reject(new Error("d1 down")),
+        }),
+      }),
+    };
+    expect(await featuredOrEmpty({ DB: broken })).toEqual([]);
+    expect(await featuredOrEmpty({})).toEqual([]);
+    expect(error).toHaveBeenCalledTimes(2);
   });
 });
