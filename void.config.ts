@@ -41,7 +41,7 @@ export default defineConfig({
       // スマホで画面幅どおりに表示するために必要
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "description", content: site.intro },
-      { name: "theme-color", content: "#020813" },
+      { name: "theme-color", content: "#07101c" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: title },
       { property: "og:description", content: site.intro },

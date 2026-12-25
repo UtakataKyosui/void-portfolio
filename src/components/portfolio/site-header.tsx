@@ -1,4 +1,4 @@
-import { Droplet, Menu, MoveRight, X } from "lucide-react";
+import { Menu, MoveRight, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,9 +14,12 @@ import { navItems, site } from "@/content/portfolio";
 
 function Brand() {
   return (
-    <span className="flex items-center gap-2.5 font-heading text-xl font-bold tracking-tight text-foreground">
-      <Droplet aria-hidden="true" className="size-5 text-primary" />
-      {site.brand}
+    <span className="flex items-center gap-2.5 font-heading text-lg font-bold tracking-tight text-foreground sm:text-xl">
+      <span aria-hidden="true" className="observatory-porthole observatory-brand-mark shrink-0" />
+      <span className="flex min-w-0 flex-col leading-tight">
+        {site.brand}
+        <span className="text-[10px] font-medium tracking-wide text-muted-foreground">Underwater Observatory</span>
+      </span>
     </span>
   );
 }
@@ -25,7 +28,7 @@ function Brand() {
 export function SiteHeader() {
   return (
     <header
-      className="sticky top-0 z-50 w-full bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/60"
+      className="sticky top-0 z-50 w-full border-b border-border/60 bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/60"
       // ページの移動中もヘッダーを作品カードより手前に保つため、独立した要素として扱う
       style={{ viewTransitionName: "site-header" }}
     >

@@ -7,8 +7,10 @@ export const site = {
   brand: "UtakataKyosui",
   name: "泡沫 京水",
   role: "フロントエンドエンジニア",
+  themeName: "Utakata’s Underwater Observatory",
+  tagline: ["アイデアは、", "日常に転がっている。"],
   intro:
-    "ReactとTypeScriptを中心に、Webアプリの画面や、UIを組み立てるためのライブラリを作っています。",
+    "日常の面倒や不便をプログラムで解消し、ReactとTypeScriptを中心に使いやすい画面と仕組みを作っています。そこで得た知見や成果を共有しています。",
   copyright: "© 2026 UtakataKyosui",
 } as const;
 
@@ -268,5 +270,8 @@ export const profile = {
 // 問い合わせ先。フォームは設けず、メールで受け付ける
 export const contact = { email: "fill.ayaextech@gmail.com" } as const;
 
-// TODO(#14): GitHub 以外のアカウント（X など）を載せるなら追加する
-export const socials = [{ label: "GitHub", href: "https://github.com/UtakataKyosui" }] as const;
+// GitHub プロフィールで公開しているリンクを共有する。
+export const socials = [
+  { label: "GitHub", href: "https://github.com/UtakataKyosui" },
+  { label: "Zenn", href: "https://zenn.dev/ayaextech_fill" },
+] as const;

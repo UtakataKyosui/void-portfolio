@@ -12,7 +12,8 @@ export function SectionHeading({ id, title, eyebrow, description, className }: S
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       {eyebrow ? (
-        <p aria-hidden="true" className="text-xs font-medium tracking-widest text-primary">
+        <p aria-hidden="true" className="flex items-center gap-2 text-xs font-medium tracking-widest text-primary">
+          <span className="observatory-porthole" />
           {eyebrow}
         </p>
       ) : null}
