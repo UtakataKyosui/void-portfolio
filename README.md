@@ -1,12 +1,12 @@
 # void-portfolio
 
-水槽の中をゆっくり潜っていくような演出で作品を紹介する、個人のポートフォリオサイトです。
+GitHub プロフィールと同じ「海中の観測基地 / Utakata’s Underwater Observatory」の世界観で作品や知見を紹介する個人ポートフォリオです。水中をゆっくり潜っていく演出と、円形の観測窓・光・波、青とシアンの配色を共有しています。
 
 **公開ページ:** https://portfolio.utakata.workers.dev/
 
 ## 画面
 
-<!-- 実際の画面のスクリーンショットは、撮影したらここに追加してください（例: docs/images/home-desktop.png）。 -->
+観測基地のデザインを反映した [デスクトップ（1280px）](docs/images/observatory-preview-desktop.jpg) と [モバイル（390px）](docs/images/observatory-preview-mobile.jpg) の静的プレビューです。実際の React コンポーネントとビルド済み CSS を Chromium で表示し、動きを減らす設定相当の背景で撮影しました。Cloudflare の実行環境や WebGPU の動作を撮影したものではありません。
 
 下の画像は、制作前に [Stitch](design/stitch/README.md) で作ったデザイン案です。実際の画面とは異なり、名前や実績などの内容も仮のものです。
 

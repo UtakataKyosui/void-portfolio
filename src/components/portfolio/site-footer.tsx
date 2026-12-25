@@ -3,7 +3,8 @@ import { navItems, site } from "@/content/portfolio";
 
 export function SiteFooter() {
   return (
-    <footer className="relative z-10 w-full bg-black/40">
+    <footer className="relative z-10 w-full bg-abyss/80">
+      <img src="/observatory-wave.svg" width={1200} height={40} alt="" className="mx-auto block h-7 w-full max-w-[1120px] object-fill opacity-60" />
       <div className="mx-auto flex w-full max-w-[1120px] flex-col items-center gap-4 px-4 py-8 text-center sm:flex-row sm:justify-between sm:px-6 sm:py-10 sm:text-left">
         <nav
           aria-label="フッターメニュー"
@@ -29,6 +30,7 @@ export function SiteFooter() {
           >
             開発ダッシュボード（本人用）
           </a>
+          <p className="text-xs text-muted-foreground">{site.themeName}</p>
           <p className="text-sm text-muted-foreground">{site.copyright}</p>
         </div>
       </div>

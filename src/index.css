@@ -62,45 +62,45 @@
 }
 
 /*
- * 水槽テーマ（Stitch「Aquatic Developer Portfolio」のモバイルデザインがベース）
- * 背景は水面の明るい青から深海の黒へ。シアンはリンク・強調・フォーカスだけに使う。
+ * 海中の観測基地。GitHub プロフィールの header.svg に合わせたダーク専用の配色。
+ * 深海の紺・観測窓の青・ランプのシアンを情報の読みやすさを保って使う。
  */
 :root {
   color-scheme: dark;
   --radius: 0.75rem;
-  --glow: #172a45;
-  --abyss: #020813;
-  --background: #0d1515;
-  --foreground: #ffffff;
-  --card: oklch(0.2 0.012 200 / 60%);
-  --card-foreground: #ffffff;
-  --popover: #151d1e;
-  --popover-foreground: #ffffff;
-  --primary: #00f0ff;
-  --primary-foreground: #00363a;
-  --secondary: #232b2c;
-  --secondary-foreground: #dce4e5;
-  --muted: #232b2c;
-  --muted-foreground: #b9cacb;
-  --accent: #232b2c;
-  --accent-foreground: #ffffff;
+  --glow: #14507f;
+  --abyss: #07101c;
+  --background: #0a1626;
+  --foreground: #edf6ff;
+  --card: color-mix(in srgb, #0d2a47 76%, transparent);
+  --card-foreground: #edf6ff;
+  --popover: #0d2a47;
+  --popover-foreground: #edf6ff;
+  --primary: #7fe0e8;
+  --primary-foreground: #0a1626;
+  --secondary: #17395a;
+  --secondary-foreground: #e3f1f9;
+  --muted: #17395a;
+  --muted-foreground: #b8d0e4;
+  --accent: #17395a;
+  --accent-foreground: #edf6ff;
   --destructive: #ffb4ab;
-  --border: #3b494b66;
-  --input: #3b494b99;
-  --ring: #00f0ff;
-  --chart-1: #00f0ff;
-  --chart-2: #7df4ff;
-  --chart-3: #b9c7e4;
+  --border: #6cb6ff40;
+  --input: #6cb6ff70;
+  --ring: #7fe0e8;
+  --chart-1: #7fe0e8;
+  --chart-2: #6cb6ff;
+  --chart-3: #cfe8ff;
   --chart-4: #fed639;
   --chart-5: #ffb4ab;
-  --sidebar: #151d1e;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #00f0ff;
-  --sidebar-primary-foreground: #00363a;
-  --sidebar-accent: #232b2c;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #3b494b66;
-  --sidebar-ring: #00f0ff;
+  --sidebar: #0d2a47;
+  --sidebar-foreground: #edf6ff;
+  --sidebar-primary: #7fe0e8;
+  --sidebar-primary-foreground: #0a1626;
+  --sidebar-accent: #17395a;
+  --sidebar-accent-foreground: #edf6ff;
+  --sidebar-border: #6cb6ff40;
+  --sidebar-ring: #7fe0e8;
 }
 
 @layer base {
@@ -147,6 +147,40 @@
   }
 }
 
+/* README の丸い観測窓を、サイトの小さな識別マークとして再利用する。動く装飾は加えない。 */
+.observatory-porthole {
+  display: inline-block;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  flex: none;
+  border: 1px solid #6cb6ff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e3f1f9 0 12%, #7fe0e8 40%, #14507f 75%);
+  box-shadow: inset 0 0 0 2px #0a1626;
+}
+
+.observatory-brand-mark {
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  border: 2px solid #6cb6ff;
+  box-shadow: inset 0 0 0 3px #0a1626, 0 0 14px #7fe0e826;
+}
+
+.observatory-window {
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #6cb6ff80;
+  border-radius: 1rem;
+  background: #0a1626ed;
+  box-shadow: 0 20px 52px #07101c80, 0 0 40px #6cb6ff13;
+}
+
+.observatory-window-image {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid #6cb6ff40;
+}
+
 /*
  * スムーススクロール（SmoothScroll が html に .lenis を付ける）。lenis/dist/lenis.css から必要な指定だけを取り込む。
  * 停止中の overflow: clip は入れない。メニューを開いたときの背面の固定は Radix の Sheet が行う。
@@ -166,8 +200,8 @@ html.lenis body {
 
 .ocean {
   background:
-    radial-gradient(ellipse 43% 46% at 68% 0%, #67cddd, #0c516e 19%, transparent 74%),
-    linear-gradient(#06243b, #031225 32%, #010918 62%, #01040c);
+    radial-gradient(ellipse 43% 46% at 68% 0%, #7fe0e8, #14507f 19%, transparent 74%),
+    linear-gradient(#0d2a47, #0a1626 32%, #07101c 62%, #040a12);
 }
 
 /* 水面と光芒を別々に揺らす。光源は本文の右上に寄せる。 */

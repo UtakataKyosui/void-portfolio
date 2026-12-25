@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="275" viewBox="630 -5 510 275" role="img" aria-labelledby="t d">
+  <title id="t">海中の観測基地 / Utakata’s Underwater Observatory</title>
+  <desc id="d">光の差す海の底に、丸い観測窓のある小さな基地が建ち、泡が静かに昇っている</desc>
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop class="s1" offset="0"/>
+      <stop class="s2" offset="1"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+      <stop class="r" offset="0" stop-opacity="0.26"/>
+      <stop class="r" offset="1" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bubble" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop class="u" offset="0.3" stop-opacity="0.28"/>
+      <stop class="u" offset="0.8" stop-opacity="0.1"/>
+      <stop class="u" offset="1" stop-opacity="0.5"/>
+    </radialGradient>
+    <radialGradient id="lamp">
+      <stop class="g" offset="0" stop-opacity="0.55"/>
+      <stop class="g" offset="1" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Based on UtakataKyosui/UtakataKyosui assets/header.svg, commit 1fa75b97779e9e24d21514172b3fd15bd713a5bb. Static dark-theme crop for the portfolio. -->
+    <style>
+      .s1 { stop-color: #14507f; }
+      .s2 { stop-color: #0a1626; }
+      .r, .u { stop-color: #6cb6ff; }
+      .g { stop-color: #7fe0e8; }
+      .far { fill: #0d2a47; }
+      .near { fill: #07101c; }
+      .hull { fill: #17395a; stroke: #6cb6ff; stroke-opacity: 0.55; stroke-width: 2; }
+      .rib { fill: none; stroke: #6cb6ff; stroke-opacity: 0.3; stroke-width: 2; }
+      .scope { fill: none; stroke: #6cb6ff; stroke-opacity: 0.7; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+      .shine { fill: none; stroke: #ffffff; stroke-opacity: 0.85; stroke-width: 4; stroke-linecap: round; }
+      .pane { fill: #7fe0e8; stroke: #d6f4f7; stroke-opacity: 0.8; stroke-width: 3; }
+      .dust { fill: #cfe8ff; opacity: 0.55; }
+      .b { fill: url(#bubble); stroke: #9fd3ff; stroke-opacity: 0.45; }
+      .ray { fill: url(#ray); }
+      .glow { fill: url(#lamp); }
+    </style>
+  </defs>
+  <rect x="0" y="-5" width="1200" height="275" fill="url(#sea)"/>
+  <g>
+    <path class="ray" d="M150 -10h70l-75 250h-140z"/>
+    <path class="ray" d="M330 -10h120l-90 250h-240z"/>
+    <path class="ray" d="M560 -10h60l-90 250h-120z"/>
+    <path class="ray" d="M760 -10h150l-95 250h-300z"/>
+    <path class="ray" d="M1010 -10h80l-80 250h-160z"/>
+  </g>
+  <g>
+    <circle class="dust" cx="936" cy="157" r="1.5"/>
+    <circle class="dust" cx="935" cy="144" r="2"/>
+    <circle class="dust" cx="398" cy="61" r="2"/>
+    <circle class="dust" cx="984" cy="175" r="2"/>
+    <circle class="dust" cx="391" cy="38" r="1.5"/>
+    <circle class="dust" cx="631" cy="50" r="1"/>
+    <circle class="dust" cx="1113" cy="191" r="2"/>
+    <circle class="dust" cx="95" cy="166" r="1.5"/>
+    <circle class="dust" cx="937" cy="181" r="2"/>
+    <circle class="dust" cx="332" cy="173" r="1"/>
+    <circle class="dust" cx="1092" cy="30" r="1"/>
+    <circle class="dust" cx="83" cy="62" r="1"/>
+    <circle class="dust" cx="71" cy="132" r="1.5"/>
+    <circle class="dust" cx="912" cy="165" r="1"/>
+    <circle class="dust" cx="1073" cy="73" r="2"/>
+    <circle class="dust" cx="612" cy="141" r="1"/>
+    <circle class="dust" cx="184" cy="131" r="2"/>
+    <circle class="dust" cx="579" cy="118" r="2"/>
+    <circle class="dust" cx="180" cy="195" r="1.5"/>
+    <circle class="dust" cx="655" cy="72" r="2"/>
+    <circle class="dust" cx="601" cy="21" r="1"/>
+    <circle class="dust" cx="1163" cy="41" r="1.5"/>
+    <circle class="dust" cx="230" cy="88" r="1.5"/>
+    <circle class="dust" cx="146" cy="18" r="2"/>
+    <circle class="dust" cx="11" cy="68" r="1"/>
+    <circle class="dust" cx="117" cy="134" r="1.5"/>
+    <circle class="dust" cx="823" cy="121" r="1"/>
+    <circle class="dust" cx="1169" cy="175" r="1"/>
+    <circle class="dust" cx="562" cy="100" r="1"/>
+    <circle class="dust" cx="647" cy="99" r="1"/>
+    <circle class="dust" cx="849" cy="44" r="1"/>
+    <circle class="dust" cx="514" cy="194" r="1"/>
+    <circle class="dust" cx="32" cy="29" r="1.5"/>
+    <circle class="dust" cx="1007" cy="59" r="2"/>
+  </g>
+  <path class="far" d="M0 214C120 186 230 196 350 210S610 232 740 206S1010 176 1200 204V270H0z"/>
+  <circle class="glow" cx="884" cy="168" r="120"/>
+  <g>
+    <path class="hull" d="M700 224v-20a34 34 0 0 1 68 0v20z"/>
+    <path class="hull" d="M764 224v-18h60v18z"/>
+    <path class="hull" d="M812 226v-46a72 72 0 0 1 144 0v46z"/>
+    <path class="hull" d="M952 226v-20h42v20z"/>
+    <path class="hull" d="M988 226v-26a26 26 0 0 1 52 0v26z"/>
+    <path class="rib" d="M814 206h140"/>
+    <path class="scope" d="M918 118v-34h20"/>
+    <circle class="pane" cx="884" cy="164" r="31"/>
+    <circle class="rib" cx="884" cy="164" r="42"/>
+    <path class="shine" d="M864 158a22 22 0 0 1 14 -14"/>
+    <circle class="pane" cx="734" cy="202" r="10"/>
+    <circle class="pane" cx="1014" cy="201" r="9"/>
+  </g>
+  <g>
+    <circle class="b" cx="70" cy="150" r="13"/>
+    <circle class="b" cx="152" cy="60" r="24"/>
+    <circle class="b" cx="205" cy="188" r="8"/>
+    <circle class="b" cx="300" cy="112" r="16"/>
+    <circle class="b" cx="388" cy="52" r="9"/>
+    <circle class="b" cx="452" cy="158" r="28"/>
+    <circle class="b" cx="548" cy="84" r="12"/>
+    <circle class="b" cx="612" cy="176" r="9"/>
+    <circle class="b" cx="664" cy="44" r="18"/>
+    <circle class="b" cx="738" cy="128" r="10"/>
+    <circle class="b" cx="884" cy="46" r="9"/>
+    <circle class="b" cx="1010" cy="120" r="14"/>
+    <circle class="b" cx="1078" cy="64" r="22"/>
+    <circle class="b" cx="1130" cy="170" r="10"/>
+    <circle class="b" cx="1166" cy="100" r="7"/>
+  </g>
+  <path class="near" d="M0 236C150 218 260 232 400 240S700 222 860 224S1080 232 1200 222V270H0z"/>
+</svg>

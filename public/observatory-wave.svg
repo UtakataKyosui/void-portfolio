@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="40" viewBox="0 0 1200 40" preserveAspectRatio="none" role="img" aria-label="波の区切り">
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6cb6ff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#6cb6ff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#6cb6ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path d="M-60 20 Q 15 5 90 20 T 240 20 T 390 20 T 540 20 T 690 20 T 840 20 T 990 20 T 1140 20 T 1290 20" fill="none" stroke="url(#w)" stroke-width="3"/>
+    <path d="M-60 26 Q 15 14 90 26 T 240 26 T 390 26 T 540 26 T 690 26 T 840 26 T 990 26 T 1140 26 T 1290 26" fill="none" stroke="url(#w)" stroke-width="1.5" stroke-opacity="0.5"/>
+  </g>
+</svg>

@@ -60,13 +60,13 @@ function createUnderwaterMaterial() {
     .mul(mix(haze, 0.22, depth));
   const material = new MeshBasicNodeMaterial({ depthTest: false, depthWrite: false });
   const black = new Color("#000000");
-  const water = mix(new Color("#06243b"), new Color("#01040c"), smoothstep(0, 0.85, y));
-  material.colorNode = mix(water, new Color("#01040c"), depth.mul(0.75))
-    .add(mix(black, new Color("#145579"), haze.mul(surfaceLight).mul(0.55)))
-    .add(mix(black, new Color("#67cddd"), glow.mul(0.24).add(ripples.mul(0.18)).mul(surfaceLight)))
-    .add(mix(black, new Color("#3d91c1"), broadShafts.mul(surfaceLight).mul(0.26)))
-    .add(mix(black, new Color("#9ce9ef"), thinShafts.mul(surfaceLight).mul(0.12)))
-    .add(mix(black, new Color("#80d8eb"), particles.mul(0.12)));
+  const water = mix(new Color("#0d2a47"), new Color("#07101c"), smoothstep(0, 0.85, y));
+  material.colorNode = mix(water, new Color("#07101c"), depth.mul(0.75))
+    .add(mix(black, new Color("#14507f"), haze.mul(surfaceLight).mul(0.55)))
+    .add(mix(black, new Color("#7fe0e8"), glow.mul(0.24).add(ripples.mul(0.18)).mul(surfaceLight)))
+    .add(mix(black, new Color("#6cb6ff"), broadShafts.mul(surfaceLight).mul(0.26)))
+    .add(mix(black, new Color("#cfe8ff"), thinShafts.mul(surfaceLight).mul(0.12)))
+    .add(mix(black, new Color("#7fe0e8"), particles.mul(0.12)));
 
   return { material, time, depth, aspect };
 }

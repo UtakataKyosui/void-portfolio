@@ -14,7 +14,7 @@ export function WorksSection({ projects }: { projects: ReadonlyArray<Project> })
       aria-labelledby="works-heading"
       className="flex scroll-mt-20 flex-col gap-8"
     >
-      <SectionHeading id="works-heading" eyebrow="01 / HOBBY" title="趣味の個人開発" />
+      <SectionHeading id="works-heading" eyebrow="01 / FEATURED CREATIONS" title="趣味の個人開発" />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {projects.map((project) => (
           <ProjectCard key={project.slug} project={project} />
