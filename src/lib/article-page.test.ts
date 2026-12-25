@@ -1,15 +1,28 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Project } from "@/content/portfolio";
 import { hasReadableArticle, resolveArticleView } from "./article-page";
 import type { ArticleSources } from "./article-page";
 import type { ArticleOutcome } from "./notion-article";
 
 const article = { title: "記事", updatedAt: "2026-12-01", blocks: [] };
 const slug = "utakata-ui";
+const project: Project = {
+  slug,
+  title: "Utakata-UI",
+  category: "library",
+  description: "説明",
+  role: "担当",
+  startedOn: "2026-10-31",
+  tags: [],
+  href: "https://example.com",
+};
+const work = async (requested: string) => (requested === slug ? project : null);
 
 const sources = (
   linked: string | null | Error,
   outcome: ArticleOutcome = { status: "ok", article },
 ): ArticleSources => ({
+  work,
   linkedPageId: vi.fn(async () => {
     if (linked instanceof Error) {
       throw linked;
@@ -66,6 +79,7 @@ describe("hasReadableArticle", () => {
 
   it("例外が出ても false を返し、詳細ページを止めない", async () => {
     const s: ArticleSources = {
+      work,
       linkedPageId: async () => "page",
       article: async () => {
         throw new Error("boom");

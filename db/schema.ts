@@ -1,5 +1,5 @@
 import { sql } from "void/db";
-import { index, integer, sqliteTable, text, uniqueIndex } from "void/schema-d1";
+import { check, index, integer, sqliteTable, text, uniqueIndex } from "void/schema-d1";
 
 export const dashboardOauth = sqliteTable("dashboard_oauth", {
   stateHash: text("state_hash").primaryKey(),
@@ -54,3 +54,47 @@ export const articleLinks = sqliteTable("article_links", {
   pageId: text("page_id").notNull(),
   updatedAt: integer("updated_at").notNull(),
 });
+
+// 趣味の開発の作品。Home の代表作、/hobby の一覧、/hobby/{slug} の詳細はこの表から作る。
+// 値の意味は src/content/portfolio.ts の Project 型に合わせる。
+export const works = sqliteTable(
+  "works",
+  {
+    /** 詳細ページの URL と View Transition の名前に使う。公開後は変えない */
+    slug: text("slug").primaryKey(),
+    title: text("title").notNull(),
+    /** app / library / tool（src/content/portfolio.ts の projectCategories） */
+    category: text("category").notNull(),
+    description: text("description").notNull(),
+    role: text("role").notNull(),
+    /** 公開リポジトリの作成日（YYYY-MM-DD）。一覧の並び順に使う */
+    startedOn: text("started_on").notNull(),
+    /** タグの JSON 配列（例: ["React","TypeScript"]） */
+    tags: text("tags").notNull(),
+    href: text("href").notNull(),
+    /** このサイトで試せる道具（/utils-tools/<slug>）。ないときは両方 NULL */
+    toolSlug: text("tool_slug"),
+    toolLabel: text("tool_label"),
+    /** 詳細ページの「完成したもの・課題・実装・結果」。ないときはすべて NULL */
+    caseVisual: text("case_visual"),
+    caseCompleted: text("case_completed"),
+    caseChallenge: text("case_challenge"),
+    caseImplementation: text("case_implementation"),
+    caseOutcome: text("case_outcome"),
+    caseResourceLabel: text("case_resource_label"),
+    caseResourceHref: text("case_resource_href"),
+    /** Home の代表作に載せる順（1 から）。載せない作品は NULL */
+    featuredOrder: integer("featured_order"),
+  },
+  (table) => [
+    check("works_category", sql`${table.category} IN ('app', 'library', 'tool')`),
+    check("works_tags", sql`json_valid(${table.tags}) AND json_type(${table.tags}) = 'array'`),
+    check("works_tool", sql`(${table.toolSlug} IS NULL) = (${table.toolLabel} IS NULL)`),
+    check(
+      "works_case_visual",
+      sql`${table.caseVisual} IS NULL OR ${table.caseVisual} IN ('studio', 'dialog', 'gearmesh', 'plan')`,
+    ),
+    uniqueIndex("works_featured_order").on(table.featuredOrder),
+    index("works_started_on").on(table.startedOn),
+  ],
+);

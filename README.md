@@ -117,7 +117,29 @@ Home の Profile にある「実績」欄は、Notion のデータベースか�
 
 - ブラウザへ送るのは、タイトル・実績日・概要・関連リンクだけです。トークンと「公開」にチェックのないページの内容は、サーバー側で止めています。
 - 環境変数が未設定、実績が 0 件、または Notion の取得に失敗したときは、実績欄だけを隠します。プロフィールと代表作は通常どおり表示します。失敗時は直前に取得できた内容を使います。
-- Selected Works（`src/content/portfolio.ts`）は手動で選んだ代表作で、実績を追加しても入れ替わりません。
+- Selected Works（D1 の `works.featured_order`）は手動で選んだ代表作で、実績を追加しても入れ替わりません。
+
+### 作品（D1）
+
+Home の代表作、`/hobby` の一覧、`/hobby/{slug}` の詳細は、D1 の `works` テーブルから読みます（`src/lib/works.ts`）。列の定義は `db/schema.ts`、移行前に `src/content/portfolio.ts` へ直書きしていた10件は `db/migrations/20261224150621_seed_works.sql` で入ります。
+
+| 列 | 内容 |
+| --- | --- |
+| `slug` | 詳細ページの URL。公開後は変えません |
+| `category` | `app`、`library`、`tool` のいずれか |
+| `started_on` | 公開リポジトリの作成日（`YYYY-MM-DD`）。一覧はこの新しい順 |
+| `tags` | JSON の文字列配列（例: `["React","TypeScript"]`） |
+| `tool_slug`・`tool_label` | このサイトで試せる道具。両方入れるか、両方 NULL |
+| `case_*` | 詳細ページの「完成したもの・課題・実装・結果」と関連リンク。すべて入れるか、すべて NULL |
+| `featured_order` | Home の代表作に載せる順（1〜3）。載せない作品は NULL |
+
+区分・タグ・道具の組み合わせが誤った行は D1 が保存を拒みます。詳細ページの欄が一部だけ埋まった行は、その作品だけを表示から外してログに残します。
+
+**ローカル**: `npx void db migrate` でテーブルと10件が入ります。
+
+**本番での追加・修正**: 編集画面はまだありません。今は SQL で直接書き換えます（例: `npx void db execute --remote "UPDATE works SET title = '...' WHERE slug = '...'"`）。デプロイは不要で、次のリクエストから反映されます。作品ごとの OGP 画像は最大 24 時間キャッシュされます。
+
+<!-- TODO(#58): 作品の編集手段（ダッシュボードに画面を作るか、SQL のまま運用するか）は未決定 -->
 
 ### Notion から制作記事を表示する
 

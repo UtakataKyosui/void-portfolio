@@ -67,7 +67,7 @@ OAuth トークンは Worker で AES-256-GCM により暗号化して D1 のセ�
 | `article-link` | `slug`、`pageId`（32 桁の 16 進。ハイフンの有無は問わない） | `ok`、`slug`、`pageId`、`title` | 400 `article_input`、422 `article_not_found` / `article_not_in_database`、503、429 |
 | `article-unlink` | `slug` | `ok`、`slug`（未設定でも成功） | 400 `article_input` |
 
-`slug` は `src/content/portfolio.ts` の作品だけを受け付ける。`articles` と `article-link` は Notion を呼ぶため、通常の 1 分 30 回とは別に、本人あたり 1 分 6 回の枠で制限する（ページ一覧がキャッシュにあるときは枠を使わない）。
+`slug` は D1 の `works` テーブルにある作品だけを受け付ける。`articles` と `article-link` は Notion を呼ぶため、通常の 1 分 30 回とは別に、本人あたり 1 分 6 回の枠で制限する（ページ一覧がキャッシュにあるときは枠を使わない）。
 
 ## 検索・承認・結果の照合
 
