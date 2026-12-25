@@ -172,6 +172,10 @@ describe("D1 での直接の編集", () => {
     expect(slugs).toHaveLength(10);
     expect(await store.find("new-work")).toBeNull();
     expect(error).toHaveBeenCalledWith(expect.stringContaining("[works]"), "new-work");
+    // 編集画面には出し、直せるようにする
+    const entry = (await store.entries()).find((work) => work.slug === "new-work");
+    expect(entry?.problem).toBe(true);
+    expect(entry?.caseStudy?.completed).toBe("途中まで");
   });
 });
 

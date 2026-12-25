@@ -1,5 +1,7 @@
 import { record } from "@/lib/dashboard/shared";
 import type { Action, Message } from "@/lib/dashboard/shared";
+import { workFieldLabels } from "@/lib/dashboard/work-draft";
+import type { WorkDraft, WorkField } from "@/lib/dashboard/work-draft";
 
 const messages = new Map(
   Object.entries({
@@ -42,12 +44,27 @@ const messages = new Map(
     article_not_in_database: "そのページは記事用のデータベースに属していません。",
     article_unavailable: "Notion に接続できませんでした。時間をおいて再試行してください。",
     network_timeout: "通信がタイムアウトしました。時間をおいて再試行してください。",
+    work_input: "作品の指定を確認してください。",
+    work_exists: "同じ slug の作品がすでにあります。別の slug にしてください。",
+    work_missing: "その作品は見つかりませんでした。一覧を再読み込みしてください。",
+    work_featured_taken:
+      "その代表作の順は、ほかの作品が使っています。先にその作品の順を外してください。",
   }),
 );
 
+const isWorkField = (value: string): value is WorkField => Object.hasOwn(workFieldLabels, value);
+
+function messageFor(code: string) {
+  const field = code.startsWith("work_input_") ? code.slice("work_input_".length) : "";
+  if (isWorkField(field)) {
+    return `「${workFieldLabels[field]}」を確認してください。`;
+  }
+  return messages.get(code) ?? "通信に失敗しました。内容を確認して再試行してください。";
+}
+
 export class ApiError extends Error {
   constructor(readonly code: string) {
-    super(messages.get(code) ?? "通信に失敗しました。内容を確認して再試行してください。");
+    super(messageFor(code));
   }
 }
 
@@ -61,6 +78,8 @@ type DashboardInput = Partial<{
   confirmedAbsent: boolean;
   slug: string;
   pageId: string;
+  mode: "create" | "update";
+  work: WorkDraft;
 }>;
 
 export async function post<T>(csrf: string, route: string, value: DashboardInput): Promise<T> {
