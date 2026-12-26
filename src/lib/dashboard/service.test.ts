@@ -1100,3 +1100,25 @@ describe("dashboard annual records", () => {
     expect(responses.map((response) => response.status).sort((a, b) => a - b)).toEqual([200, 409]);
   });
 });
+
+describe("calendar API authorization", () => {
+  it("uses existing owner, Origin and CSRF protection and shows missing configuration", async () => {
+    const auth = await app.signIn();
+    for (const route of [
+      "calendar-entries",
+      "calendar-save",
+      "calendar-preview",
+      "calendar-sync",
+    ]) {
+      expect((await app.post(route, { cookie: "", csrf: "" })).status).toBe(401);
+      expect((await app.post(route, { ...auth, csrf: "wrong" })).status).toBe(403);
+      expect(
+        (await app.post(route, auth, {}, { origin: "https://elsewhere.example.test" })).status,
+      ).toBe(403);
+    }
+    const response = await app.post("calendar-entries", auth);
+    expect(await response.json()).toEqual({ entries: [], configured: false });
+    expect(response.headers.get("cache-control")).toBe("no-store, private");
+    expect((await app.post("calendar-preview", auth)).status).toBe(503);
+  });
+});

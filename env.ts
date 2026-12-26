@@ -9,6 +9,9 @@ export default defineEnv({
   // 実績用の NOTION_TOKEN とは別で、どちらかが未設定のときは記事を表示しない。
   NOTION_API_TOKEN: string().optional(),
   NOTION_DATABASE_ID: string().optional(),
+  CALENDAR_ID: string().optional(),
+  CALENDAR_SERVICE_ACCOUNT_EMAIL: string().optional(),
+  CALENDAR_SERVICE_ACCOUNT_PRIVATE_KEY: string().optional(),
   DASHBOARD_ORIGIN: string().optional(),
   DASHBOARD_OWNER_ID: string().optional(),
   DASHBOARD_GITHUB_CLIENT_ID: string().optional(),

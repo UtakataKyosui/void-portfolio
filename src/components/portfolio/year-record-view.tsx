@@ -2,6 +2,8 @@ import { ArrowLeft, ArrowUpRight, CalendarDays, MoveRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/portfolio/section-heading";
+import { eventLabel } from "@/lib/calendar-milestone";
+import type { Milestone } from "@/lib/calendar-milestone";
 import type { YearRecord } from "@/content/year-records";
 import { yearHeading, yearStatusLabel } from "@/lib/year-record";
 import type { YearStatus } from "@/lib/year-record";
@@ -22,8 +24,10 @@ export function YearRecordView({
   record,
   status,
   years,
+  milestones = [],
 }: {
   record: YearRecord;
+  milestones?: ReadonlyArray<Milestone>;
   status: YearStatus;
   years: ReadonlyArray<YearLink>;
 }) {
@@ -134,6 +138,33 @@ export function YearRecordView({
               ))}
             </ol>
           )}
+        </section>
+      )}
+
+      {!isPast && milestones.length > 0 && (
+        <section aria-labelledby="year-milestones-heading" className="grid gap-5">
+          <SectionHeading
+            id="year-milestones-heading"
+            title="日付付きの計画"
+            eyebrow="SCHEDULE"
+            description="公開済みの予定。時間は日本時間で表示しています。"
+          />
+          <ul className="grid gap-3">
+            {milestones.map((event, index) => (
+              <li
+                key={index}
+                className="grid gap-2 rounded-xl border border-border bg-card p-5 sm:p-6"
+              >
+                <p className="text-sm font-medium text-primary">{eventLabel(event)}</p>
+                <h3 className="break-words text-xl font-semibold">{event.title}</h3>
+                {event.description && (
+                  <p className="portfolio-copy whitespace-pre-wrap break-words text-muted-foreground">
+                    {event.description}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

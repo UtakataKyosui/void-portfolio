@@ -1,3 +1,4 @@
+import type { Milestone, Direction } from "@/lib/calendar-milestone";
 import type { YearRecord } from "@/content/year-records";
 import { record } from "@/lib/dashboard/shared";
 import type { Action, Message } from "@/lib/dashboard/shared";
@@ -45,6 +46,12 @@ const messages = new Map(
     article_not_in_database: "そのページは記事用のデータベースに属していません。",
     article_unavailable: "Notion に接続できませんでした。時間をおいて再試行してください。",
     network_timeout: "通信がタイムアウトしました。時間をおいて再試行してください。",
+    calendar_input: "予定のタイトル・開始・終了を確認してください。",
+    calendar_conflict: "予定に別の変更が入りました。差分を確認し直してください。",
+    calendar_not_configured: "Googleカレンダーの接続設定が必要です。",
+    calendar_unavailable:
+      "Googleカレンダーに接続できません。共有設定を確認し、時間をおいて再試行してください。",
+    calendar_too_many: "専用カレンダーの予定が多すぎます。同期対象を整理してください。",
     year_input: "年次記録の入力内容を確認してください。",
     year_conflict: "別の画面で更新されています。原稿を控えてから一覧を読み直してください。",
     work_input: "作品の指定を確認してください。",
@@ -76,8 +83,12 @@ type DashboardInput = Partial<{
   query: string;
   approved: boolean;
   history: Array<Message>;
-  id: string;
-  action: Action;
+  id: string | null;
+  action: Action | "draft" | "publish" | "remove" | "unpublish";
+  milestone: Milestone;
+  direction: Direction;
+  googleId: string;
+  etag: string | null;
   confirmedAbsent: boolean;
   slug: string;
   pageId: string;

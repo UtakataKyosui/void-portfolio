@@ -14,6 +14,9 @@ import type { Config, DashboardEnv } from "./auth";
 import { articleOverview, linkArticle, notionRateLimit, unlinkArticle } from "./articles";
 import { deleteWork, saveWork, worksOverview } from "./works";
 import { ArticleLinkStore } from "../article-links";
+import { calendarStore, calendarKey, previewSync, applySync } from "../calendar-store";
+import { calendarConfigured, connectCalendar } from "./google-calendar";
+import type { CalendarEnv } from "./google-calendar";
 import { annualStore } from "../annual-store";
 import { WorkStore } from "../works";
 import type { ArticleConfig } from "../notion-article";
@@ -215,7 +218,7 @@ function d1Stores(env: DashboardEnv) {
 
 export async function dashboardApi(
   request: Request,
-  env: DashboardEnv & { AI?: Model },
+  env: DashboardEnv & CalendarEnv & { AI?: Model },
   fetcher: Fetch = fetch,
   now = Date.now,
   notion: ArticleConfig = {},
@@ -283,6 +286,28 @@ export async function dashboardApi(
       case "article-unlink": {
         const { works, links } = d1Stores(env);
         return json(await unlinkArticle(input, works, links));
+      }
+      case "calendar-entries":
+        return json({
+          entries: await calendarStore(env).entries(),
+          configured: calendarConfigured(env),
+        });
+      case "calendar-save":
+        return json(await calendarStore(env).save(input));
+      case "calendar-preview":
+      case "calendar-sync": {
+        const id = env.CALENDAR_ID;
+        if (!id) {
+          throw new DashboardError("calendar_not_configured", 503);
+        }
+        const google = await connectCalendar(env, fetcher);
+        const store = calendarStore(env);
+        const key = await calendarKey(id);
+        return json(
+          route === "calendar-preview"
+            ? await previewSync(store, google, key)
+            : await applySync(store, google, key, input),
+        );
       }
       case "years":
         return json({ entries: await annualStore(env).entries() });

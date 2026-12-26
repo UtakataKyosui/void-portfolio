@@ -103,6 +103,34 @@ APIは既存と同じ本人認証・Origin・CSRF・64KiB制限を使用する�
 - `year-save`: `mode: draft | publish | unpublish`、`revision`（新規はnull）、`draft`（非公開操作は `year`）を受け付ける。古い改訂番号で書き込むと409を返す。
 - 公開時は必須項目、年に一致する実在日付（Temporal）、HTTPSまたはサイト内相対リンクを検証する。
 
+## Google カレンダーとの双方向同期（専用カレンダー）
+
+年次記録の「日付付き計画」は D1 の `calendar_milestones` に保存する。開催日時が決まっていない抱負は既存の年次記録に残す。終日予定は Temporal.PlainDate、時刻付き予定は Temporal.Instant を使い、画面では JST に統一する。開始日の日本時間の年に掲載し、過去年の予定を成果へ自動変換しない。
+
+### 接続設定
+
+1. Google カレンダーで新しい専用のセカンダリカレンダー（例: Portfolio Plans）を作成する。メインカレンダーの公開範囲は変更しない。カレンダー自体は公開不要。
+2. Google Cloud プロジェクトで Calendar API を有効化し、専用サービスアカウントを作成する。ドメイン全体の委任は不要。専用カレンダーだけをサービスアカウントのメールアドレスへ「予定の変更」権限で共有する。
+3. サービスアカウントの鍵を用意し、Cloudflare Worker のシークレットとして以下を設定する。秘密鍵のJSONやPEMをリポジトリに置かない。シークレットを削除すれば接続を止められる。不要になった鍵は Google Cloud 側でも無効化する。
+
+| シークレット | 値 |
+| --- | --- |
+| `CALENDAR_ID` | 専用カレンダーの ID（`@group.calendar.google.com` で終わるもの） |
+| `CALENDAR_SERVICE_ACCOUNT_EMAIL` | 専用サービスアカウントのメールアドレス |
+| `CALENDAR_SERVICE_ACCOUNT_PRIVATE_KEY` | PKCS#8 秘密鍵（PEM、改行付きまたはエスケープ改行） |
+
+Google APIのアクセスは [サーバー間OAuth](https://developers.google.com/identity/protocols/oauth2/service-account) を使用し、署名済みJWTを短時間のアクセストークンに交換する。Calendar ID をサーバーで固定。メインカレンダーや任意のカレンダー ID は受け付けない。Google の ACL と専用アカウントで実際の権限を制限する。
+
+### 操作
+
+- `/dashboard#calendar-editor` で予定を追加・編集・下書き保存。公開操作は年次記録と同じく本人の明示確認が必要。対象年の年次記録も公開済みであることが条件。
+- 「同期の差分を確認」で両側の作成・更新・削除を比較。該当する差分で「Google側を反映」または「Portfolio側を反映」を押して確認する。同期対象は下書きのみで、公開スナップショットには触れない。削除を同期しても公開版は個別に公開解除する。
+- 最終同期内容と双方の内容を比較し、両方で変更された場合は競合として両案を表示する。GoogleのETagとD1のrevisionが差分確認後に変化したら409で拒否する。Googleへの作成IDは安定させ、書き込み成功後にD1が失敗しても再確認可能にする。
+- 繰り返し、招待者付き、非公開・機密、通常の予定以外、検証不能な予定は取り込まず変更もしない。Googleの場所、参加者、会議URLなどは公開原稿に取り込まない。Google側の削除は下書き削除として扱う。Googleへの削除・変更は確認した1件のみ行う。カレンダー変更時は既存の別カレンダーの紐づけを変更しない。
+- 初期版は確認付きの手動同期。認証の設定や公開を伴う完全自動同期は行わない。
+
+APIは同じGitHub本人ログイン・Origin・CSRF・レート制限を利用し、`calendar-entries`、`calendar-save`、`calendar-preview`、`calendar-sync` を `POST /api/dashboard/{action}` から呼ぶ。Googleの秘密鍵・アクセストークンはレスポンスに含めない。
+
 ## 検索・承認・結果の照合
 
 - 検索は確定した検索語を毎回 GitHub に送る。Gemma 4 に送るのは相談、画面内の会話履歴、検索で得た公開候補。リポジトリの説明は外部入力として扱い、モデルに検索や書き込みの実行権限を渡さない。最大5件を比較し、更新日と SPDX ライセンスの欠損は「不明」と表示する。ライセンスの実際の条件は GitHub のリポジトリで確認できる。
