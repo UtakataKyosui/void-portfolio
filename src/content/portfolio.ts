@@ -18,6 +18,7 @@ export const site = {
 export const navItems = [
   { label: "趣味の開発", href: "/hobby" },
   { label: "プロフィール", href: "/#profile" },
+  { label: "年次記録", href: "/year" },
   { label: "お問い合わせ", href: "/#contact" },
 ] as const;
 

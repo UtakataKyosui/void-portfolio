@@ -4,6 +4,7 @@ import type { RouteUrl } from "void/routes";
 
 import { site } from "./src/content/portfolio";
 import { utilsTools } from "./src/content/utils-tools";
+import { yearRecords } from "./src/content/year-records";
 import { ogImageMeta, ogImagePath } from "./src/lib/og-meta";
 
 const ogImageAlt = `${site.name}のエンブレムと名前`;
@@ -19,6 +20,8 @@ export default defineConfig({
     prerender: [
       ogImagePath("/"),
       ogImagePath("/hobby"),
+      ogImagePath("/year"),
+      ...yearRecords.map(({ year }) => ogImagePath(`/year/${year}`)),
       ...utilsTools.map((tool) => ogImagePath(`/utils-tools/${tool.slug}`)),
     ] as Array<RouteUrl>,
     revalidate: { "/og": 86_400, "/og/*": 86_400 },
