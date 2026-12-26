@@ -29,7 +29,7 @@ function ColumnTable({ caption, rows }: { caption: string; rows: Array<ColumnRow
   return (
     <div
       className="table-scroll"
-      data-lenis-prevent
+      data-scroll-region
       tabIndex={0}
       role="region"
       aria-label={`${caption}（横にスクロールできます）`}

@@ -24,7 +24,7 @@ export function BalanceChart({ points }: Props) {
   return (
     <section className="panel" aria-labelledby="balance-title">
       <h2 id="balance-title">銀行の残高推移</h2>
-      <div className="chart-scroll" data-lenis-prevent>
+      <div className="chart-scroll" data-scroll-region>
         <svg
           className="line-chart"
           viewBox={`0 0 ${layout.width} ${layout.height}`}

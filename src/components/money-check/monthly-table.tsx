@@ -29,7 +29,7 @@ export function MonthlyTable({ rows, extraColumns = [], before, children }: Prop
             tabIndex={0}
             role="region"
             aria-label="月別サマリーの表"
-            data-lenis-prevent
+            data-scroll-region
           >
             <table className="num-table">
               <thead>

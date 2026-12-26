@@ -113,7 +113,7 @@ export function TransactionTable({ transactions, extraColumns = [], tagIds, tagg
         <p className="muted">条件に合う明細がありません。</p>
       ) : (
         <>
-          <div className="table-scroll" tabIndex={0} role="region" aria-label="明細の表" data-lenis-prevent>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="明細の表" data-scroll-region>
             <table className="num-table tx-table">
               <caption className="sr-only">明細一覧（日付・支出・収入の見出しで並べ替えできます）</caption>
               <thead>

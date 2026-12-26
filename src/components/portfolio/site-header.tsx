@@ -1,4 +1,5 @@
 import { Menu, MoveRight, X } from "lucide-react";
+import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,8 +27,10 @@ function Brand() {
 
 /** 上部ナビゲーション。モバイルはシート形式のメニュー、md 以上はインライン表示。 */
 export function SiteHeader() {
+  const navigatingToAnchor = useRef(false);
   return (
     <header
+      data-site-header
       className="sticky top-0 z-50 w-full border-b border-border/60 bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/60"
       // ページの移動中もヘッダーを作品カードより手前に保つため、独立した要素として扱う
       style={{ viewTransitionName: "site-header" }}
@@ -62,6 +65,14 @@ export function SiteHeader() {
           <SheetContent
             side="top"
             showCloseButton={false}
+            onCloseAutoFocus={(event) => {
+              // ページ内移動では移動先がフォーカスを受け取る。メニューボタンへの復帰は
+              // mandatory snap でヘッダーの本来の文書位置（海面）まで引き戻すことがある。
+              if (navigatingToAnchor.current) {
+                event.preventDefault();
+                navigatingToAnchor.current = false;
+              }
+            }}
             className="rounded-b-xl bg-card/95 backdrop-blur-xl"
           >
             <SheetHeader className="relative min-h-16 justify-center pr-16">
@@ -86,7 +97,14 @@ export function SiteHeader() {
               {navItems.map((item) => (
                 <SheetClose key={item.href} asChild>
                   <Button asChild variant="ghost" className="min-h-11 justify-between px-4">
-                    <a href={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={(event) => {
+                        navigatingToAnchor.current =
+                          location.pathname === "/" && item.href.startsWith("/#") &&
+                          !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+                      }}
+                    >
                       <span>{item.label}</span>
                       <MoveRight aria-hidden="true" className="text-primary" />
                     </a>

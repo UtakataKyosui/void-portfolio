@@ -1,12 +1,10 @@
-import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+
+gsap.registerPlugin(ScrollToPlugin);
 
 /** Radix のダイアログ（モバイルのメニュー）が背面のスクロールを止めている間、body に付く属性。 */
 const SCROLL_LOCK_ATTRIBUTE = "data-scroll-locked";
-
-/** CSS Scroll Snap とホイールの JS 補間を同時に動かさない。共通レイアウトの画面遷移にも追従する。 */
-function usesNativeHomeScroll() {
-  return document.querySelector("main[data-home-scroll]") !== null;
-}
 
 function isScrollLocked() {
   return document.body.hasAttribute(SCROLL_LOCK_ATTRIBUTE);
@@ -35,12 +33,16 @@ function findInPageTarget(event: MouseEvent) {
   }
 
   const url = new URL(link.href);
-  if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) {
+  if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !url.hash) {
     return null;
   }
 
-  const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
-  return target ? { hash: url.hash, target } : null;
+  try {
+    const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    return target ? { hash: url.hash, target } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 移動先へフォーカスを移し、キーボードやスクリーンリーダーの読み上げ位置も合わせる。 */
@@ -52,38 +54,29 @@ function focusTarget(target: HTMLElement) {
 }
 
 /**
- * ホイール操作とページ内リンクの移動に慣性をつけ、水中をゆっくり進むようなスクロールにする。
- * タッチ操作はブラウザ標準のスクロールのまま。戻り値の関数で元に戻す。
+ * ページ内移動は GSAP ScrollToPlugin でアニメーションする。
+ * 通常のスクロール・子要素・タッチ慣性はブラウザー標準に委ねる。
  */
 export function mountSmoothScroll() {
-  const lenis = new Lenis({
-    autoRaf: true,
-    // 既定の 0.1 より少し遅く追従させ、水の抵抗のような余韻を出す。
-    lerp: 0.08,
-    // ダイアログやスクロールできる子要素の中では、その要素を通常どおりスクロールさせる。
-    allowNestedScroll: true,
-    prevent: (node) => usesNativeHomeScroll() || node.getAttribute("role") === "dialog",
-  });
-
+  const html = document.documentElement;
+  html.setAttribute("data-gsap-scroll", "");
+  let tween: gsap.core.Tween | undefined;
   let pending: { hash: string; target: HTMLElement } | undefined;
+  let unlockFrame = 0;
 
   function scrollToTarget({ hash, target }: { hash: string; target: HTMLElement }) {
+    if (!target.isConnected) { return; }
     if (location.hash !== hash) {
       history.pushState(null, "", hash);
     }
-    // Home はブラウザーの Scroll Snap とネイティブのアンカー移動を使う。
-    if (usesNativeHomeScroll()) {
-      if (hash === "#top") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        target.scrollIntoView({ block: "start", behavior: "smooth" });
-      }
-      focusTarget(target);
-      return;
-    }
-    // #top はヘッダーの高さぶんずれないよう、ページの先頭まで戻す。
-    lenis.scrollTo(hash === "#top" ? 0 : target, {
-      duration: 1.2,
+    tween?.kill();
+    const padding = Number.parseFloat(getComputedStyle(html).scrollPaddingTop) || 0;
+    const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    tween = gsap.to(window, {
+      duration: 0.8,
+      ease: "power2.inOut",
+      scrollTo: { y: hash === "#top" ? 0 : target, offsetY: hash === "#top" ? 0 : padding + margin, autoKill: true },
+      overwrite: "auto",
       onComplete: () => focusTarget(target),
     });
   }
@@ -105,28 +98,34 @@ export function mountSmoothScroll() {
 
   function onLockChange() {
     if (isScrollLocked()) {
-      lenis.stop();
+      cancelAnimationFrame(unlockFrame);
+      tween?.kill();
       return;
     }
 
-    lenis.start();
     if (pending) {
-      const link = pending;
-      pending = undefined;
-      scrollToTarget(link);
+      // Sheet の復帰フォーカスとスクロール固定解除が完了してから移動する。
+      unlockFrame = requestAnimationFrame(() => {
+        unlockFrame = requestAnimationFrame(() => {
+          if (!isScrollLocked() && pending) {
+            const link = pending;
+            pending = undefined;
+            scrollToTarget(link);
+          }
+        });
+      });
     }
   }
 
   const lockObserver = new MutationObserver(onLockChange);
   lockObserver.observe(document.body, { attributeFilter: [SCROLL_LOCK_ATTRIBUTE] });
   document.addEventListener("click", onClick);
-  if (isScrollLocked()) {
-    lenis.stop();
-  }
 
   return () => {
+    cancelAnimationFrame(unlockFrame);
     lockObserver.disconnect();
     document.removeEventListener("click", onClick);
-    lenis.destroy();
+    tween?.kill();
+    html.removeAttribute("data-gsap-scroll");
   };
 }
