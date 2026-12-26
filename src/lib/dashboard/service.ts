@@ -14,6 +14,7 @@ import type { Config, DashboardEnv } from "./auth";
 import { articleOverview, linkArticle, notionRateLimit, unlinkArticle } from "./articles";
 import { deleteWork, saveWork, worksOverview } from "./works";
 import { ArticleLinkStore } from "../article-links";
+import { annualStore } from "../annual-store";
 import { WorkStore } from "../works";
 import type { ArticleConfig } from "../notion-article";
 import { consult } from "./consult";
@@ -283,6 +284,10 @@ export async function dashboardApi(
         const { works, links } = d1Stores(env);
         return json(await unlinkArticle(input, works, links));
       }
+      case "years":
+        return json({ entries: await annualStore(env).entries() });
+      case "year-save":
+        return json(await annualStore(env).save(input));
       case "works":
         return json(await worksOverview(d1Stores(env).works));
       case "work-save":

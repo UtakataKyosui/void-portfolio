@@ -10,6 +10,7 @@
     "postinstall": "void prepare"
   },
   "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
     "@tailwindcss/vite": "^4.3.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

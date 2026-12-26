@@ -19,6 +19,7 @@ export default defineConfig({
     prerender: [
       ogImagePath("/"),
       ogImagePath("/hobby"),
+      ogImagePath("/year"),
       ...utilsTools.map((tool) => ogImagePath(`/utils-tools/${tool.slug}`)),
     ] as Array<RouteUrl>,
     revalidate: { "/og": 86_400, "/og/*": 86_400 },
