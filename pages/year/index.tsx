@@ -1,11 +1,12 @@
 import { ArrowLeft, MoveRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ObservationCountdowns } from "@/components/portfolio/observation-countdowns";
 import { site } from "@/content/portfolio";
 import { yearHeading, yearStatusLabel } from "@/lib/year-record";
 import type { Props } from "./index.server";
 
-export default function YearIndexPage({ years }: Props) {
+export default function YearIndexPage({ years, initialNow }: Props) {
   return (
     <main
       id="top"
@@ -53,6 +54,7 @@ export default function YearIndexPage({ years }: Props) {
           </li>
         ))}
       </ul>
+      <ObservationCountdowns initialNow={initialNow} />
     </main>
   );
 }

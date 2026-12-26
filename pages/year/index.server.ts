@@ -13,6 +13,7 @@ export const loader = defineHandler((c) => {
   c.header("Cache-Control", "no-store");
   const now = Temporal.Now.instant();
   return {
+    initialNow: now.toString(),
     years: yearRecords
       .map(({ year, theme, introduction }) => ({
         year,

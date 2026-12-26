@@ -212,6 +212,9 @@ export function YearRecordView({
               </Button>
             ))}
           <Button asChild variant="ghost" className="min-h-11">
+            <a href="/year#time-observation">時間の観測</a>
+          </Button>
+          <Button asChild variant="ghost" className="min-h-11">
             <a href="/hobby">作品一覧</a>
           </Button>
         </div>
