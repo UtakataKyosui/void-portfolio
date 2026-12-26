@@ -66,6 +66,7 @@ export function mountSmoothScroll() {
   });
 
   let pending: { hash: string; target: HTMLElement } | undefined;
+  let unlockFrame = 0;
 
   function scrollToTarget({ hash, target }: { hash: string; target: HTMLElement }) {
     if (location.hash !== hash) {
@@ -105,15 +106,24 @@ export function mountSmoothScroll() {
 
   function onLockChange() {
     if (isScrollLocked()) {
+      cancelAnimationFrame(unlockFrame);
       lenis.stop();
       return;
     }
 
     lenis.start();
     if (pending) {
-      const link = pending;
-      pending = undefined;
-      scrollToTarget(link);
+      // Sheet の復帰フォーカスと mandatory snap の再計算が先に完了してから着地させる。
+      // 同じフレームで移動するとブラウザーが以前の snap point に戻すことがある。
+      unlockFrame = requestAnimationFrame(() => {
+        unlockFrame = requestAnimationFrame(() => {
+          if (!isScrollLocked() && pending) {
+            const link = pending;
+            pending = undefined;
+            scrollToTarget(link);
+          }
+        });
+      });
     }
   }
 
@@ -125,6 +135,7 @@ export function mountSmoothScroll() {
   }
 
   return () => {
+    cancelAnimationFrame(unlockFrame);
     lockObserver.disconnect();
     document.removeEventListener("click", onClick);
     lenis.destroy();

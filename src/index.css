@@ -148,13 +148,39 @@
 }
 
 /*
- * Home の観測ポイント。長い作品一覧やプロフィールの途中でスクロールを奪わないよう
- * proximity を用い、ホイールは Lenis ではなくブラウザーに任せる。
- * footer を含む文書スクロールなので背景、固定ヘッダー、戻る操作をそのまま保てる。
+ * Home の観測ポイント。固定ヘッダーの実測高を共通の着地基準にする。
+ * 各セクションを最低1画面分にするが、背の高い内容は切らず自然に伸ばす。
+ * CSS Scroll Snap の大きな snap area はその内部を自由にスクロールできる。
  */
+html:has(main[data-home-scroll]) {
+  --home-header-block: 61px;
+  --home-footer-block: 280px;
+  scroll-padding-block-start: var(--home-header-block);
+}
+
+@media (width >= 768px) {
+  html:has(main[data-home-scroll]) {
+    --home-header-block: 69px;
+    --home-footer-block: 170px;
+  }
+}
+
+main[data-home-scroll] > section {
+  scroll-margin-block-start: 0;
+  min-block-size: calc(100dvh - var(--home-header-block));
+  padding-block: clamp(1.5rem, 5dvh, 3.5rem);
+}
+
+/* Contact と footer を最後の1画面に収める。長い内容は必要なだけ伸ばす。 */
+main[data-home-scroll] > #contact {
+  min-block-size: max(0px, calc(100dvh - var(--home-header-block) - var(--home-footer-block)));
+  align-content: start;
+  align-items: start;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html:has(main[data-home-scroll]):not(:has(body[data-scroll-locked])) {
-    scroll-snap-type: y proximity;
+    scroll-snap-type: y mandatory;
   }
 
   main[data-home-scroll] > section {
@@ -162,17 +188,9 @@
     scroll-snap-stop: always;
   }
 
-  main[data-home-scroll] > section:first-child {
-    scroll-margin-top: 9rem;
-  }
-
-  html:has(main[data-home-scroll]) footer {
+  html:has(main[data-home-scroll]) [data-site-footer] {
     scroll-snap-align: end;
   }
-}
-
-main[data-home-scroll] {
-  scroll-margin-top: 5rem;
 }
 
 /* 深度計: 訪問者の現在地を可視化し、潜水艦からいつでも水面へ戻れる。 */
@@ -208,7 +226,11 @@ main[data-home-scroll] {
   inset-inline-start: 50%;
   inline-size: 0.5rem;
   border-top: 1px solid var(--muted-foreground);
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
+}
+
+.depth-gauge-tick[data-current] {
+  border-color: var(--primary);
 }
 
 .depth-gauge-submarine {
