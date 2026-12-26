@@ -279,3 +279,17 @@ export function workStore(bindings: { DB?: DashboardDb }): WorkStore {
   }
   return new WorkStore(bindings.DB);
 }
+
+/**
+ * Home の代表作。D1 を読めないときは空の一覧を返してログに残す。
+ * Home の Hero・Profile・Contact は作品がなくても表示できるので、D1 の障害で Home 全体を止めない
+ */
+export async function featuredOrEmpty(bindings: { DB?: DashboardDb }): Promise<Array<Project>> {
+  try {
+    return await workStore(bindings).featured();
+  } catch (error) {
+    // oxlint-disable-next-line no-console
+    console.error("[works] 代表作を読めませんでした", error);
+    return [];
+  }
+}
