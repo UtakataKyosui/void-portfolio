@@ -6,6 +6,9 @@ GitHub プロフィール README と同じ「海中の観測基地 / Utakata’s
 
 水中をゆっくり漂う静かで奥行きのある既存の体験は維持する。スクロールする動きも水中を進む体験の一部として扱い、Smooth Scroll と View Transition でセクション間をなめらかにつなぐ。情報と装飾が競合する場合は情報を優先する。
 
+- Home は各観測ポイント（Hero・作品・Profile・Contact）でネイティブの Scroll Snap によって自然に止まる。長いセクションやフッターを読めるよう proximity を用い、他ページは従来どおり。動きを減らす設定では吸着させない。
+- 右端の深度計は文書のスクロール率を潜水艦の位置で表す（実際の水深ではない）。潜水艦はキーボードやタップでも水面（ページ先頭）へ戻れる。狭い画面では本文と干渉しない余白を確保する。
+
 ### GitHub プロフィールとの共通意匠
 
 - [プロフィール README と設計](https://github.com/UtakataKyosui/UtakataKyosui/blob/1fa75b97779e9e24d21514172b3fd15bd713a5bb/docs/profile-design.md) をデザインの出発点とする。
