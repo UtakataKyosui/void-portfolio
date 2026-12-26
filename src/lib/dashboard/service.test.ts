@@ -6,6 +6,9 @@ import { gemma } from "./consult";
 import type { Model } from "./consult";
 import type { Fetch } from "./github";
 import { clearArticleListCache } from "./articles";
+import { AnnualStore } from "../annual-store";
+import type { AnnualEntry, AnnualResult } from "./year-draft";
+import { emptyYear } from "./year-draft";
 import { dashboardApi } from "./service";
 import { linkedPage } from "./shared";
 import type { Action, ArticlesResult, Consultation, Review, Run } from "./shared";
@@ -970,5 +973,130 @@ describe("work editing", () => {
     expect(links()).toEqual([]);
     expect((await app.post("work-delete", auth, { slug: "gearmesh" })).status).toBe(200);
     expect((await app.post("work-delete", auth, {})).status).toBe(400);
+  });
+});
+
+describe("dashboard annual records", () => {
+  it("migrates 2026 to published but never returns the 2027 draft on the public read path", async () => {
+    const store = new AnnualStore(sqliteDb(sqlite));
+    expect((await store.published()).map((record) => record.year)).toEqual([2026]);
+    const auth = await app.signIn();
+    const response = await app.post("years", auth);
+    expect(response.headers.get("cache-control")).toBe("no-store, private");
+    const { entries } = await payload<AnnualResult>(response);
+    expect(entries.find((entry) => entry.draft.year === 2027)).toMatchObject({
+      published: false,
+      hasChanges: true,
+    });
+    expect(entries.find((entry) => entry.draft.year === 2026)).toMatchObject({
+      published: true,
+      hasChanges: false,
+    });
+  });
+
+  it("requires owner auth, same origin and csrf for annual APIs", async () => {
+    const auth = await app.signIn();
+    for (const route of ["years", "year-save"]) {
+      expect((await app.post(route, { cookie: "", csrf: "" })).status).toBe(401);
+      expect((await app.post(route, { ...auth, csrf: "bad" })).status).toBe(403);
+      expect((await app.post(route, auth, {}, { origin: "https://other.test" })).status).toBe(403);
+    }
+  });
+
+  it("saves incomplete drafts, publishes a snapshot, and hides unpublished years", async () => {
+    const auth = await app.signIn();
+    const store = new AnnualStore(sqliteDb(sqlite));
+    const draft = emptyYear(2028);
+    const first = await app.post("year-save", auth, { mode: "draft", revision: null, draft });
+    expect(first.status).toBe(200);
+    expect((await store.published()).some((record) => record.year === 2028)).toBe(false);
+    expect(
+      (await app.post("year-save", auth, { mode: "publish", revision: 1, draft })).status,
+    ).toBe(400);
+    const filled = { ...draft, theme: "公開テーマ", introduction: "公開原稿" };
+    const pub = await app.post("year-save", auth, { mode: "publish", revision: 1, draft: filled });
+    expect(pub.status).toBe(200);
+    expect(await payload<AnnualEntry>(pub)).toMatchObject({
+      revision: 2,
+      published: true,
+      hasChanges: false,
+    });
+    expect((await store.published()).find((record) => record.year === 2028)).toEqual(filled);
+    const edit = { ...filled, introduction: "未公開の変更" };
+    expect(
+      (await app.post("year-save", auth, { mode: "draft", revision: 2, draft: edit })).status,
+    ).toBe(200);
+    expect((await store.published()).find((record) => record.year === 2028)).toEqual(filled);
+    expect(
+      (await app.post("year-save", auth, { mode: "publish", revision: 2, draft: filled })).status,
+    ).toBe(409);
+    const hidden = await app.post("year-save", auth, {
+      mode: "unpublish",
+      revision: 3,
+      year: 2028,
+    });
+    expect(await payload<AnnualEntry>(hidden)).toMatchObject({
+      draft: edit,
+      published: false,
+      revision: 4,
+    });
+    expect((await store.published()).some((record) => record.year === 2028)).toBe(false);
+  });
+
+  it("rejects unsafe links, impossible dates, other-year achievements and duplicate titles on publish", async () => {
+    const auth = await app.signIn();
+    const draft = { ...emptyYear(2028), theme: "テーマ", introduction: "紹介" };
+    const plan = { title: "目標", period: "通年", description: "計画", href: "/hobby" };
+    const activity = {
+      date: "2028-02-29",
+      category: "開発",
+      title: "作品",
+      description: "完成",
+      link: { label: "資料", href: "https://example.test" },
+    };
+    for (const bad of [
+      { ...draft, plans: [{ ...plan, href: "javascript:alert(1)" }] },
+      { ...draft, plans: [{ ...plan, href: "//elsewhere.test" }] },
+      { ...draft, achievements: [{ ...activity, date: "2028-02-30" }] },
+      { ...draft, achievements: [{ ...activity, date: "2027-12-31" }] },
+      { ...draft, plans: [plan, plan] },
+    ]) {
+      expect(
+        (await app.post("year-save", auth, { mode: "publish", revision: null, draft: bad })).status,
+      ).toBe(400);
+    }
+    expect(
+      (
+        await app.post("year-save", auth, {
+          mode: "publish",
+          revision: null,
+          draft: { ...draft, plans: [plan], achievements: [activity] },
+        })
+      ).status,
+    ).toBe(200);
+  });
+
+  it("protects a year against duplicate creation and concurrent writes", async () => {
+    const auth = await app.signIn();
+    const draft = emptyYear(2029);
+    expect(
+      (await app.post("year-save", auth, { mode: "draft", revision: null, draft })).status,
+    ).toBe(200);
+    expect(
+      (await app.post("year-save", auth, { mode: "draft", revision: null, draft })).status,
+    ).toBe(409);
+    const responses = await Promise.all([
+      app.post("year-save", auth, {
+        mode: "draft",
+        revision: 1,
+        draft: { ...draft, theme: "one" },
+      }),
+      app.post("year-save", auth, {
+        mode: "draft",
+        revision: 1,
+        draft: { ...draft, theme: "two" },
+      }),
+    ]);
+    expect(responses.map((response) => response.status).sort((a, b) => a - b)).toEqual([200, 409]);
   });
 });
