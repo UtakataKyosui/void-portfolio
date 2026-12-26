@@ -147,6 +147,131 @@
   }
 }
 
+/*
+ * Home の観測ポイント。長い作品一覧やプロフィールの途中でスクロールを奪わないよう
+ * proximity を用い、ホイールは Lenis ではなくブラウザーに任せる。
+ * footer を含む文書スクロールなので背景、固定ヘッダー、戻る操作をそのまま保てる。
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(main[data-home-scroll]):not(:has(body[data-scroll-locked])) {
+    scroll-snap-type: y proximity;
+  }
+
+  main[data-home-scroll] > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  main[data-home-scroll] > section:first-child {
+    scroll-margin-top: 9rem;
+  }
+
+  html:has(main[data-home-scroll]) footer {
+    scroll-snap-align: end;
+  }
+}
+
+main[data-home-scroll] {
+  scroll-margin-top: 5rem;
+}
+
+/* 深度計: 訪問者の現在地を可視化し、潜水艦からいつでも水面へ戻れる。 */
+.depth-gauge {
+  position: fixed;
+  z-index: 40;
+  inset-block: max(6rem, 16dvh) max(3.5rem, 10dvh);
+  inset-inline-end: max(0.25rem, env(safe-area-inset-right));
+  inline-size: 2.75rem;
+  pointer-events: none;
+  color: var(--primary);
+}
+
+.depth-gauge-rail {
+  position: absolute;
+  inset-block: 2.25rem;
+  inset-inline-start: 50%;
+  inline-size: 2px;
+  background: var(--border);
+  transform: translateX(-50%);
+}
+
+.depth-gauge-fill {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: var(--depth, 0%);
+  background: var(--primary);
+  box-shadow: 0 0 8px #7fe0e866;
+}
+
+.depth-gauge-tick {
+  position: absolute;
+  inset-inline-start: 50%;
+  inline-size: 0.5rem;
+  border-top: 1px solid var(--muted-foreground);
+  transform: translateX(-50%);
+}
+
+.depth-gauge-submarine {
+  position: absolute;
+  inset-block-start: var(--depth, 0%);
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--input);
+  border-radius: 50%;
+  background: var(--popover);
+  color: var(--primary);
+  box-shadow: 0 0 0 3px #07101c80;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.depth-gauge-submarine:hover,
+.depth-gauge-submarine:focus-visible,
+.depth-gauge[data-bottom] .depth-gauge-submarine {
+  border-color: var(--primary);
+  box-shadow: 0 0 16px #7fe0e833;
+}
+
+.depth-gauge-label {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  font: 600 0.625rem/1 var(--font-heading);
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+.depth-gauge-label:first-child { inset-block-start: 0; }
+.depth-gauge-label:last-child { inset-block-end: 0; }
+.depth-gauge-return { display: none; }
+.depth-gauge[data-bottom] .depth-gauge-seabed { display: none; }
+.depth-gauge[data-bottom] .depth-gauge-return { display: inline; color: var(--primary); }
+
+/* 狭い画面は本文とゲージの操作領域が重ならないように右側を確保する。 */
+@media (width < 1208px) {
+  main[data-home-scroll] {
+    padding-inline-end: max(3.25rem, calc(env(safe-area-inset-right) + 3rem));
+  }
+
+  html:has(main[data-home-scroll]) footer > div {
+    padding-inline-end: max(3.25rem, calc(env(safe-area-inset-right) + 3rem));
+  }
+}
+
+/* 横向きなどでレールを確保できない時は小さな浮上ボタンだけ表示。 */
+@media (height < 360px) {
+  .depth-gauge { inset-block: auto 0.5rem; block-size: 2.75rem; }
+  .depth-gauge-rail { inset-block: 50% auto; }
+  .depth-gauge-label, .depth-gauge-tick, .depth-gauge-fill { display: none; }
+}
+
+html:has(body[data-scroll-locked]) .depth-gauge {
+  visibility: hidden;
+}
+
 /* README の丸い観測窓を、サイトの小さな識別マークとして再利用する。動く装飾は加えない。 */
 .observatory-porthole {
   display: inline-block;

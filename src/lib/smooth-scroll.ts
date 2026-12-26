@@ -3,6 +3,11 @@ import Lenis from "lenis";
 /** Radix のダイアログ（モバイルのメニュー）が背面のスクロールを止めている間、body に付く属性。 */
 const SCROLL_LOCK_ATTRIBUTE = "data-scroll-locked";
 
+/** CSS Scroll Snap とホイールの JS 補間を同時に動かさない。共通レイアウトの画面遷移にも追従する。 */
+function usesNativeHomeScroll() {
+  return document.querySelector("main[data-home-scroll]") !== null;
+}
+
 function isScrollLocked() {
   return document.body.hasAttribute(SCROLL_LOCK_ATTRIBUTE);
 }
@@ -57,7 +62,7 @@ export function mountSmoothScroll() {
     lerp: 0.08,
     // ダイアログやスクロールできる子要素の中では、その要素を通常どおりスクロールさせる。
     allowNestedScroll: true,
-    prevent: (node) => node.getAttribute("role") === "dialog",
+    prevent: (node) => usesNativeHomeScroll() || node.getAttribute("role") === "dialog",
   });
 
   let pending: { hash: string; target: HTMLElement } | undefined;
@@ -65,6 +70,16 @@ export function mountSmoothScroll() {
   function scrollToTarget({ hash, target }: { hash: string; target: HTMLElement }) {
     if (location.hash !== hash) {
       history.pushState(null, "", hash);
+    }
+    // Home はブラウザーの Scroll Snap とネイティブのアンカー移動を使う。
+    if (usesNativeHomeScroll()) {
+      if (hash === "#top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        target.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+      focusTarget(target);
+      return;
     }
     // #top はヘッダーの高さぶんずれないよう、ページの先頭まで戻す。
     lenis.scrollTo(hash === "#top" ? 0 : target, {
