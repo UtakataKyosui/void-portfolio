@@ -16,7 +16,7 @@ export function ContactSection() {
         id="contact-heading"
         eyebrow="03 / CONTACT"
         title="お問い合わせ"
-        description="Webアプリのフロントエンド開発のご相談や、公開している作品についてのご質問は、メールでお送りください。"
+        description="公開している作品についてのご質問は、メールでお送りください。"
         className="md:col-span-5"
       />
 
