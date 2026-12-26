@@ -150,7 +150,7 @@
 /*
  * Home の観測ポイント。固定ヘッダーの実測高を共通の着地基準にする。
  * 各セクションを最低1画面分にするが、背の高い内容は切らず自然に伸ばす。
- * CSS Scroll Snap の大きな snap area はその内部を自由にスクロールできる。
+ * GSAP ScrollTrigger の吸着位置もこの寸法を使う。
  */
 html:has(main[data-home-scroll]) {
   --home-header-block: 61px;
@@ -176,21 +176,6 @@ main[data-home-scroll] > #contact {
   min-block-size: max(0px, calc(100dvh - var(--home-header-block) - var(--home-footer-block)));
   align-content: start;
   align-items: start;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html:has(main[data-home-scroll]):not(:has(body[data-scroll-locked])) {
-    scroll-snap-type: y mandatory;
-  }
-
-  main[data-home-scroll] > section {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-
-  html:has(main[data-home-scroll]) [data-site-footer] {
-    scroll-snap-align: end;
-  }
 }
 
 /* 深度計: 訪問者の現在地を可視化し、潜水艦からいつでも水面へ戻れる。 */
@@ -328,21 +313,13 @@ html:has(body[data-scroll-locked]) .depth-gauge {
   border-bottom: 1px solid #6cb6ff40;
 }
 
-/*
- * スムーススクロール（SmoothScroll が html に .lenis を付ける）。lenis/dist/lenis.css から必要な指定だけを取り込む。
- * 停止中の overflow: clip は入れない。メニューを開いたときの背面の固定は Radix の Sheet が行う。
- */
-html.lenis,
-html.lenis body {
-  height: auto;
+/* ScrollToPlugin の補間と CSS の smooth を重ねない。 */
+html[data-gsap-scroll] {
+  scroll-behavior: auto;
 }
 
-.lenis [data-lenis-prevent] {
+[data-scroll-region] {
   overscroll-behavior: contain;
-}
-
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
 }
 
 .ocean {

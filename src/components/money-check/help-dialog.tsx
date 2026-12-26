@@ -90,7 +90,7 @@ export function HelpDialog({ label = "ヘルプ" }: { label?: string }) {
 
         <div
           className="help-panel"
-          data-lenis-prevent
+          data-scroll-region
           role="tabpanel"
           id={panelId(tab)}
           aria-labelledby={tabId(tab)}

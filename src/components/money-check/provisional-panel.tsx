@@ -364,7 +364,7 @@ export function ProvisionalPanel({
             <p className="muted small">
               概要・月別サマリーの暫定支払いには、絞り込み条件（月・キーワード）が反映されます。この一覧には登録済みのものをすべて表示します（CSVで置き換え済みのカードは暫定値ではなくCSVの支払額を、銀行は何も集計しません）。
             </p>
-            <div className="table-scroll" tabIndex={0} role="region" aria-label="暫定支払いの表" data-lenis-prevent>
+            <div className="table-scroll" tabIndex={0} role="region" aria-label="暫定支払いの表" data-scroll-region>
               <table className="num-table prov-table">
                 <thead>
                   <tr>

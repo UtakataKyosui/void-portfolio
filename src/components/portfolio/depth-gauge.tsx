@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { mountObservationWheel } from "@/lib/home-scroll";
+import type { mountHomeScroll } from "@/lib/gsap-home-scroll";
 
 /** 深度は物理的な水深ではなく、ページ全体に対する現在のスクロール率。 */
 export function scrollDepth(scrollTop: number, scrollHeight: number, viewportHeight: number) {
@@ -37,6 +37,9 @@ export function DepthGauge() {
     let headerHeight = 0;
     let frame = 0;
     let layoutDirty = true;
+    let controller: ReturnType<typeof mountHomeScroll> | undefined;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let generation = 0;
 
     function update() {
       frame = 0;
@@ -62,8 +65,12 @@ export function DepthGauge() {
           // Contact と海底が同じ位置なら目盛りは一つだけ表示する。
           tick.hidden = index > 0 && Math.abs(offset - (stops[index - 1] ?? offset)) <= 2;
         });
+        controller?.refresh();
       }
+      updateDepth();
+    }
 
+    function updateDepth() {
       const depth = scrollDepth(root.scrollTop, root.scrollHeight, root.clientHeight);
       gauge?.style.setProperty("--depth", `${depth * 100}%`);
       const maxScroll = root.scrollHeight - root.clientHeight;
@@ -84,21 +91,40 @@ export function DepthGauge() {
       schedule();
     }
 
-    // スクロール時は CSS 変数だけを更新。寸法の再測定はレイアウト変更時に限る。
-    window.addEventListener("scroll", schedule, { passive: true });
+    // ScrollTrigger は実際のスクロール位置を更新する。ロード前や動きを減らす設定では
+    // ネイティブ scroll で同じ深度を表示し、どの環境でも操作できるようにする。
+    function updateMotion() {
+      const current = ++generation;
+      controller?.destroy();
+      controller = undefined;
+      window.addEventListener("scroll", schedule, { passive: true });
+      if (motion.matches) { return; }
+      void import("@/lib/gsap-home-scroll")
+        .then(({ mountHomeScroll }) => {
+          if (current !== generation) { return; }
+          controller = mountHomeScroll(() => ({
+            stops,
+            viewport: Math.max(1, root.clientHeight - headerHeight),
+          }), updateDepth);
+          window.removeEventListener("scroll", schedule);
+        })
+        .catch(() => {
+          // ライブラリーが読み込めなくても通常スクロールと深度計は維持。
+        });
+    }
+
     window.addEventListener("resize", onLayoutChange);
     window.visualViewport?.addEventListener("resize", onLayoutChange);
     const observer = new ResizeObserver(onLayoutChange);
     [document.body, main, header, footer, ...sections].forEach((element) => observer.observe(element));
     update();
-    const unmountWheel = mountObservationWheel(() => ({
-      stops,
-      scrollTop: root.scrollTop,
-      viewport: Math.max(1, root.clientHeight - headerHeight),
-    }));
+    motion.addEventListener("change", updateMotion);
+    updateMotion();
 
     return () => {
-      unmountWheel();
+      generation++;
+      motion.removeEventListener("change", updateMotion);
+      controller?.destroy();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onLayoutChange);
       window.visualViewport?.removeEventListener("resize", onLayoutChange);
