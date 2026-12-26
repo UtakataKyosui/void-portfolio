@@ -2,6 +2,7 @@ import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
 import { site } from "@/content/portfolio";
+import { calendarStore } from "@/lib/calendar-store";
 import { annualStore } from "@/lib/annual-store";
 import { ogImageMeta } from "@/lib/og-meta";
 import { Temporal } from "@/lib/time";
@@ -18,9 +19,12 @@ export const loader = defineHandler(async (c) => {
   // 年をまたいだ最初のリクエストから表示を切り替える。公開済みの原稿だけを読み、HTMLはキャッシュしない。
   c.header("Cache-Control", "no-store");
   const now = Temporal.Now.instant();
+  const status = yearStatus(record.year, now);
+  const milestones = status === "past" ? [] : await calendarStore(c.env).published(record.year);
   return {
+    milestones,
     record,
-    status: yearStatus(record.year, now),
+    status,
     years: yearRecords.map(({ year }) => ({ year, status: yearStatus(year, now) })),
   };
 });

@@ -114,3 +114,23 @@ export const annualRecords = sqliteTable(
     check("annual_published", sql`${table.published} IS NULL OR json_valid(${table.published})`),
   ],
 );
+
+// 日付のある計画。Google同期情報と公開スナップショットを分離する。
+export const calendarMilestones = sqliteTable(
+  "calendar_milestones",
+  {
+    id: text("id").primaryKey(),
+    draft: text("draft"),
+    published: text("published"),
+    calendarKey: text("calendar_key"),
+    googleId: text("google_id"),
+    baseline: text("baseline"),
+    revision: integer("revision").notNull(),
+  },
+  (table) => [
+    check("calendar_draft", sql`${table.draft} IS NULL OR json_valid(${table.draft})`),
+    check("calendar_published", sql`${table.published} IS NULL OR json_valid(${table.published})`),
+    check("calendar_baseline", sql`${table.baseline} IS NULL OR json_valid(${table.baseline})`),
+    uniqueIndex("calendar_google_event").on(table.calendarKey, table.googleId),
+  ],
+);

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ConsultationPanel } from "@/components/dashboard/consultation";
 import { GithubActions } from "@/components/dashboard/github-actions";
 import { NotionArticles } from "@/components/dashboard/notion-articles";
+import { CalendarEditor } from "@/components/dashboard/calendar-editor";
 import { YearEditor } from "@/components/dashboard/year-editor";
 import { WorksEditor } from "@/components/dashboard/works-editor";
 import { errorMessage, linkStyle, panel, post } from "@/components/dashboard/client";
@@ -67,6 +68,9 @@ function Workspace({
       <a href="#annual-editor" className={`${linkStyle} justify-self-start`}>
         年次観測記録の編集へ
       </a>
+      <a href="#calendar-editor" className={`${linkStyle} justify-self-start`}>
+        日付付き計画・カレンダーへ
+      </a>
       <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
         <ConsultationPanel csrf={account.csrf} onDraft={takeDraft} actionsLocked={locked} />
         <GithubActions
@@ -79,6 +83,7 @@ function Workspace({
         />
       </div>
       <YearEditor csrf={account.csrf} />
+      <CalendarEditor csrf={account.csrf} />
       <WorksEditor csrf={account.csrf} />
       <NotionArticles csrf={account.csrf} />
     </>
