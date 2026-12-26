@@ -2,14 +2,15 @@ import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
 import { site } from "@/content/portfolio";
-import { yearRecords } from "@/content/year-records";
+import { annualStore } from "@/lib/annual-store";
 import { ogImageMeta } from "@/lib/og-meta";
 import { Temporal } from "@/lib/time";
 import { yearStatus } from "@/lib/year-record";
 
 export type Props = InferProps<typeof loader>;
 
-export const loader = defineHandler((c) => {
+export const loader = defineHandler(async (c) => {
+  const yearRecords = await annualStore(c.env).published();
   c.header("Cache-Control", "no-store");
   const now = Temporal.Now.instant();
   return {

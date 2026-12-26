@@ -19,10 +19,10 @@ describe("annual observation records", () => {
   });
 
   it("serves only registered canonical years", () => {
-    expect(findYearRecord("2026")?.year).toBe(2026);
-    expect(findYearRecord("2027")?.year).toBe(2027);
+    expect(findYearRecord("2026", yearRecords)?.year).toBe(2026);
+    expect(findYearRecord("2027", yearRecords)?.year).toBe(2027);
     for (const value of ["2028", "026", "02026", "2026.0", "2026x", " 2026", "-2026", ""]) {
-      expect(findYearRecord(value)).toBeUndefined();
+      expect(findYearRecord(value, yearRecords)).toBeUndefined();
     }
   });
 
@@ -35,7 +35,7 @@ describe("annual observation records", () => {
         record.achievements.length,
       );
     }
-    expect(findYearRecord("2027")?.achievements).toEqual([]);
-    expect(findYearRecord("2027")?.plans.length).toBeGreaterThan(0);
+    expect(findYearRecord("2027", yearRecords)?.achievements).toEqual([]);
+    expect(findYearRecord("2027", yearRecords)?.plans.length).toBeGreaterThan(0);
   });
 });

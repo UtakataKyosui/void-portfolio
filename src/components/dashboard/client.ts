@@ -1,3 +1,4 @@
+import type { YearRecord } from "@/content/year-records";
 import { record } from "@/lib/dashboard/shared";
 import type { Action, Message } from "@/lib/dashboard/shared";
 import { workFieldLabels } from "@/lib/dashboard/work-draft";
@@ -44,6 +45,8 @@ const messages = new Map(
     article_not_in_database: "そのページは記事用のデータベースに属していません。",
     article_unavailable: "Notion に接続できませんでした。時間をおいて再試行してください。",
     network_timeout: "通信がタイムアウトしました。時間をおいて再試行してください。",
+    year_input: "年次記録の入力内容を確認してください。",
+    year_conflict: "別の画面で更新されています。原稿を控えてから一覧を読み直してください。",
     work_input: "作品の指定を確認してください。",
     work_exists: "同じ slug の作品がすでにあります。別の slug にしてください。",
     work_missing: "その作品は見つかりませんでした。一覧を再読み込みしてください。",
@@ -78,8 +81,11 @@ type DashboardInput = Partial<{
   confirmedAbsent: boolean;
   slug: string;
   pageId: string;
-  mode: "create" | "update";
+  mode: "create" | "update" | "draft" | "publish" | "unpublish";
   work: WorkDraft;
+  year: number;
+  revision: number | null;
+  draft: YearRecord;
 }>;
 
 export async function post<T>(csrf: string, route: string, value: DashboardInput): Promise<T> {

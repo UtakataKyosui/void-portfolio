@@ -98,3 +98,19 @@ export const works = sqliteTable(
     index("works_started_on").on(table.startedOn),
   ],
 );
+
+// 年次記録の編集用原稿と公開済みスナップショットを分離する。
+export const annualRecords = sqliteTable(
+  "annual_records",
+  {
+    year: integer("year").primaryKey(),
+    draft: text("draft").notNull(),
+    published: text("published"),
+    revision: integer("revision").notNull(),
+  },
+  (table) => [
+    check("annual_year", sql`${table.year} BETWEEN 1000 AND 9999`),
+    check("annual_draft", sql`json_valid(${table.draft})`),
+    check("annual_published", sql`${table.published} IS NULL OR json_valid(${table.published})`),
+  ],
+);

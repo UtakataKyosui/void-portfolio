@@ -1,4 +1,4 @@
-import { yearRecords } from "@/content/year-records";
+import type { YearRecord } from "@/content/year-records";
 import { JAPAN_TIME_ZONE, Temporal } from "@/lib/time";
 
 export type YearStatus = "past" | "current" | "future";
@@ -16,7 +16,7 @@ export function yearStatus(year: number, now = Temporal.Now.instant()): YearStat
   return year === current ? "current" : "future";
 }
 
-export function findYearRecord(value: string) {
+export function findYearRecord(value: string, yearRecords: ReadonlyArray<YearRecord>) {
   if (!/^\d{4}$/.test(value)) {
     return undefined;
   }
