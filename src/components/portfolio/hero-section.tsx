@@ -39,8 +39,8 @@ export function HeroSection() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-2 sm:flex sm:flex-wrap sm:items-center">
-            <LinkButton className="col-span-2 min-h-11 px-5 sm:px-6" href="#hobby">
-              趣味の開発を見る
+            <LinkButton className="col-span-2 min-h-11 px-5 sm:px-6" href="#year">
+              目標・年次記録を見る
               <ArrowDown aria-hidden="true" />
             </LinkButton>
           </div>

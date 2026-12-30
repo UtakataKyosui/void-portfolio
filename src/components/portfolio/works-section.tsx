@@ -18,7 +18,7 @@ export function WorksSection({ projects }: { projects: ReadonlyArray<Project> })
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <SectionHeading
           id="works-heading"
-          eyebrow="01 / FEATURED CREATIONS"
+          eyebrow="03 / FEATURED CREATIONS"
           title="趣味の個人開発"
           transitionName={overviewTransitionNames.works}
         />

@@ -12,7 +12,7 @@ describe("Utakata-UI portfolio integration", () => {
   it("renders real links for navigation rather than nested action buttons", () => {
     const html = renderToStaticMarkup(<HeroSection />);
     expect(html).toContain("ui-link-button");
-    expect(html).toContain('href="#hobby"');
+    expect(html).toContain('href="#year"');
     const contact = renderToStaticMarkup(<ContactSection />);
     expect(contact).toContain('target="_blank"');
     expect(contact).toContain('rel="noopener noreferrer"');

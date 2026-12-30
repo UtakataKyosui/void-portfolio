@@ -22,7 +22,7 @@ export function AnnualSection({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <SectionHeading
           id="annual-heading"
-          eyebrow="03 / ANNUAL OBSERVATION"
+          eyebrow="01 / ANNUAL OBSERVATION"
           title="目標・年次記録"
           transitionName={overviewTransitionNames.annual}
         />

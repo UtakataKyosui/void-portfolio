@@ -29,7 +29,7 @@ const project: Project = {
 describe("Home digest and details", () => {
   it("presents five vertically ordered stops and no long profile or private goal", () => {
     const html = renderToStaticMarkup(<HomePage selectedWorks={[project]} annual={annual} />);
-    const sections = ["hobby", "profile", "year", "contact"].map((id) =>
+    const sections = ["year", "profile", "hobby", "contact"].map((id) =>
       html.indexOf(`id="${id}"`),
     );
     expect(sections.every((index, i) => index > 0 && (i === 0 || index > sections[i - 1]))).toBe(

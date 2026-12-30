@@ -28,7 +28,14 @@ describe("Home depth gauge", () => {
     const html = renderToStaticMarkup(<DepthGauge />);
     expect(html).toContain('href="#top"');
     expect(html.match(/data-stop=/g)).toHaveLength(6);
-    expect(html).toContain('data-stop="year"');
+    expect(html.match(/data-stop="[^"]+"/g)).toEqual([
+      'data-stop="surface"',
+      'data-stop="year"',
+      'data-stop="profile"',
+      'data-stop="hobby"',
+      'data-stop="contact"',
+      'data-stop="seabed"',
+    ]);
     expect(html).toContain('aria-label="水面へ戻る（ページの先頭）"');
   });
 });

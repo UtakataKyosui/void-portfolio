@@ -15,9 +15,9 @@ export default function HomePage({ selectedWorks, annual }: Props) {
         className="relative z-10 mx-auto flex max-w-[1120px] flex-col px-4 sm:px-6"
       >
         <HeroSection />
-        <WorksSection projects={selectedWorks} />
-        <ProfileSection />
         <AnnualSection annual={annual} />
+        <ProfileSection />
+        <WorksSection projects={selectedWorks} />
         <ContactSection />
       </main>
       <DepthGauge />
