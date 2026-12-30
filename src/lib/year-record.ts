@@ -3,6 +3,34 @@ import { JAPAN_TIME_ZONE, Temporal } from "@/lib/time";
 
 export type YearStatus = "past" | "current" | "future";
 
+/** 年末には次の一年の目標を先に案内する。年が明けても表示対象は変わらない。 */
+export function featuredGoalYear(now = Temporal.Now.instant()): number {
+  const japan = now.toZonedDateTimeISO(JAPAN_TIME_ZONE);
+  return japan.month === 12 ? japan.year + 1 : japan.year;
+}
+
+/** 公開済みのスナップショットだけを受け取り、注目年と年次記録を分ける。 */
+export function annualIndexData(published: ReadonlyArray<YearRecord>, now: Temporal.Instant) {
+  const goalYear = featuredGoalYear(now);
+  const goal = published.find((record) => record.year === goalYear);
+  return {
+    goalYear,
+    featuredGoal: goal
+      ? {
+          theme: goal.theme,
+          introduction: goal.introduction,
+          planTitles: goal.plans.slice(0, 4).map(({ title }) => title),
+          planCount: goal.plans.length,
+        }
+      : null,
+    years: published
+      .flatMap(({ year, theme, introduction }) =>
+        year === goalYear ? [] : [{ year, theme, introduction, status: yearStatus(year, now) }],
+      )
+      .sort((a, b) => b.year - a.year),
+  };
+}
+
 // 年の境界は訪問者の端末時刻ではなく、日本時間で統一する。
 export function currentYear(now = Temporal.Now.instant()): number {
   return now.toZonedDateTimeISO(JAPAN_TIME_ZONE).year;

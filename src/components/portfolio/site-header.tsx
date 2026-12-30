@@ -19,7 +19,9 @@ function Brand() {
       <span aria-hidden="true" className="observatory-porthole observatory-brand-mark shrink-0" />
       <span className="flex min-w-0 flex-col leading-tight">
         {site.brand}
-        <span className="text-[10px] font-medium tracking-wide text-muted-foreground">Underwater Observatory</span>
+        <span className="text-[10px] font-medium tracking-wide text-muted-foreground">
+          Underwater Observatory
+        </span>
       </span>
     </span>
   );
@@ -43,9 +45,12 @@ export function SiteHeader() {
           <Brand />
         </a>
 
-        <nav aria-label="メインメニュー" className="hidden items-center gap-6 md:flex">
+        <nav
+          aria-label="メインメニュー"
+          className="hidden shrink-0 items-center gap-1 md:flex lg:gap-4"
+        >
           {navItems.map((item) => (
-            <Button key={item.href} asChild variant="ghost" className="min-h-11 px-4">
+            <Button key={item.href} asChild variant="ghost" className="min-h-11 px-2.5 lg:px-4">
               <a href={item.href}>{item.label}</a>
             </Button>
           ))}
@@ -73,7 +78,7 @@ export function SiteHeader() {
                 navigatingToAnchor.current = false;
               }
             }}
-            className="rounded-b-xl bg-card/95 backdrop-blur-xl"
+            className="max-h-dvh overflow-y-auto rounded-b-xl bg-card/95 backdrop-blur-xl"
           >
             <SheetHeader className="relative min-h-16 justify-center pr-16">
               <SheetTitle>
@@ -101,8 +106,12 @@ export function SiteHeader() {
                       href={item.href}
                       onClick={(event) => {
                         navigatingToAnchor.current =
-                          location.pathname === "/" && item.href.startsWith("/#") &&
-                          !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+                          location.pathname === "/" &&
+                          item.href.startsWith("/#") &&
+                          !event.metaKey &&
+                          !event.ctrlKey &&
+                          !event.shiftKey &&
+                          !event.altKey;
                       }}
                     >
                       <span>{item.label}</span>

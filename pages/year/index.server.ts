@@ -5,7 +5,7 @@ import { site } from "@/content/portfolio";
 import { annualStore } from "@/lib/annual-store";
 import { ogImageMeta } from "@/lib/og-meta";
 import { Temporal } from "@/lib/time";
-import { yearStatus } from "@/lib/year-record";
+import { annualIndexData } from "@/lib/year-record";
 
 export type Props = InferProps<typeof loader>;
 
@@ -15,14 +15,7 @@ export const loader = defineHandler(async (c) => {
   const now = Temporal.Now.instant();
   return {
     initialNow: now.toString(),
-    years: yearRecords
-      .map(({ year, theme, introduction }) => ({
-        year,
-        theme,
-        introduction,
-        status: yearStatus(year, now),
-      }))
-      .reverse(),
+    ...annualIndexData(yearRecords, now),
   };
 });
 
