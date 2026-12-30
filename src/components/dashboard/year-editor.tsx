@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { YearAchievement, YearPlan, YearRecord } from "@/content/year-records";
+import type {
+  YearAchievement,
+  YearChecklistItem,
+  YearPlan,
+  YearRecord,
+} from "@/content/year-records";
 import { emptyYear, validYear, validateYear, yearLimits } from "@/lib/dashboard/year-draft";
 import type { AnnualEntry, AnnualResult } from "@/lib/dashboard/year-draft";
-import { yearHeading, yearStatus } from "@/lib/year-record";
+import { checklistProgress, yearHeading, yearStatus } from "@/lib/year-record";
 import { errorMessage, field, linkStyle, panel, post } from "./client";
 
 type Editing = {
@@ -50,6 +55,75 @@ function TextField({
         />
       )}
     </label>
+  );
+}
+
+function ChecklistEditor({
+  items,
+  onChange,
+}: {
+  items: ReadonlyArray<YearChecklistItem>;
+  onChange: (items: ReadonlyArray<YearChecklistItem>) => void;
+}) {
+  const { completed, total } = checklistProgress(items);
+  function updateItem(index: number, patch: Partial<YearChecklistItem>) {
+    onChange(items.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  }
+  return (
+    <fieldset className="grid min-w-0 gap-3 rounded-lg border border-border p-3 sm:p-4">
+      <legend className="px-2 text-sm font-medium">達成チェックリスト</legend>
+      <p className="text-sm text-muted-foreground">
+        {completed} / {total} 件完了。チェック状態も下書き保存・公開の対象になります。
+      </p>
+      {items.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          目標を達成するための具体的な項目を追加してください。
+        </p>
+      )}
+      {items.map((item, index) => (
+        <div
+          key={index}
+          className="grid min-w-0 gap-2 rounded-lg bg-secondary/30 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+        >
+          <TextField
+            label={`チェック項目 ${index + 1}`}
+            value={item.title}
+            max={yearLimits.title}
+            onChange={(title) => updateItem(index, { title })}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={item.completed}
+                onChange={(event) => updateItem(index, { completed: event.target.checked })}
+                aria-label={`チェック項目 ${index + 1} を完了にする`}
+                className="size-5 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              />
+              完了
+            </label>
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-11"
+              aria-label={`チェック項目 ${index + 1} を削除`}
+              onClick={() => onChange(items.filter((_, i) => i !== index))}
+            >
+              削除
+            </Button>
+          </div>
+        </div>
+      ))}
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11 justify-self-start"
+        disabled={total >= yearLimits.checklistItems}
+        onClick={() => onChange([...items, { title: "", completed: false }])}
+      >
+        チェック項目を追加
+      </Button>
+    </fieldset>
   );
 }
 
@@ -233,7 +307,7 @@ export function YearEditor({ csrf }: { csrf: string }) {
           年次観測記録の編集
         </h2>
         <p className="text-sm text-muted-foreground">
-          年ごとの抱負、計画、活動記録を編集します。下書きは本人だけが閲覧でき、公開するとサイトに反映されます。
+          年ごとの抱負、目標と達成チェックリスト、活動記録を編集します。下書きは本人だけが閲覧でき、公開するとサイトに反映されます。
         </p>
       </header>
       <div className="flex flex-wrap items-end gap-3">
@@ -386,9 +460,9 @@ export function YearEditor({ csrf }: { csrf: string }) {
               onChange={(summary) => update({ summary })}
             />
           </div>
-          <section aria-label="計画" className="grid gap-3">
+          <section aria-label="目標" className="grid gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold">計画 / {draft.plans.length}件</h3>
+              <h3 className="text-lg font-semibold">目標 / {draft.plans.length}件</h3>
               <Button
                 type="button"
                 variant="outline"
@@ -397,7 +471,7 @@ export function YearEditor({ csrf }: { csrf: string }) {
                   update({ plans: [...draft.plans, { period: "", title: "", description: "" }] })
                 }
               >
-                計画を追加
+                目標を追加
               </Button>
             </div>
             {draft.plans.map((plan, index) => (
@@ -405,7 +479,7 @@ export function YearEditor({ csrf }: { csrf: string }) {
                 key={index}
                 className="grid min-w-0 gap-3 rounded-xl border border-border p-4"
               >
-                <legend className="px-2 text-sm font-medium text-primary">計画 {index + 1}</legend>
+                <legend className="px-2 text-sm font-medium text-primary">目標 {index + 1}</legend>
                 <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
                   <TextField
                     label="時期の目安"
@@ -433,6 +507,10 @@ export function YearEditor({ csrf }: { csrf: string }) {
                   max={yearLimits.href}
                   onChange={(href) => planAt(index, { href })}
                 />
+                <ChecklistEditor
+                  items={plan.checklist ?? []}
+                  onChange={(checklist) => planAt(index, { checklist })}
+                />
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
@@ -451,7 +529,7 @@ export function YearEditor({ csrf }: { csrf: string }) {
                     variant="ghost"
                     onClick={() => update({ plans: draft.plans.filter((_, i) => i !== index) })}
                   >
-                    この計画を削除
+                    この目標を削除
                   </Button>
                 </div>
               </fieldset>

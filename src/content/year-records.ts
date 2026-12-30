@@ -1,9 +1,16 @@
 /** 公開を許可した年次記録だけを登録する。私的な予定や未確認の成果は載せない。 */
+export type YearChecklistItem = {
+  title: string;
+  completed: boolean;
+};
+
 export type YearPlan = {
   period: string;
   title: string;
   description: string;
   href?: string;
+  /** 旧原稿にはなくてもよい。達成に向けた項目と本人が記録した完了状態。 */
+  checklist?: ReadonlyArray<YearChecklistItem>;
 };
 
 export type YearAchievement = {
