@@ -1,5 +1,6 @@
 // oxlint-disable no-console
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NOTION_FAILURE_RETRY_MS } from "./notion-cache-scope";
 import {
   ARTICLE_REFRESH_INTERVAL_MS,
   checkArticlePage,
@@ -323,8 +324,8 @@ describe("記事の取得", () => {
     expect(requests.some((request) => request.path.includes("/children"))).toBe(false);
   });
 
-  it("Notion が 404 / 403 を返すページは not_found にする", async () => {
-    for (const status of [404, 403]) {
+  it("Notion が 401 / 403 / 404 を返すページは not_found にする", async () => {
+    for (const status of [401, 403, 404]) {
       clearArticleCache();
       state.pageStatus = status;
       expect(await getArticle(config, pageId)).toEqual({ status: "not_found" });
@@ -350,22 +351,62 @@ describe("キャッシュ", () => {
     expect(await getArticle(config, pageId)).toEqual({ status: "not_found" });
   });
 
-  it("取得に失敗したときは直前の内容を返し、取得時刻を更新して連打しない", async () => {
-    await getArticle(config, pageId);
+  it("更新後に取得できない場合は古い本文を配信せず、短時間だけ再試行を抑える", async () => {
+    expect((await getArticle(config, pageId)).status).toBe("ok");
     state.pageStatus = 503;
     vi.advanceTimersByTime(ARTICLE_REFRESH_INTERVAL_MS);
-    const failed = await getArticle(config, pageId);
-    expect(failed.status).toBe("ok");
+    expect(await getArticle(config, pageId)).toEqual({ status: "unavailable" });
     const count = requests.length;
-    await getArticle(config, pageId);
+    expect(await getArticle(config, pageId)).toEqual({ status: "unavailable" });
     expect(requests).toHaveLength(count);
+    vi.advanceTimersByTime(NOTION_FAILURE_RETRY_MS);
+    expect(await getArticle(config, pageId)).toEqual({ status: "unavailable" });
+    expect(requests.length).toBeGreaterThan(count);
+    state.pageStatus = undefined;
+    vi.advanceTimersByTime(NOTION_FAILURE_RETRY_MS);
+    expect((await getArticle(config, pageId)).status).toBe("ok");
   });
 
-  it("キャッシュがなくて取得に失敗したときは unavailable を返し、次回は取り直す", async () => {
+  it("初回取得に失敗しても unavailable だけを短時間保持し、その後に再取得する", async () => {
     state.pageStatus = 429;
     expect(await getArticle(config, pageId)).toEqual({ status: "unavailable" });
     state.pageStatus = undefined;
+    expect(await getArticle(config, pageId)).toEqual({ status: "unavailable" });
+    vi.advanceTimersByTime(NOTION_FAILURE_RETRY_MS);
     expect((await getArticle(config, pageId)).status).toBe("ok");
+  });
+
+  it("異なる認証情報・データベースのキャッシュを流用しない", async () => {
+    expect((await getArticle(config, pageId)).status).toBe("ok");
+    state.pageStatus = 403;
+    expect(await getArticle({ ...config, token: "other-test-token" }, pageId)).toEqual({ status: "not_found" });
+    state.pageStatus = undefined;
+    expect(await getArticle({ ...config, databaseId: "99999999-9999-9999-9999-999999999999" }, pageId)).toEqual({ status: "not_found" });
+  });
+
+  it("期限内の並行取得を共有する", async () => {
+    const outcomes = await Promise.all([getArticle(config, pageId), getArticle(config, pageId)]);
+    expect(outcomes.every(({ status }) => status === "ok")).toBe(true);
+    expect(requests).toHaveLength(2);
+  });
+
+  it("読み込み中に解除された本文でキャッシュを再作成しない", async () => {
+    let began: () => void = () => {};
+    const started = new Promise<void>((resolve) => { began = resolve; });
+    let finish: (value: Response) => void = () => {};
+    const first = new Promise<Response>((resolve) => { finish = resolve; });
+    vi.stubGlobal("fetch", vi.fn((url: string) => {
+      if (url.includes("/v1/pages/")) {
+        began();
+        return first;
+      }
+      return Promise.resolve(Response.json({ results: [] }));
+    }));
+    const reading = getArticle(config, pageId);
+    await started;
+    clearArticleCache(pageId);
+    finish(Response.json(page()));
+    expect(await reading).toEqual({ status: "unavailable" });
   });
 
   it("失敗のログにトークンを含めない", async () => {

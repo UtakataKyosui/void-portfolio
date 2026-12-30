@@ -5,6 +5,8 @@
 // 外へ返す Article には、本文のブロックとタイトル・最終更新日だけを含める。
 // トークン、ページの URL、他のプロパティ、作成者などは含めない。
 
+import { notionCacheScope, NOTION_FAILURE_RETRY_MS } from "./notion-cache-scope";
+
 export type Span = {
   text: string;
   /** http(s) の URL。Notion 内へのリンクと、それ以外のスキームは文字だけにする */
@@ -170,6 +172,7 @@ class NotionStatusError extends Error {
 async function notionGet<T>(token: string, path: string): Promise<T> {
   const response = await fetch(`https://api.notion.com${path}`, {
     headers: { authorization: `Bearer ${token}`, "notion-version": NOTION_VERSION },
+    redirect: "error",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
@@ -324,7 +327,7 @@ async function inspectPage(token: string, databaseId: string, pageId: string): P
     page = await notionGet(token, `/v1/pages/${pageId}`);
   } catch (error) {
     // 削除された、または共有が外れたページは、存在しないものとして扱う
-    if (error instanceof NotionStatusError && (error.status === 404 || error.status === 403)) {
+    if (error instanceof NotionStatusError && (error.status === 404 || error.status === 403 || error.status === 401)) {
       return { status: "not_found" };
     }
     throw error;
@@ -393,32 +396,41 @@ async function fetchArticle(token: string, databaseId: string, pageId: string): 
   };
 }
 
-const cache = new Map<string, { at: number; outcome: Settled }>();
+const cache = new Map<string, { expiresAt: number; outcome: ArticleOutcome }>();
+const pending = new Map<string, Promise<ArticleOutcome>>();
 
-function remember(pageId: string, now: number, outcome: Settled) {
-  cache.delete(pageId);
+function remember(key: string, now: number, outcome: ArticleOutcome) {
+  cache.delete(key);
   if (cache.size >= MAX_CACHE_ENTRIES) {
     const oldest = cache.keys().next();
     if (!oldest.done) {
       cache.delete(oldest.value);
     }
   }
-  cache.set(pageId, { at: now, outcome });
+  const ttl =
+    outcome.status === "unavailable" ? NOTION_FAILURE_RETRY_MS : ARTICLE_REFRESH_INTERVAL_MS;
+  cache.set(key, { expiresAt: now + ttl, outcome });
 }
 
-/** 紐づけを変えたときなどに、キャッシュを捨てる。引数なしなら全て */
+/** Invalidate every credential/database variant of an article, including in-flight cache writes. */
 export function clearArticleCache(pageId?: string) {
-  if (pageId) {
-    cache.delete(pageId);
-  } else {
-    cache.clear();
+  const id = pageId ? normalizePageId(pageId) : null;
+  if (pageId && !id) {
+    return;
+  }
+  for (const key of cache.keys()) {
+    if (!id || key.endsWith(`:${id}`)) {
+      cache.delete(key);
+    }
+  }
+  for (const key of pending.keys()) {
+    if (!id || key.endsWith(`:${id}`)) {
+      pending.delete(key);
+    }
   }
 }
 
-/**
- * 表示用の記事を返す。Notion の変更は 5 分を目安に反映する。
- * 取得に失敗したときは直前の内容を使い、なければ unavailable を返す。
- */
+/** Revalidate permission after expiry. Never fall back to content whose authorization cannot be checked. */
 export async function getArticle(
   config: ArticleConfig,
   rawPageId: string,
@@ -429,23 +441,35 @@ export async function getArticle(
     return { status: "not_found" };
   }
 
+  const key = `${await notionCacheScope(token, compactId(databaseId))}:${pageId}`;
   const now = Date.now();
-  const cached = cache.get(pageId);
-  if (cached && now - cached.at < ARTICLE_REFRESH_INTERVAL_MS) {
+  const cached = cache.get(key);
+  if (cached && now < cached.expiresAt) {
     return cached.outcome;
   }
-
-  try {
-    const outcome = await fetchArticle(token, databaseId, pageId);
-    remember(pageId, now, outcome);
-    return outcome;
-  } catch (error) {
-    logFailure(error);
-    if (cached?.outcome.status === "ok") {
-      // 失敗が続いても Notion へ連打しないよう、取得時刻を更新して間隔を空ける
-      remember(pageId, now, cached.outcome);
-      return cached.outcome;
-    }
+  cache.delete(key);
+  const inProgress = pending.get(key);
+  if (inProgress) {
+    return inProgress;
+  }
+  if (pending.size >= MAX_CACHE_ENTRIES) {
     return { status: "unavailable" };
   }
+
+  const operation: Promise<ArticleOutcome> = fetchArticle(token, databaseId, pageId)
+    .catch((error): ArticleOutcome => {
+      logFailure(error);
+      return { status: "unavailable" };
+    })
+    .then((outcome): ArticleOutcome => {
+      // If the link was removed or replaced during this request, do not repopulate the cache.
+      if (pending.get(key) !== operation) {
+        return { status: "unavailable" };
+      }
+      pending.delete(key);
+      remember(key, now, outcome);
+      return outcome;
+    });
+  pending.set(key, operation);
+  return operation;
 }

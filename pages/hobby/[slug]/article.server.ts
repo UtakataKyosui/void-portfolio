@@ -8,10 +8,11 @@ import { ogImageMeta } from "@/lib/og-meta";
 
 export type Props = InferProps<typeof loader>;
 
-/** Notion の変更を反映するまでの目安（秒）。非公開に戻したときの消えるまでの上限でもある */
-const CACHE_SECONDS = 300;
+/** Do not extend the in-memory publication cache through an additional edge/page cache. */
+export const revalidate = 0;
 
 export const loader = defineHandler(async (c) => {
+  c.header("Cache-Control", "no-store");
   const view = await resolveArticleView(c.req.param("slug") ?? "", articleSources(c.env));
 
   // 存在しない作品には、作品用の 404 ページ（作品一覧と Home へ戻れる）を表示する。
@@ -21,16 +22,14 @@ export const loader = defineHandler(async (c) => {
   const work = { slug: view.project.slug, title: view.project.title };
 
   if (view.state === "ok") {
-    c.header("Cache-Control", `public, s-maxage=${CACHE_SECONDS}`);
     return { state: "ok" as const, work, article: view.article };
   }
 
   // 本文を返さない状態は共有キャッシュに載せない。検索エンジンにも索引化させない
-  c.header("Cache-Control", "no-store");
   c.header("X-Robots-Tag", "noindex");
   if (view.state === "unavailable") {
     c.status(503);
-    c.header("Retry-After", "60");
+    c.header("Retry-After", "30");
     return { state: "unavailable" as const, work };
   }
   c.status(404);

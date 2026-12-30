@@ -1,5 +1,6 @@
 // ダッシュボードの「記事の紐づけ」。作品の slug と Notion ページを対応づける API の処理。
 // Notion のトークンはここで使うだけで、レスポンスやログには含めない。
+import { notionCacheScope } from "../notion-cache-scope";
 import type { ArticleLinkStore } from "../article-links";
 import { checkArticlePage, clearArticleCache, normalizePageId } from "../notion-article";
 import type { ArticleConfig } from "../notion-article";
@@ -73,6 +74,7 @@ async function queryPages(token: string, databaseId: string) {
         page_size: PAGE_SIZE,
         sorts: [{ timestamp: "last_edited_time", direction: "descending" }],
       }),
+      redirect: "error",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) {
@@ -103,12 +105,13 @@ export async function articleOverview(
   allow: () => Promise<boolean>,
 ): Promise<ArticlesResult> {
   const { token, databaseId } = requireConfig(notion);
+  const key = await notionCacheScope(token, databaseId);
   let listed = listCache;
-  if (!listed || listed.key !== databaseId || now - listed.at >= articleListTtlMs) {
+  if (!listed || listed.key !== key || now - listed.at >= articleListTtlMs) {
     if (!(await allow())) {
       throw new DashboardError("rate_limited", 429);
     }
-    listed = { key: databaseId, at: now, ...(await queryPages(token, databaseId)) };
+    listed = { key, at: now, ...(await queryPages(token, databaseId)) };
     listCache = listed;
   }
   const linked = new Map((await links.all()).map((link) => [link.slug, link.pageId]));
