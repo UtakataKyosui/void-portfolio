@@ -34,7 +34,7 @@ export function ProfileSection() {
         className="border-border bg-card backdrop-blur-md"
         style={{ viewTransitionName: overviewTransitionNames.profileCard }}
       >
-        <Card.Content className="grid gap-5">
+        <Card.Content className="grid gap-5 px-4 sm:px-6">
           <p className="portfolio-copy text-lg text-foreground">
             フロントエンドを軸に、日常や開発の課題を解決する技術を探究しています。
           </p>

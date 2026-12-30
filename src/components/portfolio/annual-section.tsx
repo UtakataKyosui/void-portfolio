@@ -44,7 +44,7 @@ export function AnnualSection({
             className="border-border bg-card"
             style={{ viewTransitionName: yearTransitionName(annual.goalYear) }}
           >
-            <Card.Content className="grid gap-3">
+            <Card.Content className="grid gap-3 px-4 sm:px-6">
               <h3 className="text-xl font-semibold">{annual.goalYear}年の目標</h3>
               {annual.featuredGoal ? (
                 <>
@@ -52,7 +52,11 @@ export function AnnualSection({
                   <p className="text-sm text-muted-foreground">
                     {annual.featuredGoal.planCount}件の目標
                   </p>
-                  <LinkButton variant="link" href={`/year/${annual.goalYear}`}>
+                  <LinkButton
+                    variant="link"
+                    className="w-fit min-h-11 px-0 text-left"
+                    href={`/year/${annual.goalYear}`}
+                  >
                     目標・チェックリストを見る
                   </LinkButton>
                 </>
@@ -66,10 +70,14 @@ export function AnnualSection({
               className="border-border bg-card"
               style={{ viewTransitionName: yearTransitionName(previous.year) }}
             >
-              <Card.Content className="grid gap-3">
+              <Card.Content className="grid gap-3 px-4 sm:px-6">
                 <h3 className="text-xl font-semibold">{previous.heading}</h3>
                 <p className="portfolio-copy text-primary">{previous.theme}</p>
-                <LinkButton variant="link" href={`/year/${previous.year}`}>
+                <LinkButton
+                  variant="link"
+                  className="w-fit min-h-11 px-0 text-left"
+                  href={`/year/${previous.year}`}
+                >
                   活動記録を読む
                 </LinkButton>
               </Card.Content>

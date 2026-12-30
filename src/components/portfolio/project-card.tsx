@@ -36,7 +36,11 @@ export function ProjectCard({
           <ProjectVisual visual={project.caseStudy.visual} thumbnail />
         </div>
       )}
-      <div className="flex grow flex-col gap-4 p-5">
+      <div
+        className={
+          compact ? "flex grow flex-col gap-2 p-4 md:gap-4 md:p-5" : "flex grow flex-col gap-4 p-5"
+        }
+      >
         <div className="grid gap-2">
           {(showCategory || showYear) && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
@@ -47,7 +51,11 @@ export function ProjectCard({
             </div>
           )}
           <Heading
-            className="w-fit text-2xl font-medium leading-tight"
+            className={
+              compact
+                ? "w-fit text-xl font-medium leading-tight md:text-2xl"
+                : "w-fit text-2xl font-medium leading-tight"
+            }
             style={{ viewTransitionName: transitionNames.title }}
           >
             {project.title}
@@ -55,7 +63,7 @@ export function ProjectCard({
           <p
             className={
               compact
-                ? "line-clamp-3 text-sm leading-relaxed text-muted-foreground"
+                ? "line-clamp-2 text-sm leading-relaxed text-muted-foreground md:line-clamp-3"
                 : "leading-relaxed text-muted-foreground"
             }
           >
@@ -78,7 +86,13 @@ export function ProjectCard({
             </ul>
           </>
         )}
-        <div className="mt-auto border-t border-border/60 pt-2">
+        <div
+          className={
+            compact
+              ? "mt-auto border-t border-border/60 md:pt-2"
+              : "mt-auto border-t border-border/60 pt-2"
+          }
+        >
           <LinkButton
             variant="link"
             className="-ml-1 min-h-11 px-1 text-primary"
