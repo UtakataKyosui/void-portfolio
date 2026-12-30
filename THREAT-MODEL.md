@@ -82,7 +82,7 @@ D1に作品・年次原稿・予定・セッションを保存し、Notionから
 - sinks: Google API、D1の予定・同期状態。
 
 ### S5 ブラウザー内の道具
-- paths: `pages/utils-tools/**`, `src/components/money-check/**`, `src/components/utils-tools/**`
+- paths: `pages/utils-tools/**`, `src/components/money-check/**`, `src/lib/money-check/**`, `src/components/utils-tools/**`
 - reached by: P1
 - input: 閲覧者のCSVと手入力。
 - invariants:

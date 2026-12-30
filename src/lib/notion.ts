@@ -3,6 +3,8 @@
 //   タイトル（title） / 実績日（date） / 概要（rich_text） / 関連リンク（url） / 公開（checkbox）
 // ブラウザへ返すのは Achievement の項目だけで、トークンや下書きの内容は含めない。
 
+import { notionCacheScope, NOTION_FAILURE_RETRY_MS } from "./notion-cache-scope";
+
 export type Achievement = {
   id: string;
   title: string;
@@ -19,8 +21,14 @@ type NotionProperty = {
   rich_text?: Array<NotionRichText>;
   date?: { start?: string } | null;
   url?: string | null;
+  checkbox?: boolean;
 };
-type NotionPage = { id: string; properties?: Record<string, NotionProperty> };
+type NotionPage = {
+  id: string;
+  archived?: boolean;
+  in_trash?: boolean;
+  properties?: Record<string, NotionProperty>;
+};
 
 const NOTION_VERSION = "2022-06-28";
 const REQUEST_TIMEOUT_MS = 8000;
@@ -50,7 +58,7 @@ const safeHref = (value: string | null | undefined) => {
 export function toAchievement(page: NotionPage): Achievement | null {
   const properties = page.properties ?? {};
   const title = text(properties["タイトル"]?.title);
-  if (!title) {
+  if (!title || page.archived || page.in_trash || properties["公開"]?.checkbox !== true) {
     return null;
   }
   return {
@@ -78,6 +86,7 @@ async function fetchAchievements(token: string, databaseId: string): Promise<Arr
         filter: { property: "公開", checkbox: { equals: true } },
         sorts: [{ property: "実績日", direction: "descending" }],
       }),
+      redirect: "error",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     },
   );
@@ -88,35 +97,52 @@ async function fetchAchievements(token: string, databaseId: string): Promise<Arr
   return (body.results ?? []).flatMap((page) => toAchievement(page) ?? []);
 }
 
-let cache: { at: number; items: Array<Achievement> } | undefined;
+type Entry = {
+  scope: string;
+  expiresAt: number;
+  items: Array<Achievement>;
+  pending: Promise<Array<Achievement>> | undefined;
+};
+let cache: Entry | undefined;
 
-/**
- * 公開する実績を返す。設定がない、または取得に失敗したときは、
- * 直前に取得できた内容（なければ空配列）を返し、ページの表示を妨げない。
- */
+/** Retain only a currently authorized publication; on refresh failure the public list is empty. */
 export async function getAchievements(config: {
   token?: string;
   databaseId?: string;
 }): Promise<Array<Achievement>> {
   const { token, databaseId } = config;
   if (!token || !databaseId) {
+    cache = undefined;
     return [];
   }
 
+  const scope = await notionCacheScope(token, databaseId);
   const now = Date.now();
-  if (cache && now - cache.at < REFRESH_INTERVAL_MS) {
-    return cache.items;
+  if (cache?.scope === scope) {
+    if (cache.pending) {
+      return cache.pending;
+    }
+    if (now < cache.expiresAt) {
+      return cache.items;
+    }
   }
 
-  try {
-    const items = await fetchAchievements(token, databaseId);
-    cache = { at: now, items };
-    return items;
-  } catch (error) {
-    // oxlint-disable-next-line no-console
-    console.error("[notion] 実績を取得できませんでした", error);
-    // 失敗が続いても Notion へ連打しないよう、取得時刻を更新して間隔を空ける
-    cache = { at: now, items: cache?.items ?? [] };
-    return cache.items;
-  }
+  const entry: Entry = { scope, expiresAt: 0, items: [], pending: undefined };
+  cache = entry;
+  entry.pending = (async () => {
+    try {
+      entry.items = await fetchAchievements(token, databaseId);
+      entry.expiresAt = now + REFRESH_INTERVAL_MS;
+    } catch {
+      // No response body, exception, or credentials in logs.
+      // oxlint-disable-next-line no-console
+      console.error("[notion] 実績を取得できませんでした");
+      entry.items = [];
+      entry.expiresAt = now + NOTION_FAILURE_RETRY_MS;
+    } finally {
+      entry.pending = undefined;
+    }
+    return cache === entry ? entry.items : [];
+  })();
+  return entry.pending;
 }

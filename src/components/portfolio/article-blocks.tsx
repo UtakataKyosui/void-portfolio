@@ -157,6 +157,7 @@ function Block({ block }: { block: ArticleBlock }) {
             src={block.src}
             alt={block.caption}
             loading="lazy"
+            referrerPolicy="no-referrer"
             decoding="async"
             className="h-auto max-w-full rounded-lg border border-border"
           />

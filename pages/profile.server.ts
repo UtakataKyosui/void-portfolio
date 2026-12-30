@@ -7,12 +7,17 @@ import { explorationIntro } from "@/content/exploration";
 import { site } from "@/content/portfolio";
 import { ogImageMeta } from "@/lib/og-meta";
 
-export const loader = defineHandler(async () => ({
-  achievements: await getAchievements({
-    token: env.NOTION_TOKEN,
-    databaseId: env.NOTION_ACHIEVEMENTS_DATABASE_ID,
-  }),
-}));
+export const revalidate = 0;
+
+export const loader = defineHandler(async (c) => {
+  c.header("Cache-Control", "no-store");
+  return {
+    achievements: await getAchievements({
+      token: env.NOTION_TOKEN,
+      databaseId: env.NOTION_ACHIEVEMENTS_DATABASE_ID,
+    }),
+  };
+});
 export type Props = InferProps<typeof loader>;
 
 export const head = defineHead(() => ({

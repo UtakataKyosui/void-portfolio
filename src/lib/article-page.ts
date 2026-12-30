@@ -42,6 +42,14 @@ export async function resolveArticleView(
   }
   const outcome = await sources.article(pageId);
   if (outcome.status === "ok") {
+    // A Notion fetch can take time; the link may have been revoked while it was running.
+    try {
+      if ((await sources.linkedPageId(slug)) !== pageId) {
+        return { state: "no_article", project };
+      }
+    } catch {
+      return { state: "unavailable", project };
+    }
     return { state: "ok", project, article: outcome.article };
   }
   return outcome.status === "not_found"

@@ -52,6 +52,18 @@ describe("resolveArticleView", () => {
     expect(view.state === "ok" && view.article).toEqual(article);
   });
 
+  it("取得中に紐づけが変更されたら本文を返さない", async () => {
+    const s = sources("page");
+    s.linkedPageId = vi.fn().mockResolvedValueOnce("page").mockResolvedValueOnce(null);
+    expect((await resolveArticleView(slug, s)).state).toBe("no_article");
+  });
+
+  it("取得後の紐づけ再確認に失敗したら本文を返さない", async () => {
+    const s = sources("page");
+    s.linkedPageId = vi.fn().mockResolvedValueOnce("page").mockRejectedValueOnce(new Error("D1"));
+    expect((await resolveArticleView(slug, s)).state).toBe("unavailable");
+  });
+
   it("Notion 側で見つからない・公開でない場合は no_article にする", async () => {
     expect((await resolveArticleView(slug, sources("page", { status: "not_found" }))).state).toBe(
       "no_article",
