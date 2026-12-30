@@ -9,6 +9,7 @@ import {
   groupProjectsByCategory,
   projectCategories,
 } from "@/content/portfolio";
+import { overviewTransitionNames } from "@/lib/view-transition";
 import type { Props } from "./index.server";
 
 export default function WorksPage({ works }: Props) {
@@ -31,7 +32,12 @@ export default function WorksPage({ works }: Props) {
         ホームへ戻る
       </LinkButton>
       <header className="grid gap-3">
-        <h1 className="text-4xl font-semibold sm:text-5xl">趣味の個人開発</h1>
+        <h1
+          style={{ viewTransitionName: overviewTransitionNames.works }}
+          className="text-4xl font-semibold sm:text-5xl"
+        >
+          趣味の個人開発
+        </h1>
         <p className="leading-relaxed text-muted-foreground">
           暮らしや開発の手間を減らすために、趣味で作っているアプリ、ライブラリ、ツールを紹介します。掲載年と並び順は公開リポジトリの作成日をもとにしています。
         </p>

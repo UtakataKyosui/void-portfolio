@@ -27,6 +27,8 @@ describe("Home depth gauge", () => {
   it("renders an accessible return-to-surface anchor even without JavaScript", () => {
     const html = renderToStaticMarkup(<DepthGauge />);
     expect(html).toContain('href="#top"');
+    expect(html.match(/data-stop=/g)).toHaveLength(6);
+    expect(html).toContain('data-stop="year"');
     expect(html).toContain('aria-label="水面へ戻る（ページの先頭）"');
   });
 });

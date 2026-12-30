@@ -15,7 +15,7 @@ export function observationStop(sectionTop: number, headerHeight: number, scroll
   return Math.max(0, Math.min(sectionTop - headerHeight, Math.max(0, scrollHeight - viewportHeight)));
 }
 
-const stations = ["surface", "hobby", "profile", "contact", "seabed"] as const;
+const stations = ["surface", "hobby", "profile", "year", "contact", "seabed"] as const;
 
 /** 海面から海底までの読み進め方を示す、Home 専用の深度計。 */
 export function DepthGauge() {
@@ -141,7 +141,7 @@ export function DepthGauge() {
       <div className="depth-gauge-rail">
         <span aria-hidden="true" className="depth-gauge-fill" />
         {stations.map((station, index) => (
-          <span key={station} data-stop={station} aria-hidden="true" className="depth-gauge-tick" style={{ top: `${index * 25}%` }} />
+          <span key={station} data-stop={station} aria-hidden="true" className="depth-gauge-tick" style={{ top: `${(index / (stations.length - 1)) * 100}%` }} />
         ))}
         <a
           href="#top"

@@ -2,6 +2,7 @@ import { ArrowLeft, MoveRight } from "lucide-react";
 
 import { LinkButton } from "@utakata-ui/react";
 import { ObservationCountdowns } from "@/components/portfolio/observation-countdowns";
+import { overviewTransitionNames, yearTransitionName } from "@/lib/view-transition";
 import { site } from "@/content/portfolio";
 import { yearHeading, yearStatusLabel } from "@/lib/year-record";
 import type { Props } from "./index.server";
@@ -23,7 +24,12 @@ export default function YearIndexPage({ years, initialNow, goalYear, featuredGoa
         <p className="flex items-center gap-2 text-xs font-medium tracking-widest text-primary">
           <span aria-hidden="true" className="observatory-porthole" /> ANNUAL OBSERVATION
         </p>
-        <h1 className="text-4xl font-semibold sm:text-5xl">年次観測記録</h1>
+        <h1
+          style={{ viewTransitionName: overviewTransitionNames.annual }}
+          className="text-4xl font-semibold sm:text-5xl"
+        >
+          目標・年次記録
+        </h1>
         <p className="portfolio-copy text-muted-foreground">
           一年ごとに何を作り、何を学び、次に何を目指すのかを記録する場所。{site.brand}
           の航路をたどれます。
@@ -31,6 +37,7 @@ export default function YearIndexPage({ years, initialNow, goalYear, featuredGoa
       </header>
       <section
         id="goals"
+        style={{ viewTransitionName: yearTransitionName(goalYear) }}
         aria-labelledby="annual-goals-heading"
         className="scroll-mt-24 rounded-2xl border border-primary/40 bg-card p-5 sm:p-8"
       >
@@ -88,6 +95,7 @@ export default function YearIndexPage({ years, initialNow, goalYear, featuredGoa
               <li key={year}>
                 <a
                   href={`/year/${year}`}
+                  style={{ viewTransitionName: yearTransitionName(year) }}
                   className="group grid h-full gap-5 rounded-2xl border border-border bg-card p-6 hover:border-primary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-8"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">

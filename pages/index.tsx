@@ -1,3 +1,4 @@
+import { AnnualSection } from "@/components/portfolio/annual-section";
 import { ContactSection } from "@/components/portfolio/contact-section";
 import { DepthGauge } from "@/components/portfolio/depth-gauge";
 import { HeroSection } from "@/components/portfolio/hero-section";
@@ -5,7 +6,7 @@ import { ProfileSection } from "@/components/portfolio/profile-section";
 import { WorksSection } from "@/components/portfolio/works-section";
 import type { Props } from "./index.server";
 
-export default function HomePage({ achievements, selectedWorks }: Props) {
+export default function HomePage({ selectedWorks, annual }: Props) {
   return (
     <>
       <main
@@ -15,7 +16,8 @@ export default function HomePage({ achievements, selectedWorks }: Props) {
       >
         <HeroSection />
         <WorksSection projects={selectedWorks} />
-        <ProfileSection achievements={achievements} />
+        <ProfileSection />
+        <AnnualSection annual={annual} />
         <ContactSection />
       </main>
       <DepthGauge />

@@ -1,20 +1,22 @@
 import { defineHandler } from "void";
 import type { InferProps } from "void";
-import { env } from "void/env";
 
-import { getAchievements } from "@/lib/notion";
+import { annualStore } from "@/lib/annual-store";
 import { featuredOrEmpty } from "@/lib/works";
+import { Temporal } from "@/lib/time";
+import { annualOverviewData } from "@/lib/year-record";
 
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler(async (c) => {
-  const [achievements, selectedWorks] = await Promise.all([
-    getAchievements({
-      token: env.NOTION_TOKEN,
-      databaseId: env.NOTION_ACHIEVEMENTS_DATABASE_ID,
-    }),
-    // D1 を読めなくても、代表作の欄を空にして Home を表示する
+  const now = Temporal.Now.instant();
+  const [selectedWorks, annual] = await Promise.all([
     featuredOrEmpty(c.env),
+    Promise.resolve()
+      .then(() => annualStore(c.env).published())
+      .then((records) => annualOverviewData(records, now))
+      .catch(() => null),
   ]);
-  return { achievements, selectedWorks };
+  c.header("Cache-Control", "no-store");
+  return { selectedWorks, annual };
 });

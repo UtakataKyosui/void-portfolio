@@ -14,11 +14,13 @@ export function ProjectCard({
   showYear = false,
   showCategory = false,
   heading = "h3",
+  compact = false,
 }: {
   project: Project;
   showYear?: boolean;
   showCategory?: boolean;
   heading?: "h2" | "h3";
+  compact?: boolean;
 }) {
   const Heading = heading;
   const transitionNames = workTransitionNames(project.slug);
@@ -29,7 +31,11 @@ export function ProjectCard({
       className="h-full gap-0 overflow-hidden border-border bg-card py-0 backdrop-blur-md transition-colors focus-within:border-primary/60 hover:border-primary/40"
       style={{ viewTransitionName: transitionNames.card }}
     >
-      {project.caseStudy && <ProjectVisual visual={project.caseStudy.visual} thumbnail />}
+      {project.caseStudy && (
+        <div className={compact ? "hidden md:block" : undefined}>
+          <ProjectVisual visual={project.caseStudy.visual} thumbnail />
+        </div>
+      )}
       <div className="flex grow flex-col gap-4 p-5">
         <div className="grid gap-2">
           {(showCategory || showYear) && (
@@ -46,20 +52,32 @@ export function ProjectCard({
           >
             {project.title}
           </Heading>
-          <p className="leading-relaxed text-muted-foreground">{project.description}</p>
+          <p
+            className={
+              compact
+                ? "line-clamp-3 text-sm leading-relaxed text-muted-foreground"
+                : "leading-relaxed text-muted-foreground"
+            }
+          >
+            {project.description}
+          </p>
         </div>
-        <p className="text-sm leading-relaxed">
-          <span className="text-muted-foreground">担当</span> {project.role}
-        </p>
-        <ul className="flex flex-wrap gap-2" aria-label="使用技術">
-          {project.tags.map((tag) => (
-            <li key={tag}>
-              <Badge variant="subtle" className="rounded-full border-border px-2 py-1">
-                {tag}
-              </Badge>
-            </li>
-          ))}
-        </ul>
+        {!compact && (
+          <>
+            <p className="text-sm leading-relaxed">
+              <span className="text-muted-foreground">担当</span> {project.role}
+            </p>
+            <ul className="flex flex-wrap gap-2" aria-label="使用技術">
+              {project.tags.map((tag) => (
+                <li key={tag}>
+                  <Badge variant="subtle" className="rounded-full border-border px-2 py-1">
+                    {tag}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <div className="mt-auto border-t border-border/60 pt-2">
           <LinkButton
             variant="link"
