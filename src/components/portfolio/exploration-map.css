@@ -30,9 +30,26 @@
   transform: rotate(180deg);
 }
 
+.exploration-node[data-map-motion="closing"] > .exploration-summary .exploration-chevron svg {
+  transform: rotate(0deg);
+}
+
 .exploration-leaf > .exploration-node[open] > .exploration-summary {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
+}
+
+/* Each level owns its animation progress; nested disclosures do not inherit
+   the animated connector state of an ancestor. */
+.exploration-fanout,
+.exploration-descendants {
+  --tree-bus: 1;
+  --tree-spine: 1;
+  --tree-connector: 1;
+}
+
+.exploration-disclosure-content {
+  min-width: 0;
 }
 
 .exploration-fanout {
@@ -58,6 +75,8 @@
   inset-inline-start: var(--map-rail);
   width: calc(50% - var(--map-rail));
   border-top: 1px solid var(--map-line);
+  transform: scaleX(var(--tree-bus));
+  transform-origin: right center;
   content: "";
 }
 
@@ -78,6 +97,8 @@
   inset-block-end: 0;
   width: 1px;
   background: var(--map-line);
+  transform: scaleY(var(--tree-spine));
+  transform-origin: top center;
   content: "";
 }
 
@@ -92,6 +113,8 @@
   inset-block-start: var(--map-join);
   width: var(--map-gap);
   border-top: 1px solid var(--map-line);
+  transform: scaleX(var(--tree-connector));
+  transform-origin: left center;
   content: "";
 }
 
@@ -120,6 +143,8 @@
   inset-inline-start: var(--leaf-rail);
   width: calc(50% - var(--leaf-rail));
   border-top: 1px solid var(--map-line);
+  transform: scaleX(var(--tree-bus));
+  transform-origin: right center;
   content: "";
 }
 
@@ -140,6 +165,8 @@
   inset-block-end: 0;
   width: 1px;
   background: var(--map-line);
+  transform: scaleY(var(--tree-spine));
+  transform-origin: top center;
   content: "";
 }
 
@@ -154,6 +181,8 @@
   inset-block-start: var(--leaf-join);
   width: var(--leaf-gap);
   border-top: 1px solid var(--map-line);
+  transform: scaleX(var(--tree-connector));
+  transform-origin: left center;
   content: "";
 }
 
@@ -169,7 +198,11 @@
   }
 
   .exploration-fanout::before {
-    display: none;
+    inset-block-start: 1.5rem;
+    inset-inline-start: calc(12.5% - 0.375rem);
+    inset-inline-end: calc(12.5% - 0.375rem);
+    width: auto;
+    transform-origin: center;
   }
 
   .exploration-branches {
@@ -188,20 +221,7 @@
 
   .exploration-branch::before,
   .exploration-branch:last-child::before {
-    inset-block-start: -1.5rem;
-    inset-block-end: auto;
-    inset-inline-start: -0.5rem;
-    inset-inline-end: -0.5rem;
-    width: auto;
-    height: 1px;
-  }
-
-  .exploration-branch:first-child::before {
-    inset-inline-start: 50%;
-  }
-
-  .exploration-branch:last-child::before {
-    inset-inline-end: 50%;
+    display: none;
   }
 
   .exploration-branch::after {
@@ -211,5 +231,7 @@
     height: 1.5rem;
     border: 0;
     background: var(--map-line);
+    transform: scaleY(var(--tree-connector));
+    transform-origin: top center;
   }
 }

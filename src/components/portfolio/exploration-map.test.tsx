@@ -23,6 +23,10 @@ describe("exploration map", () => {
     expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1);
     expect(html).toMatch(/<details id="exploration-root" open=""/);
     expect(html).toContain("exploration-fanout");
+    expect(html.match(/data-map-content="true"/g)).toHaveLength(
+      1 + explorationRoutes.length + explorationRoutes.flatMap((route) => route.leaves).length,
+    );
+    expect(html).not.toContain("data-map-motion=");
     for (const route of explorationRoutes) {
       expect(html).toContain(route.problem);
       for (const leaf of route.leaves) {

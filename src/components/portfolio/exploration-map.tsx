@@ -1,7 +1,7 @@
 import { gsap } from "gsap";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef } from "react";
-import type { MouseEvent, SyntheticEvent } from "react";
+import type { MouseEvent } from "react";
 
 import { explorationRoutes, explorationStatus } from "@/content/exploration";
 import type { ExplorationLeaf, ExplorationRoute } from "@/content/exploration";
@@ -21,16 +21,35 @@ function DisclosureChevron() {
   );
 }
 
-/** Only animate the newly exposed level; native details own every open state. */
+type DisclosureAnimation = {
+  details: HTMLDetailsElement;
+  timeline: gsap.core.Timeline;
+  targetOpen: boolean;
+};
+
+// Keep the native details open during the closing tween, then commit its closed
+// state. Without JS, with keyboard input, or with reduced motion, native
+// disclosure works immediately and the entire subtree stays semantic.
 function useTreeGrowth() {
-  const pointer = useRef(false);
-  const animation = useRef<gsap.core.Timeline | null>(null);
+  const animation = useRef<DisclosureAnimation | null>(null);
+
+  function finish(active: DisclosureAnimation) {
+    if (animation.current !== active) {
+      return;
+    }
+    animation.current = null;
+    active.details.open = active.targetOpen;
+    active.timeline.revert();
+    delete active.details.dataset.mapMotion;
+  }
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     function clear() {
-      animation.current?.revert();
-      animation.current = null;
+      const active = animation.current;
+      if (active) {
+        finish(active);
+      }
     }
     function onChange(event: MediaQueryListEvent) {
       if (event.matches) {
@@ -44,63 +63,118 @@ function useTreeGrowth() {
     };
   }, []);
 
-  function onToggle(event: SyntheticEvent<HTMLDetailsElement>) {
-    // React can bubble a nested disclosure's toggle to its ancestors.
-    if (event.target !== event.currentTarget) {
+  function play(active: DisclosureAnimation) {
+    const progress = active.timeline.progress();
+    if ((active.targetOpen && progress >= 1) || (!active.targetOpen && progress <= 0)) {
+      finish(active);
       return;
     }
-    const details = event.currentTarget;
-    animation.current?.revert();
-    animation.current = null;
-    const animate = pointer.current;
-    pointer.current = false;
-    if (
-      !details.open ||
-      !animate ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    active.details.dataset.mapMotion = active.targetOpen ? "opening" : "closing";
+    active.timeline.timeScale(active.targetOpen ? 1 : 1.35);
+    if (active.targetOpen) {
+      active.timeline.play();
+    } else {
+      active.timeline.reverse();
+    }
+  }
+
+  function onClick(event: MouseEvent<HTMLElement>) {
+    const details = event.currentTarget.closest("details");
+    if (!details || details !== event.currentTarget.parentElement || event.defaultPrevented) {
       return;
     }
-    const level = details.querySelector(":scope > [data-map-growth]");
-    if (!level) {
+
+    const active = animation.current;
+    if (event.detail === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Settle the intended state before a native keyboard toggle.
+      if (active) {
+        finish(active);
+      }
       return;
     }
+
+    const content = details.querySelector<HTMLElement>(":scope > [data-map-content]");
+    const level = content?.querySelector<HTMLElement>(":scope > [data-map-growth]");
+    if (!content || !level) {
+      return;
+    }
+    event.preventDefault();
+
+    if (active) {
+      // Reverse the same timeline rather than snapping back on rapid clicks.
+      active.targetOpen = !active.targetOpen;
+      play(active);
+      return;
+    }
+
+    const targetOpen = !details.open;
+    details.open = true;
+    const height = content.getBoundingClientRect().height;
+    if (height <= 0) {
+      details.open = targetOpen;
+      return;
+    }
+
     const line = level.querySelector(":scope > [data-map-line]");
     const nodes = Array.from(level.querySelectorAll("[data-map-node]")).filter(
       (node) => node.closest("[data-map-growth]") === level,
     );
-    if (!line || nodes.length === 0) {
-      return;
-    }
-    animation.current = gsap
-      .timeline({ defaults: { ease: "power2.out" } })
+    const timeline = gsap.timeline({ paused: true });
+    const next: DisclosureAnimation = { details, timeline, targetOpen };
+    animation.current = next;
+
+    // The wrapper has no padding/border. Its measured height can shrink fully
+    // to zero without moving or clipping the parent summary.
+    timeline
+      .set(content, { overflow: "hidden" }, 0)
       .fromTo(
-        line,
-        { scaleY: 0, transformOrigin: "top center" },
-        { scaleY: 1, duration: 0.25, clearProps: "transform,transformOrigin" },
-      )
-      .fromTo(
-        nodes,
-        { y: 6, opacity: 0.55 },
-        { y: 0, opacity: 1, duration: 0.2, stagger: 0.06, clearProps: "transform,opacity" },
-        "-=0.08",
+        content,
+        { height: 0 },
+        { height, duration: line ? 0.66 : 0.32, ease: "power2.inOut" },
+        0,
       );
+
+    if (line && nodes.length > 0) {
+      // Root stem → sibling bus → individual branches → nodes.
+      // CSS variables belong to this graph level only, never its descendants.
+      timeline
+        .set(line, { scaleY: 0, transformOrigin: "top center" }, 0)
+        .set(level, { "--tree-bus": 0, "--tree-spine": 0, "--tree-connector": 0 }, 0)
+        .set(nodes, { y: -8, opacity: 0 }, 0)
+        .to(line, { scaleY: 1, duration: 0.15, ease: "power2.out" }, 0)
+        .to(level, { "--tree-bus": 1, duration: 0.2, ease: "power2.out" }, 0.1)
+        .to(level, { "--tree-spine": 1, duration: 0.19, ease: "power2.out" }, 0.24)
+        .to(level, { "--tree-connector": 1, duration: 0.18, ease: "power2.out" }, 0.32)
+        .to(nodes, { y: 0, opacity: 1, duration: 0.23, stagger: 0.045, ease: "power2.out" }, 0.37);
+    } else {
+      timeline.fromTo(
+        level,
+        { opacity: 0, y: -4 },
+        { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" },
+        0.06,
+      );
+    }
+
+    if (!targetOpen) {
+      // Start a closing tween at the complete, fully visible end.
+      timeline.progress(1, true);
+    }
+    timeline.eventCallback("onComplete", () => finish(next));
+    timeline.eventCallback("onReverseComplete", () => finish(next));
+    play(next);
   }
 
-  return {
-    onToggle,
-    onClick: (event: MouseEvent<HTMLElement>) => {
-      pointer.current = event.detail > 0;
-    },
-  };
+  return { onClick };
 }
 
 function EvidenceNode({ leaf }: { leaf: ExplorationLeaf }) {
+  const growth = useTreeGrowth();
   return (
     <li className="exploration-leaf min-w-0">
       <details className="exploration-node min-w-0">
         <summary
           data-map-node
+          onClick={growth.onClick}
           className={`${summaryClass} grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-3`}
         >
           <span className="grid min-w-0 gap-2">
@@ -113,34 +187,39 @@ function EvidenceNode({ leaf }: { leaf: ExplorationLeaf }) {
           </span>
           <DisclosureChevron />
         </summary>
-        <div className="exploration-leaf-content grid min-w-0 gap-3 rounded-b-xl border-x border-b border-border bg-card px-3 pt-3 pb-4">
-          <p className="text-sm leading-relaxed break-words text-muted-foreground">
-            {leaf.description}
-          </p>
-          <ul aria-label="関連技術" className="flex flex-wrap gap-1.5">
-            {leaf.technologies.map((technology) => (
-              <li
-                key={technology}
-                className="rounded-md border border-border px-2 py-1 text-xs text-foreground"
-              >
-                {technology}
-              </li>
-            ))}
-          </ul>
-          {leaf.links.length > 0 && (
-            <ul aria-label="関連する資料" className="grid gap-1 border-t border-border pt-2">
-              {leaf.links.map(({ label, href }) => (
-                <li key={href}>
-                  <a
-                    href={href}
-                    className="inline-flex min-h-11 items-center gap-1.5 break-words text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  >
-                    {label} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-                  </a>
+        <div data-map-content className="exploration-disclosure-content">
+          <div
+            data-map-growth
+            className="exploration-leaf-content grid min-w-0 gap-3 rounded-b-xl border-x border-b border-border bg-card px-3 pt-3 pb-4"
+          >
+            <p className="text-sm leading-relaxed break-words text-muted-foreground">
+              {leaf.description}
+            </p>
+            <ul aria-label="関連技術" className="flex flex-wrap gap-1.5">
+              {leaf.technologies.map((technology) => (
+                <li
+                  key={technology}
+                  className="rounded-md border border-border px-2 py-1 text-xs text-foreground"
+                >
+                  {technology}
                 </li>
               ))}
             </ul>
-          )}
+            {leaf.links.length > 0 && (
+              <ul aria-label="関連する資料" className="grid gap-1 border-t border-border pt-2">
+                {leaf.links.map(({ label, href }) => (
+                  <li key={href}>
+                    <a
+                      href={href}
+                      className="inline-flex min-h-11 items-center gap-1.5 break-words text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      {label} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </details>
     </li>
@@ -151,11 +230,7 @@ function ProblemBranch({ route }: { route: ExplorationRoute }) {
   const growth = useTreeGrowth();
   return (
     <li className="exploration-branch min-w-0">
-      <details
-        id={`route-${route.id}`}
-        onToggle={growth.onToggle}
-        className="exploration-node min-w-0 scroll-mt-24"
-      >
+      <details id={`route-${route.id}`} className="exploration-node min-w-0 scroll-mt-24">
         <summary
           data-map-node
           className={`${summaryClass} exploration-problem grid gap-3 p-4`}
@@ -172,16 +247,18 @@ function ProblemBranch({ route }: { route: ExplorationRoute }) {
             {route.leaves.length}つの取り組み <DisclosureChevron />
           </span>
         </summary>
-        <div data-map-growth className="exploration-descendants relative">
-          <span data-map-line aria-hidden="true" className="exploration-leaf-line" />
-          <ul
-            aria-label={`${route.problem}の取り組み`}
-            className="exploration-leaves grid min-w-0 gap-3"
-          >
-            {route.leaves.map((leaf) => (
-              <EvidenceNode key={leaf.title} leaf={leaf} />
-            ))}
-          </ul>
+        <div data-map-content className="exploration-disclosure-content">
+          <div data-map-growth className="exploration-descendants relative">
+            <span data-map-line aria-hidden="true" className="exploration-leaf-line" />
+            <ul
+              aria-label={`${route.problem}の取り組み`}
+              className="exploration-leaves grid min-w-0 gap-3"
+            >
+              {route.leaves.map((leaf) => (
+                <EvidenceNode key={leaf.title} leaf={leaf} />
+              ))}
+            </ul>
+          </div>
         </div>
       </details>
     </li>
@@ -206,12 +283,7 @@ export function ExplorationMap() {
           起点から下へ伸びる課題を選んで、関連する取り組みや作品を開けます。各ノードは開閉できます。
         </p>
       </header>
-      <details
-        id="exploration-root"
-        open
-        onToggle={growth.onToggle}
-        className="exploration-layout exploration-node min-w-0"
-      >
+      <details id="exploration-root" open className="exploration-layout exploration-node min-w-0">
         <summary
           className={`${summaryClass} exploration-origin grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-primary/55 p-5 sm:p-6`}
           onClick={growth.onClick}
@@ -233,13 +305,15 @@ export function ExplorationMap() {
           </span>
           <DisclosureChevron />
         </summary>
-        <div data-map-growth className="exploration-fanout">
-          <span data-map-line aria-hidden="true" className="exploration-root-line" />
-          <ol className="exploration-branches grid min-w-0 gap-4">
-            {explorationRoutes.map((route) => (
-              <ProblemBranch key={route.id} route={route} />
-            ))}
-          </ol>
+        <div data-map-content className="exploration-disclosure-content">
+          <div data-map-growth className="exploration-fanout">
+            <span data-map-line aria-hidden="true" className="exploration-root-line" />
+            <ol className="exploration-branches grid min-w-0 gap-4">
+              {explorationRoutes.map((route) => (
+                <ProblemBranch key={route.id} route={route} />
+              ))}
+            </ol>
+          </div>
         </div>
       </details>
     </section>
