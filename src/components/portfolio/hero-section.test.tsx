@@ -14,7 +14,7 @@ describe("Observatory entrance", () => {
       expect(html).toContain(phrase);
     }
     expect(html).toContain("海中の観測基地");
-    expect(html).toContain(site.themeName);
+    expect(html).not.toContain(site.themeName);
   });
 
   it("keeps the entrance useful without depending on the illustration", () => {

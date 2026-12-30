@@ -67,7 +67,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <figure className="observatory-window min-w-0 lg:col-span-5">
+        <div aria-hidden="true" className="observatory-window min-w-0 lg:col-span-5">
           <div className="observatory-window-image">
             <img
               src="/observatory-station.svg"
@@ -78,15 +78,7 @@ export function HeroSection() {
               className="block h-auto w-full"
             />
           </div>
-          <figcaption className="px-4 py-3.5 sm:px-5">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground">{site.themeName}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                日常の課題を観測し、開発で得た知見を記録する場所。
-              </p>
-            </div>
-          </figcaption>
-        </figure>
+        </div>
       </div>
       <img
         src="/observatory-wave.svg"
