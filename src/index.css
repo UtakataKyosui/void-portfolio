@@ -57,6 +57,14 @@
 }
 
 @layer components {
+  .ui-card {
+    @apply rounded-xl text-card-foreground shadow-sm;
+  }
+
+  .ui-badge {
+    @apply font-medium;
+  }
+
   .portfolio-copy {
     max-inline-size: 34em;
     line-height: 1.85;
