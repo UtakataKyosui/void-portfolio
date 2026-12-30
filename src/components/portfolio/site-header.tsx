@@ -1,16 +1,7 @@
 import { Menu, MoveRight, X } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { IconButton, LinkButton, Sheet } from "@utakata-ui/react";
 import { navItems, site } from "@/content/portfolio";
 
 function Brand() {
@@ -30,6 +21,7 @@ function Brand() {
 /** 上部ナビゲーション。モバイルはシート形式のメニュー、md 以上はインライン表示。 */
 export function SiteHeader() {
   const navigatingToAnchor = useRef(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header
       data-site-header
@@ -50,79 +42,82 @@ export function SiteHeader() {
           className="hidden shrink-0 items-center gap-1 md:flex lg:gap-4"
         >
           {navItems.map((item) => (
-            <Button key={item.href} asChild variant="ghost" className="min-h-11 px-2.5 lg:px-4">
-              <a href={item.href}>{item.label}</a>
-            </Button>
+            <LinkButton
+              key={item.href}
+              href={item.href}
+              variant="ghost"
+              className="min-h-11 px-2.5 lg:px-4"
+            >
+              {item.label}
+            </LinkButton>
           ))}
         </nav>
 
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-11 md:hidden"
-              aria-label="メニューを開く"
-            >
-              <Menu aria-hidden="true" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent
-            side="top"
-            showCloseButton={false}
-            onCloseAutoFocus={(event) => {
-              // ページ内移動では移動先がフォーカスを受け取る。メニューボタンへの復帰は
-              // mandatory snap でヘッダーの本来の文書位置（海面）まで引き戻すことがある。
-              if (navigatingToAnchor.current) {
-                event.preventDefault();
+        <Sheet.Root open={menuOpen} onOpenChange={setMenuOpen}>
+          <Sheet.Trigger
+            render={
+              <IconButton
+                icon={<Menu />}
+                label="メニューを開く"
+                variant="ghost"
+                className="size-11 md:hidden"
+              />
+            }
+          />
+          <Sheet.Portal>
+            <Sheet.Backdrop className="z-[55] bg-black/50" />
+            <Sheet.Popup
+              side="top"
+              finalFocus={() => {
+                // ページ内移動のフォーカスは既存のGSAPアンカー処理に委ねる。
+                const restore = !navigatingToAnchor.current;
                 navigatingToAnchor.current = false;
-              }
-            }}
-            className="max-h-dvh overflow-y-auto rounded-b-xl bg-card/95 backdrop-blur-xl"
-          >
-            <SheetHeader className="relative min-h-16 justify-center pr-16">
-              <SheetTitle>
-                <Brand />
-              </SheetTitle>
-              <SheetDescription className="sr-only">
-                サイト内のページやセクションへ移動できます。
-              </SheetDescription>
-              <SheetClose asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute top-2.5 right-4 size-11"
-                  aria-label="メニューを閉じる"
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </SheetClose>
-            </SheetHeader>
-            <nav aria-label="モバイルメニュー" className="flex flex-col gap-1 px-4 pb-6">
-              {navItems.map((item) => (
-                <SheetClose key={item.href} asChild>
-                  <Button asChild variant="ghost" className="min-h-11 justify-between px-4">
-                    <a
-                      href={item.href}
-                      onClick={(event) => {
-                        navigatingToAnchor.current =
-                          location.pathname === "/" &&
-                          item.href.startsWith("/#") &&
-                          !event.metaKey &&
-                          !event.ctrlKey &&
-                          !event.shiftKey &&
-                          !event.altKey;
-                      }}
-                    >
-                      <span>{item.label}</span>
-                      <MoveRight aria-hidden="true" className="text-primary" />
-                    </a>
-                  </Button>
-                </SheetClose>
-              ))}
-            </nav>
-          </SheetContent>
-        </Sheet>
+                return restore;
+              }}
+              className="z-[60] flex max-h-dvh flex-col gap-4 overflow-y-auto rounded-b-xl bg-card/95 p-0 backdrop-blur-xl"
+            >
+              <div className="relative flex min-h-16 flex-col justify-center p-4 pr-16">
+                <Sheet.Title>
+                  <Brand />
+                </Sheet.Title>
+                <Sheet.Description className="sr-only">
+                  サイト内のページやセクションへ移動できます。
+                </Sheet.Description>
+                <Sheet.Close
+                  render={
+                    <IconButton
+                      icon={<X />}
+                      label="メニューを閉じる"
+                      variant="ghost"
+                      className="absolute top-2.5 right-4 size-11"
+                    />
+                  }
+                />
+              </div>
+              <nav aria-label="モバイルメニュー" className="flex flex-col gap-1 px-4 pb-6">
+                {navItems.map((item) => (
+                  <LinkButton
+                    key={item.href}
+                    href={item.href}
+                    variant="ghost"
+                    className="min-h-11 justify-between px-4"
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                        return;
+                      }
+                      navigatingToAnchor.current =
+                        location.pathname === "/" && item.href.startsWith("/#");
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <span>{item.label}</span>
+                    <MoveRight aria-hidden="true" className="text-primary" />
+                  </LinkButton>
+                ))}
+              </nav>
+            </Sheet.Popup>
+          </Sheet.Portal>
+        </Sheet.Root>
       </div>
     </header>
   );
