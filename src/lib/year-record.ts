@@ -31,6 +31,21 @@ export function annualIndexData(published: ReadonlyArray<YearRecord>, now: Tempo
   };
 }
 
+/** TOP用には公開済みのテーマ・件数と最近の記録だけを渡す。 */
+export function annualOverviewData(published: ReadonlyArray<YearRecord>, now: Temporal.Instant) {
+  const { goalYear, featuredGoal, years } = annualIndexData(published, now);
+  const latest = years.find(({ status }) => status !== "future");
+  return {
+    goalYear,
+    featuredGoal: featuredGoal
+      ? { theme: featuredGoal.theme, planCount: featuredGoal.planCount }
+      : null,
+    latestRecord: latest
+      ? { year: latest.year, theme: latest.theme, heading: yearHeading(latest.year, latest.status) }
+      : null,
+  };
+}
+
 // 年の境界は訪問者の端末時刻ではなく、日本時間で統一する。
 export function currentYear(now = Temporal.Now.instant()): number {
   return now.toZonedDateTimeISO(JAPAN_TIME_ZONE).year;

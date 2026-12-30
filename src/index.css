@@ -214,6 +214,11 @@ main[data-home-scroll] > section {
   padding-block: clamp(1.5rem, 5dvh, 3.5rem);
 }
 
+/* 概要を観測ポイントの中央に置く。画面より高いセクションは先頭から読める。 */
+main[data-home-scroll] > section:not(#contact) {
+  justify-content: safe center;
+}
+
 /* Contact と footer を最後の1画面に収める。長い内容は必要なだけ伸ばす。 */
 main[data-home-scroll] > #contact {
   min-block-size: max(0px, calc(100dvh - var(--home-header-block) - var(--home-footer-block)));

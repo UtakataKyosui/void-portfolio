@@ -1,11 +1,14 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
+import { ProfileAchievements } from "@/components/portfolio/profile-achievements";
+import { overviewTransitionNames } from "@/lib/view-transition";
+import type { Props } from "./profile.server";
 import { ExplorationMap } from "@/components/portfolio/exploration-map";
 import { LinkButton } from "@utakata-ui/react";
 import { explorationIntro } from "@/content/exploration";
 import { profile, site } from "@/content/portfolio";
 
-export default function ProfilePage() {
+export default function ProfilePage({ achievements }: Props) {
   return (
     <main
       id="top"
@@ -18,11 +21,20 @@ export default function ProfilePage() {
       >
         <ArrowLeft aria-hidden="true" /> ホームへ戻る
       </LinkButton>
-      <header className="grid gap-4 rounded-2xl border border-border bg-card px-6 py-8 sm:px-10 sm:py-10">
+      <header
+        style={{ viewTransitionName: overviewTransitionNames.profileCard }}
+        className="grid gap-4 rounded-2xl border border-border bg-card px-6 py-8 sm:px-10 sm:py-10"
+      >
         <p className="flex items-center gap-2 text-xs font-medium tracking-widest text-primary">
           <span aria-hidden="true" className="observatory-porthole" /> PROFILE / THE EXPLORER
         </p>
-        <h1 className="font-name text-4xl font-semibold sm:text-5xl">{site.name}</h1>
+        <h1
+          style={{ viewTransitionName: overviewTransitionNames.profile }}
+          className="text-4xl font-semibold sm:text-5xl"
+        >
+          私について
+        </h1>
+        <p className="font-name text-2xl font-semibold">{site.name}</p>
         <p className="text-lg font-medium text-primary">{site.role}</p>
         <p className="portfolio-copy text-foreground">{explorationIntro}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -30,6 +42,7 @@ export default function ProfilePage() {
         </p>
       </header>
       <ExplorationMap />
+      <ProfileAchievements achievements={achievements} />
       <section
         aria-labelledby="philosophy-heading"
         className="grid gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8"

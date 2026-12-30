@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Circle, MoveRight } from "lucide-react";
 
 import { LinkButton } from "@utakata-ui/react";
+import { yearTransitionName } from "@/lib/view-transition";
 import { SectionHeading } from "@/components/portfolio/section-heading";
 import { eventLabel } from "@/lib/calendar-milestone";
 import type { Milestone } from "@/lib/calendar-milestone";
@@ -111,7 +112,10 @@ export function YearRecordView({
         </nav>
       </div>
 
-      <header className="relative isolate overflow-hidden rounded-2xl border border-border bg-card px-6 py-8 sm:px-10 sm:py-12 lg:px-14">
+      <header
+        style={{ viewTransitionName: yearTransitionName(record.year) }}
+        className="relative isolate overflow-hidden rounded-2xl border border-border bg-card px-6 py-8 sm:px-10 sm:py-12 lg:px-14"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-12 -top-24 -z-10 size-80 rounded-full border border-primary/20 bg-primary/5 sm:size-96"

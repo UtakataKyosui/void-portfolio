@@ -49,9 +49,9 @@ describe("exploration map", () => {
 
   it("keeps the existing profile observation point and provides a direct link from Home and navigation", () => {
     expect(navItems.find(({ label }) => label === "プロフィール")?.href).toBe("/profile");
-    const profile = renderToStaticMarkup(<ProfileSection achievements={[]} />);
+    const profile = renderToStaticMarkup(<ProfileSection />);
     expect(profile).toContain('id="profile"');
     expect(profile).toContain('href="/profile"');
-    expect(renderToStaticMarkup(<HeroSection />)).toContain('href="/profile"');
+    expect(renderToStaticMarkup(<HeroSection />)).not.toContain('href="/profile"');
   });
 });

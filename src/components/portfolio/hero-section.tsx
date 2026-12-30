@@ -1,7 +1,7 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 
 import { LinkButton } from "@utakata-ui/react";
-import { site, socials } from "@/content/portfolio";
+import { site } from "@/content/portfolio";
 
 export function HeroSection() {
   return (
@@ -34,36 +34,15 @@ export function HeroSection() {
               ))}
             </p>
             <p className="portfolio-copy text-base text-muted-foreground sm:text-lg">
-              {site.intro}
+              日常や開発の手間を、プログラムで解消しています。
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-2 sm:flex sm:flex-wrap sm:items-center">
-            <LinkButton className="col-span-2 min-h-11 px-5 sm:px-6" href="#hobby">
-              趣味の開発を見る
+            <LinkButton className="col-span-2 min-h-11 px-5 sm:px-6" href="#year">
+              目標・年次記録を見る
               <ArrowDown aria-hidden="true" />
             </LinkButton>
-            {socials.map((social) => (
-              <LinkButton
-                key={social.href}
-                variant="outline"
-                className="min-h-11 border-primary/40 bg-card px-4 text-foreground backdrop-blur-sm hover:border-primary hover:bg-secondary sm:px-5"
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {social.label}
-                <ArrowUpRight aria-hidden="true" />
-              </LinkButton>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-x-5">
-            <a
-              href="/profile"
-              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              課題から広がる技術の探索マップ <ArrowUpRight aria-hidden="true" className="size-4" />
-            </a>
           </div>
         </div>
 

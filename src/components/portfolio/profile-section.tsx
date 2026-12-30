@@ -1,11 +1,13 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Link } from "@void/react";
 
 import { SectionHeading } from "@/components/portfolio/section-heading";
-import { Badge, Card } from "@utakata-ui/react";
-import { profile, site } from "@/content/portfolio";
-import type { Achievement } from "@/lib/notion";
+import { Badge, Card, LinkButton } from "@utakata-ui/react";
+import { profile } from "@/content/portfolio";
+import { overviewTransitionNames } from "@/lib/view-transition";
 
-export function ProfileSection({ achievements }: { achievements: ReadonlyArray<Achievement> }) {
+/** Home は職能と方向性だけ。詳しい思想・実績・探索ツリーは /profile に置く。 */
+export function ProfileSection() {
   return (
     <section
       id="profile"
@@ -17,88 +19,56 @@ export function ProfileSection({ achievements }: { achievements: ReadonlyArray<A
           id="profile-heading"
           eyebrow="02 / TOOLKIT & KNOWLEDGE"
           title="私について"
+          transitionName={overviewTransitionNames.profile}
         />
-        <a
+        <LinkButton
+          variant="outline"
+          className="min-h-11"
           href="/profile"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          render={<Link href="/profile" />}
         >
-          技術の探索マップを見る <ArrowUpRight aria-hidden="true" className="size-4" />
-        </a>
+          プロフィールを詳しく見る <ArrowRight aria-hidden="true" />
+        </LinkButton>
       </div>
-      <Card.Root className="border-border bg-card backdrop-blur-md">
-        <Card.Content className="grid grid-cols-1 gap-6 px-5 sm:px-6 md:grid-cols-12 md:items-start md:gap-8 md:px-8">
-          <div className="flex flex-col gap-2 md:col-span-4">
-            <h3 className="font-name text-2xl font-medium">{site.name}</h3>
-            <p className="text-sm text-muted-foreground">{site.role}</p>
+      <Card.Root
+        className="border-border bg-card backdrop-blur-md"
+        style={{ viewTransitionName: overviewTransitionNames.profileCard }}
+      >
+        <Card.Content className="grid gap-5 px-4 sm:px-6">
+          <p className="portfolio-copy text-lg text-foreground">
+            フロントエンドを軸に、日常や開発の課題を解決する技術を探究しています。
+          </p>
+          <div className="grid gap-3">
+            <p className="text-sm text-muted-foreground">得意領域</p>
+            <ul className="flex flex-wrap gap-2">
+              {profile.stack.map((item) => (
+                <li key={item}>
+                  <Badge
+                    variant="subtle"
+                    className="rounded-full border-border px-3 py-1.5 text-foreground"
+                  >
+                    {item}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <div className="flex flex-col gap-6 md:col-span-8">
-            <div className="flex flex-col gap-4">
-              <p className="portfolio-copy text-foreground">{profile.quote}</p>
-              <p className="portfolio-copy text-muted-foreground">{profile.philosophy[0]}</p>
-              <p className="portfolio-copy text-muted-foreground">
-                フロントエンドを軸に、GoとRustによる開発や新しい言語・ツールの調査へと取り組みを広げています。
-              </p>
-              <p className="portfolio-copy font-medium text-foreground">
-                {profile.currentActivity}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <h3 className="font-sans text-sm font-medium text-muted-foreground">得意領域</h3>
-              <ul className="flex flex-wrap gap-2">
-                {profile.stack.map((item) => (
-                  <li key={item}>
-                    <Badge
-                      variant="subtle"
-                      className="rounded-full border-border px-3 py-1.5 text-foreground"
-                    >
-                      {item}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {achievements.length > 0 ? (
-              <div className="flex flex-col gap-3">
-                <h3 className="font-sans text-sm font-medium text-muted-foreground">
-                  実績 / Observation Log
-                </h3>
-                <ul className="flex flex-col divide-y divide-border">
-                  {achievements.map((item) => (
-                    <li key={item.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        {item.date ? (
-                          <time dateTime={item.date} className="text-xs text-muted-foreground">
-                            {item.date.replaceAll("-", ".")}
-                          </time>
-                        ) : null}
-                        <p className="font-medium text-foreground">
-                          {item.href ? (
-                            <a
-                              href={item.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline-offset-4 hover:underline"
-                            >
-                              {item.title}
-                              <span className="sr-only">（新しいタブで開く）</span>
-                            </a>
-                          ) : (
-                            item.title
-                          )}
-                        </p>
-                      </div>
-                      {item.summary ? (
-                        <p className="text-sm text-muted-foreground">{item.summary}</p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
+          <ul className="grid gap-2 sm:grid-cols-2" aria-label="取り組みの方向性">
+            {[
+              ["フロントエンド", "実務の軸"],
+              ["バックエンド / Go", "これから深める"],
+              ["開発ツール / Rust", "個人開発"],
+              ["技術調査・執筆", "調査と知見の共有"],
+            ].map(([label, status]) => (
+              <li
+                key={label}
+                className="grid gap-1 rounded-lg border border-border bg-background/50 p-3"
+              >
+                <span className="font-medium">{label}</span>
+                <span className="text-xs text-muted-foreground">{status}</span>
+              </li>
+            ))}
+          </ul>
         </Card.Content>
       </Card.Root>
     </section>

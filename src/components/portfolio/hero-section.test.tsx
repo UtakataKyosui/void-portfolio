@@ -19,9 +19,9 @@ describe("Observatory entrance", () => {
 
   it("keeps the entrance useful without depending on the illustration", () => {
     const html = renderToStaticMarkup(<HeroSection />);
-    expect(html).toContain('href="#hobby"');
-    expect(html).toContain('href="https://github.com/UtakataKyosui"');
-    expect(html).toContain('href="https://zenn.dev/ayaextech_fill"');
+    expect(html).toContain('href="#year"');
+    expect(html).not.toContain('href="https://github.com/UtakataKyosui"');
+    expect(html).not.toContain('href="https://zenn.dev/ayaextech_fill"');
     expect(html).toContain('src="/observatory-station.svg"');
     expect(html).toContain('alt=""');
   });

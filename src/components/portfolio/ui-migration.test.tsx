@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import Dashboard from "../../../pages/dashboard";
 import { HelpDialog } from "@/components/money-check/help-dialog";
+import { ContactSection } from "./contact-section";
 import { HeroSection } from "./hero-section";
 import { ProfileSection } from "./profile-section";
 import { SiteHeader } from "./site-header";
@@ -11,9 +12,10 @@ describe("Utakata-UI portfolio integration", () => {
   it("renders real links for navigation rather than nested action buttons", () => {
     const html = renderToStaticMarkup(<HeroSection />);
     expect(html).toContain("ui-link-button");
-    expect(html).toContain('href="#hobby"');
-    expect(html).toContain('target="_blank"');
-    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('href="#year"');
+    const contact = renderToStaticMarkup(<ContactSection />);
+    expect(contact).toContain('target="_blank"');
+    expect(contact).toContain('rel="noopener noreferrer"');
     expect(html).not.toContain("<button");
   });
 
@@ -25,7 +27,7 @@ describe("Utakata-UI portfolio integration", () => {
   });
 
   it("uses the published card and badge components", () => {
-    const html = renderToStaticMarkup(<ProfileSection achievements={[]} />);
+    const html = renderToStaticMarkup(<ProfileSection />);
     expect(html).toContain("ui-card");
     expect(html).toContain("ui-card__content");
     expect(html).toContain("ui-badge--subtle");

@@ -16,9 +16,9 @@ export const site = {
 
 // 作品の詳細ページからも戻れるよう、トップページのパスを付けておく
 export const navItems = [
-  { label: "趣味の開発", href: "/hobby" },
-  { label: "プロフィール", href: "/profile" },
   { label: "目標・年次記録", href: "/year" },
+  { label: "プロフィール", href: "/profile" },
+  { label: "趣味の開発", href: "/hobby" },
   { label: "お問い合わせ", href: "/#contact" },
 ] as const;
 
