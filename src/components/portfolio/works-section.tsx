@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { SectionHeading } from "@/components/portfolio/section-heading";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@utakata-ui/react";
 import type { Project } from "@/content/portfolio";
 
 /** Home の代表作。projects は D1 の featured_order 順で渡す */
@@ -15,13 +15,20 @@ export function WorksSection({ projects }: { projects: ReadonlyArray<Project> })
       className="flex scroll-mt-20 flex-col gap-8"
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <SectionHeading id="works-heading" eyebrow="01 / FEATURED CREATIONS" title="趣味の個人開発" />
-        <Button asChild variant="outline" className="min-h-11 shrink-0">
-          <Link href="/hobby">
-            趣味の開発をすべて見る
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
+        <SectionHeading
+          id="works-heading"
+          eyebrow="01 / FEATURED CREATIONS"
+          title="趣味の個人開発"
+        />
+        <LinkButton
+          variant="outline"
+          className="min-h-11 shrink-0"
+          href="/hobby"
+          render={<Link href="/hobby" />}
+        >
+          趣味の開発をすべて見る
+          <ArrowRight aria-hidden="true" />
+        </LinkButton>
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {projects.map((project) => (

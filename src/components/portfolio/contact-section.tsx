@@ -1,8 +1,8 @@
 import { ArrowUpRight, Mail } from "lucide-react";
 
 import { SectionHeading } from "@/components/portfolio/section-heading";
-import { Button } from "@/components/ui/button";
-import { Card } from "@utakata-ui/react";
+import { Card, LinkButton } from "@utakata-ui/react";
+
 import { contact, socials } from "@/content/portfolio";
 
 export function ContactSection() {
@@ -35,16 +35,16 @@ export function ContactSection() {
           <ul className="flex flex-wrap items-center gap-3" aria-label="SNS のリンク">
             {socials.map((social) => (
               <li key={social.label}>
-                <Button
-                  asChild
+                <LinkButton
                   variant="outline"
                   className="min-h-11 bg-card px-4 text-muted-foreground hover:border-primary/50 hover:text-primary"
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <a href={social.href} target="_blank" rel="noopener noreferrer">
-                    {social.label}
-                    <ArrowUpRight aria-hidden="true" className="text-primary" />
-                  </a>
-                </Button>
+                  {social.label}
+                  <ArrowUpRight aria-hidden="true" className="text-primary" />
+                </LinkButton>
               </li>
             ))}
           </ul>

@@ -57,6 +57,18 @@
 }
 
 @layer components {
+  .ui-button {
+    @apply shrink-0 gap-2 text-sm font-medium whitespace-nowrap;
+  }
+
+  .ui-button svg {
+    @apply pointer-events-none shrink-0;
+  }
+
+  .ui-button svg:not([class*="size-"]) {
+    @apply size-4;
+  }
+
   .ui-card {
     @apply rounded-xl text-card-foreground shadow-sm;
   }
