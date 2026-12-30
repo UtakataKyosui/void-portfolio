@@ -1,8 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
 import { SectionHeading } from "@/components/portfolio/section-heading";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge, Card } from "@utakata-ui/react";
 import { profile, site } from "@/content/portfolio";
 import type { Achievement } from "@/lib/notion";
 
@@ -26,8 +25,8 @@ export function ProfileSection({ achievements }: { achievements: ReadonlyArray<A
           技術の探索マップを見る <ArrowUpRight aria-hidden="true" className="size-4" />
         </a>
       </div>
-      <Card className="border-border bg-card backdrop-blur-md">
-        <CardContent className="grid grid-cols-1 gap-6 px-5 sm:px-6 md:grid-cols-12 md:items-start md:gap-8 md:px-8">
+      <Card.Root className="border-border bg-card backdrop-blur-md">
+        <Card.Content className="grid grid-cols-1 gap-6 px-5 sm:px-6 md:grid-cols-12 md:items-start md:gap-8 md:px-8">
           <div className="flex flex-col gap-2 md:col-span-4">
             <h3 className="font-name text-2xl font-medium">{site.name}</h3>
             <p className="text-sm text-muted-foreground">{site.role}</p>
@@ -51,7 +50,7 @@ export function ProfileSection({ achievements }: { achievements: ReadonlyArray<A
                 {profile.stack.map((item) => (
                   <li key={item}>
                     <Badge
-                      variant="secondary"
+                      variant="subtle"
                       className="rounded-full border-border px-3 py-1.5 text-foreground"
                     >
                       {item}
@@ -100,8 +99,8 @@ export function ProfileSection({ achievements }: { achievements: ReadonlyArray<A
               </div>
             ) : null}
           </div>
-        </CardContent>
-      </Card>
+        </Card.Content>
+      </Card.Root>
     </section>
   );
 }

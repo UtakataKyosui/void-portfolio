@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { ArticleBlocks } from "@/components/portfolio/article-blocks";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card } from "@utakata-ui/react";
 import type { Props } from "./article.server";
 
 const mainClass =
@@ -60,7 +60,7 @@ export default function WorkArticlePage(props: Props) {
         </Link>
       </Button>
 
-      <Card className="gap-0 border-border bg-card px-5 py-8 backdrop-blur-md sm:px-10 sm:py-10">
+      <Card.Root className="gap-0 border-border bg-card px-5 py-8 backdrop-blur-md sm:px-10 sm:py-10">
         <article className="flex flex-col gap-10">
           <header className="grid gap-4">
             <p className="text-sm text-muted-foreground">{work.title}の制作記事</p>
@@ -75,7 +75,7 @@ export default function WorkArticlePage(props: Props) {
           </header>
           <ArticleBlocks blocks={article.blocks} />
         </article>
-      </Card>
+      </Card.Root>
 
       <nav aria-label="記事の関連リンク" className="flex flex-wrap gap-3">
         <Button asChild variant="outline" className="min-h-11">

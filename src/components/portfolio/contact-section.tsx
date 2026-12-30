@@ -2,7 +2,7 @@ import { ArrowUpRight, Mail } from "lucide-react";
 
 import { SectionHeading } from "@/components/portfolio/section-heading";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@utakata-ui/react";
 import { contact, socials } from "@/content/portfolio";
 
 export function ContactSection() {
@@ -20,8 +20,8 @@ export function ContactSection() {
         className="md:col-span-5"
       />
 
-      <Card className="border-border bg-card backdrop-blur-md md:col-span-7 md:col-start-6">
-        <CardContent className="grid gap-5 px-5 sm:px-6 md:px-8">
+      <Card.Root className="border-border bg-card backdrop-blur-md md:col-span-7 md:col-start-6">
+        <Card.Content className="grid gap-5 px-5 sm:px-6 md:px-8">
           <div className="grid gap-2">
             <p className="text-sm text-muted-foreground">メールアドレス</p>
             <a
@@ -48,8 +48,8 @@ export function ContactSection() {
               </li>
             ))}
           </ul>
-        </CardContent>
-      </Card>
+        </Card.Content>
+      </Card.Root>
     </section>
   );
 }

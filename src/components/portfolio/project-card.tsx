@@ -3,9 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { routeUrl } from "void/routes";
 
 import { ProjectVisual } from "@/components/portfolio/project-visual";
-import { Badge } from "@/components/ui/badge";
+import { Badge, Card } from "@utakata-ui/react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { projectCategories } from "@/content/portfolio";
 import type { Project } from "@/content/portfolio";
 import { workTransitionNames } from "@/lib/view-transition";
@@ -26,7 +25,7 @@ export function ProjectCard({
   const href = routeUrl("/hobby/[slug]", { params: { slug: project.slug } });
 
   return (
-    <Card
+    <Card.Root
       className="h-full gap-0 overflow-hidden border-border bg-card py-0 backdrop-blur-md transition-colors focus-within:border-primary/60 hover:border-primary/40"
       style={{ viewTransitionName: transitionNames.card }}
     >
@@ -55,7 +54,7 @@ export function ProjectCard({
         <ul className="flex flex-wrap gap-2" aria-label="使用技術">
           {project.tags.map((tag) => (
             <li key={tag}>
-              <Badge variant="secondary" className="rounded-full border-border px-2 py-1">
+              <Badge variant="subtle" className="rounded-full border-border px-2 py-1">
                 {tag}
               </Badge>
             </li>
@@ -70,6 +69,6 @@ export function ProjectCard({
           </Button>
         </div>
       </div>
-    </Card>
+    </Card.Root>
   );
 }

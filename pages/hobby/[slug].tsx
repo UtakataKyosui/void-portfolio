@@ -2,9 +2,8 @@ import { Link } from "@void/react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 import { ProjectVisual } from "@/components/portfolio/project-visual";
-import { Badge } from "@/components/ui/badge";
+import { Badge, Card } from "@utakata-ui/react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { workTransitionNames } from "@/lib/view-transition";
 import type { Props } from "./[slug].server";
 
@@ -28,7 +27,7 @@ export default function WorkPage({ project, hasArticle }: Props) {
         </Link>
       </Button>
 
-      <Card
+      <Card.Root
         className="gap-0 border-border bg-card px-5 py-8 backdrop-blur-md sm:px-10 sm:py-10"
         style={{ viewTransitionName: transitionNames.card }}
       >
@@ -58,7 +57,7 @@ export default function WorkPage({ project, hasArticle }: Props) {
             <ul className="flex flex-wrap gap-2" aria-label="使用技術">
               {project.tags.map((tag) => (
                 <li key={tag}>
-                  <Badge variant="secondary" className="rounded-full border-border px-3 py-1">
+                  <Badge variant="subtle" className="rounded-full border-border px-3 py-1">
                     {tag}
                   </Badge>
                 </li>
@@ -148,7 +147,7 @@ export default function WorkPage({ project, hasArticle }: Props) {
             </div>
           )}
         </article>
-      </Card>
+      </Card.Root>
 
       <nav aria-label="作品詳細の関連リンク" className="flex flex-wrap gap-3">
         <Button asChild variant="outline" className="min-h-11">
