@@ -13,10 +13,16 @@ describe("exploration map", () => {
     expect(html.indexOf("日常や開発の面倒を、技術で解消する。")).toBeLessThan(
       html.indexOf(explorationRoutes[0]?.problem ?? ""),
     );
-    expect(html.match(/<details /g)).toHaveLength(4);
-    expect(html.match(/<summary /g)).toHaveLength(4);
+    expect(html.match(/<details /g)).toHaveLength(
+      1 + explorationRoutes.length + explorationRoutes.flatMap((route) => route.leaves).length,
+    );
+    expect(html.match(/<summary /g)).toHaveLength(
+      1 + explorationRoutes.length + explorationRoutes.flatMap((route) => route.leaves).length,
+    );
     // Native details provide working disclosure without a JS event handler.
     expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1);
+    expect(html).toMatch(/<details id="exploration-root" open=""/);
+    expect(html).toContain("exploration-fanout");
     for (const route of explorationRoutes) {
       expect(html).toContain(route.problem);
       for (const leaf of route.leaves) {

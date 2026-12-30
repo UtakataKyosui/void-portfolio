@@ -1,31 +1,71 @@
-/* The graph is a document tree, not a draggable canvas. Native scrolling and
-   summary/details keyboard controls stay available at every viewport size. */
+/* A top-down document tree: standard disclosure controls own visibility.
+   The CSS connectors follow their own list items, so closing a subtree also
+   removes its connecting lines. There is no pan/zoom or scroll interception. */
 .exploration-layout {
-  --map-gap: 1.5rem;
-  --map-line: color-mix(in srgb, var(--primary) 48%, transparent);
-  display: grid;
-  min-width: 0;
-  align-items: start;
-  gap: var(--map-gap);
+  --map-gap: 1rem;
+  --map-rail: 0.75rem;
+  --map-join: 2.25rem;
+  --map-line: color-mix(in srgb, var(--primary) 55%, transparent);
 }
 
-.exploration-origin::after {
+.exploration-origin {
+  width: min(100%, 31rem);
+  margin-inline: auto;
+}
+
+.exploration-summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Use the direct summary, not group-open: ancestors are themselves details. */
+.exploration-node[open] > .exploration-summary {
+  border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+}
+
+.exploration-node[open] > .exploration-summary .exploration-chevron {
+  background: var(--secondary);
+}
+
+.exploration-node[open] > .exploration-summary .exploration-chevron svg {
+  transform: rotate(180deg);
+}
+
+.exploration-leaf > .exploration-node[open] > .exploration-summary {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.exploration-fanout {
+  position: relative;
+  padding-block-start: 2rem;
+}
+
+.exploration-root-line {
   position: absolute;
-  inset-block-start: 100%;
-  inset-inline-start: 1.5rem;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
   width: 1px;
-  height: var(--map-gap);
+  height: 1rem;
   background: var(--map-line);
+  pointer-events: none;
+}
+
+/* Small displays keep the root above the branches but fold the sibling bus
+   down the left side. The layout never forces sideways panning. */
+.exploration-fanout::before {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-start: var(--map-rail);
+  width: calc(50% - var(--map-rail));
+  border-top: 1px solid var(--map-line);
   content: "";
 }
 
 .exploration-branches {
   position: relative;
-  margin-inline-start: 1.5rem;
+  margin-inline-start: var(--map-rail);
 }
 
-/* Stop the shared spine at the centre of the last problem node rather than at
-   the bottom of its open descendants. Each row owns its part of the spine. */
 .exploration-branch {
   position: relative;
   padding-inline-start: var(--map-gap);
@@ -41,114 +81,135 @@
   content: "";
 }
 
-.exploration-branch:first-child::before {
-  inset-block-start: 0;
-}
-
 .exploration-branch:last-child::before {
   inset-block-end: auto;
-  height: 3.25rem;
+  height: calc(1rem + var(--map-join));
 }
 
 .exploration-branch::after {
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: 2.25rem;
+  inset-block-start: var(--map-join);
   width: var(--map-gap);
   border-top: 1px solid var(--map-line);
   content: "";
 }
 
-.exploration-summary::-webkit-details-marker {
-  display: none;
-}
-
+/* A compact second-level sibling bus: two evidence nodes, each independently
+   expandable. The rail ends at the last node, even when its details are open. */
 .exploration-descendants {
-  margin-inline-start: 0.75rem;
-  padding: 1.25rem 0 0 1rem;
+  --leaf-rail: 0.375rem;
+  --leaf-gap: 0.75rem;
+  --leaf-join: 1.5rem;
+  padding-block-start: 1.5rem;
 }
 
-.exploration-reveal-line {
+.exploration-leaf-line {
   position: absolute;
-  inset-inline-start: 0;
-  inset-block: 0;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  height: 0.75rem;
   width: 1px;
   background: var(--map-line);
   pointer-events: none;
 }
 
-.exploration-leaf::before {
+.exploration-descendants::before {
   position: absolute;
-  inset-inline-start: -1rem;
-  inset-block-start: 1.5rem;
-  width: 1rem;
+  inset-block-start: 0.75rem;
+  inset-inline-start: var(--leaf-rail);
+  width: calc(50% - var(--leaf-rail));
   border-top: 1px solid var(--map-line);
   content: "";
 }
 
-@media (min-width: 768px) {
-  .exploration-leaves {
-    position: relative;
-    padding-block-start: 0.75rem;
-  }
+.exploration-leaves {
+  position: relative;
+  margin-inline-start: var(--leaf-rail);
+}
 
-  .exploration-leaves::before {
-    position: absolute;
-    inset-inline-start: -1rem;
-    inset-block-start: 0;
-    width: calc(75% + 1.1875rem);
-    border-top: 1px solid var(--map-line);
-    content: "";
-  }
+.exploration-leaf {
+  position: relative;
+  padding-inline-start: var(--leaf-gap);
+}
 
-  .exploration-leaf::before {
-    inset-inline-start: 50%;
-    inset-block-start: -0.75rem;
-    height: 0.75rem;
-    width: 1px;
-    border-top: 0;
-    background: var(--map-line);
-  }
+.exploration-leaf::before {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: -0.75rem;
+  inset-block-end: 0;
+  width: 1px;
+  background: var(--map-line);
+  content: "";
+}
+
+.exploration-leaf:last-child::before {
+  inset-block-end: auto;
+  height: calc(0.75rem + var(--leaf-join));
+}
+
+.exploration-leaf::after {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: var(--leaf-join);
+  width: var(--leaf-gap);
+  border-top: 1px solid var(--map-line);
+  content: "";
 }
 
 @media (min-width: 1024px) {
-  .exploration-layout {
-    --map-gap: 2rem;
-    grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr);
+  /* One centered root above a shared horizontal bus and four equal-level
+     children. Each lane expands in place so the sibling nodes do not move. */
+  .exploration-fanout {
+    padding-block-start: 3rem;
   }
 
-  .exploration-origin::after {
-    inset-block-start: 2.25rem;
-    inset-inline-start: 100%;
-    width: var(--map-gap);
+  .exploration-root-line {
+    height: 1.5rem;
+  }
+
+  .exploration-fanout::before {
+    display: none;
+  }
+
+  .exploration-branches {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    margin-inline-start: 0;
+  }
+
+  .exploration-branch {
+    padding-inline-start: 0;
+  }
+
+  .exploration-problem {
+    min-height: 15rem;
+  }
+
+  .exploration-branch::before,
+  .exploration-branch:last-child::before {
+    inset-block-start: -1.5rem;
+    inset-block-end: auto;
+    inset-inline-start: -0.5rem;
+    inset-inline-end: -0.5rem;
+    width: auto;
     height: 1px;
   }
 
-  .exploration-branches {
-    margin-inline-start: 0;
-  }
-}
-
-@media (max-width: 420px) {
-  .exploration-layout {
-    --map-gap: 0.75rem;
+  .exploration-branch:first-child::before {
+    inset-inline-start: 50%;
   }
 
-  .exploration-origin::after {
-    inset-inline-start: 0.75rem;
+  .exploration-branch:last-child::before {
+    inset-inline-end: 50%;
   }
 
-  .exploration-branches {
-    margin-inline-start: 0.75rem;
-  }
-
-  .exploration-descendants {
-    margin-inline-start: 0.25rem;
-    padding-inline-start: 0.625rem;
-  }
-
-  .exploration-leaf::before {
-    inset-inline-start: -0.625rem;
-    width: 0.625rem;
+  .exploration-branch::after {
+    inset-block-start: -1.5rem;
+    inset-inline-start: 50%;
+    width: 1px;
+    height: 1.5rem;
+    border: 0;
+    background: var(--map-line);
   }
 }
