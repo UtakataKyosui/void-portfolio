@@ -1,4 +1,4 @@
-# デザイン制作で使える Agent Skills
+# 開発・デザイン制作で使える Agent Skills
 
 [デザイン方針](../DESIGN.md) と一緒に、依頼内容に合うスキルを名前で指定できます。
 
@@ -22,3 +22,12 @@
 - **作業フロー:** [`afk`](../.agents/skills/afk/SKILL.md), [`upskill`](../.agents/skills/upskill/SKILL.md)
 
 スキルの使い分けは [AGENTS.md](../AGENTS.md) にまとめています。
+
+## セキュリティ監査
+
+- [`security-audit`](../.agents/skills/security-audit/SKILL.md) — Cloudflare の [固定版](https://github.com/cloudflare/security-audit-skill/tree/ff8913ca900023b4b50b7d0db54fb9c321d7d29f/skills/security-audit)（MIT）。コード・信頼境界・変更差分の調査に使用する。上流のスキルディレクトリをそのままコピーし、ルートのMITライセンスを添付している。
+- 依頼例: 「ダッシュボードの認証・認可、下書きの公開境界、外部サービス連携をsecurity-auditで確認して」。「今回のPRのセキュリティ差分をレビューして」。
+- 全体監査を依頼する場合は、まず `node .agents/skills/security-audit/advise.cjs --repo .` で計画と概算を確認する。上流の承認手順・読み取り専用サンドボックス・ネットワーク制限を守る。監査結果や機密情報は公開リポジトリにコミットしない。
+- 取り込みファイルは実行時依存やデプロイ設定ではない。CIに自動実行を追加する場合は別途レビューする。
+
+このリポジトリの監査対象と信頼境界は [THREAT-MODEL.md](../THREAT-MODEL.md) を参照する（本人レビュー用の初版）。

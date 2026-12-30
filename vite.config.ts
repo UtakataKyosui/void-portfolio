@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
+import { configDefaults } from "vitest/config";
 import { voidPlugin } from "void";
 import { voidReact } from "@void/react/plugin";
 
@@ -22,5 +23,7 @@ export default defineConfig({
       ".agents/**",
     ],
   },
+  // Vendored Agent Skills have their own node:test suites, not application Vitest tests.
+  test: { exclude: [...configDefaults.exclude, "**/.agents/**"] },
   plugins: [tailwindcss(), voidPlugin(), voidReact({ react: { compiler: true }, viewTransitions: true })],
 });

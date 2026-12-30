@@ -33,3 +33,9 @@
 - For interaction details, prefer `emil-design-eng`; use `better-motion`, `threejs-animation`, or `web-motion-view-transitions` when the task is specifically about those areas.
 - The user’s brief and `DESIGN.md` define the project direction. Treat skill advice as guidance and adapt it to the existing code, accessibility needs, and requested scope.
 - Preserve upstream skill references, invocation metadata, and license files when updating imported skills. Their source commits are recorded in `docs/agent-skills.md`.
+
+## Security review
+
+- セキュリティの調査・変更前に [security-audit](.agents/skills/security-audit/SKILL.md) を参照する。目的に合うガイダンス、差分レビュー、または監査手順を選ぶ。
+- 認証、認可、公開・下書き境界、外部サービス連携、依存・デプロイの境界を確認する。本番への攻撃試験、秘密情報の取得・出力、無断の外部照会は行わない。エージェントの起動、外部アドバイザリー照会、依存ソース取得は上流手順に従い承認を得る。
+- 監査成果物はリポジトリ外で保持し、公開PRには修正と必要最小限の検証概要を記載する。検証していない結果は確認済みとしない。
