@@ -391,13 +391,13 @@ describe("キャッシュ", () => {
   });
 
   it("読み込み中に解除された本文でキャッシュを再作成しない", async () => {
-    let began: () => void = () => {};
+    let began: (() => void) | undefined;
     const started = new Promise<void>((resolve) => { began = resolve; });
-    let finish: (value: Response) => void = () => {};
+    let finish: ((value: Response) => void) | undefined;
     const first = new Promise<Response>((resolve) => { finish = resolve; });
     vi.stubGlobal("fetch", vi.fn((url: string) => {
       if (url.includes("/v1/pages/")) {
-        began();
+        began?.();
         return first;
       }
       return Promise.resolve(Response.json({ results: [] }));
@@ -405,7 +405,7 @@ describe("キャッシュ", () => {
     const reading = getArticle(config, pageId);
     await started;
     clearArticleCache(pageId);
-    finish(Response.json(page()));
+    finish?.(Response.json(page()));
     expect(await reading).toEqual({ status: "unavailable" });
   });
 

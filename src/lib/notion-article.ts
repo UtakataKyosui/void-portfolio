@@ -457,7 +457,7 @@ export async function getArticle(
   }
 
   const operation: Promise<ArticleOutcome> = fetchArticle(token, databaseId, pageId)
-    .catch((error): ArticleOutcome => {
+    .catch((error: unknown): ArticleOutcome => {
       logFailure(error);
       return { status: "unavailable" };
     })
