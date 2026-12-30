@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@utakata-ui/react";
 import type {
   YearAchievement,
   YearChecklistItem,
@@ -315,7 +315,7 @@ export function YearEditor({ csrf }: { csrf: string }) {
           <Button
             key={entry.draft.year}
             type="button"
-            variant={draft?.year === entry.draft.year ? "default" : "outline"}
+            variant={draft?.year === entry.draft.year ? "solid" : "outline"}
             className="min-h-11"
             disabled={busy}
             onClick={() => choose(entry)}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@utakata-ui/react";
 import { Temporal, JAPAN_TIME_ZONE } from "@/lib/time";
 import {
   eventLabel,

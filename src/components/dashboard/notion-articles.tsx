@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@utakata-ui/react";
 import { linkedPage } from "@/lib/dashboard/shared";
 import type { ArticleOption, ArticlesResult, ArticleWork } from "@/lib/dashboard/shared";
 import { ApiError, errorMessage, field, linkStyle, panel, post } from "./client";
@@ -205,8 +205,7 @@ export function NotionArticles({ csrf }: { csrf: string }) {
           記事の紐づけ
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          作品ごとに、Notion の記事ページを1つ選びます。紐づけたページは
-          /hobby/作品名/article
+          作品ごとに、Notion の記事ページを1つ選びます。紐づけたページは /hobby/作品名/article
           に公開され、変更の反映には最大5分かかります。解除すると非公開に戻ります。ページ一覧は1分間保持します。
         </p>
       </div>

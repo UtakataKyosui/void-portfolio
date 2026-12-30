@@ -6,7 +6,7 @@ import { CalendarEditor } from "@/components/dashboard/calendar-editor";
 import { YearEditor } from "@/components/dashboard/year-editor";
 import { WorksEditor } from "@/components/dashboard/works-editor";
 import { errorMessage, linkStyle, panel, post } from "@/components/dashboard/client";
-import { Button } from "@/components/ui/button";
+import { Button } from "@utakata-ui/react";
 import type { Action } from "@/lib/dashboard/shared";
 import type { Props } from "./dashboard.server";
 

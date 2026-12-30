@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@utakata-ui/react";
 import { limits } from "@/lib/dashboard/shared";
 import type { Action, Review, Run } from "@/lib/dashboard/shared";
 import { ApiError, errorMessage, field, linkStyle, panel, post } from "./client";

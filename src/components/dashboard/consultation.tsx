@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@utakata-ui/react";
 import { limits } from "@/lib/dashboard/shared";
 import type { Action, Choice, Consultation, Message } from "@/lib/dashboard/shared";
 import { errorMessage, field, linkStyle, panel, post } from "./client";
@@ -115,7 +115,7 @@ function Advice({
               </dl>
               <Button
                 type="button"
-                variant={choice === key ? "default" : "outline"}
+                variant={choice === key ? "solid" : "outline"}
                 aria-pressed={choice === key}
                 className="min-h-11"
                 disabled={key !== "use" && actionsLocked}
