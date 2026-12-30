@@ -75,6 +75,11 @@
     @apply font-medium;
   }
 
+  .ui-badge--subtle {
+    --ui-badge-background: var(--secondary);
+    --ui-badge-color: var(--secondary-foreground);
+  }
+
   .portfolio-copy {
     max-inline-size: 34em;
     line-height: 1.85;
@@ -130,7 +135,7 @@
   --ui-color-surface: var(--popover);
   --ui-color-text: var(--foreground);
   --ui-color-muted: var(--muted-foreground);
-  --ui-color-border: var(--input);
+  --ui-color-border: color-mix(in srgb, #6cb6ff 66%, var(--popover));
   --ui-color-danger: var(--destructive);
   --ui-color-on-danger: var(--background);
   --ui-radius-control: calc(var(--radius) * 0.8);
@@ -139,8 +144,6 @@
   --ui-card-border: 1px solid var(--border);
   --ui-card-gap: 1.5rem;
   --ui-card-padding: 1.5rem 0;
-  --ui-badge-background: var(--secondary);
-  --ui-badge-color: var(--secondary-foreground);
 }
 
 @layer base {
