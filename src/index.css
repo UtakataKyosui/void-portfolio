@@ -353,7 +353,6 @@ html:has(body[data-scroll-locked]) .depth-gauge {
 .observatory-window-image {
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid #6cb6ff40;
 }
 
 /* ScrollToPlugin の補間と CSS の smooth を重ねない。 */

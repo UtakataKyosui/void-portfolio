@@ -17,6 +17,13 @@ describe("Utakata-UI portfolio integration", () => {
     expect(html).not.toContain("<button");
   });
 
+  it("keeps the observatory illustration decorative without a redundant caption", () => {
+    const html = renderToStaticMarkup(<HeroSection />);
+    expect(html).toContain('src="/observatory-station.svg"');
+    expect(html).not.toContain("<figcaption");
+    expect(html).not.toContain("日常の課題を観測し、開発で得た知見を記録する場所。");
+  });
+
   it("uses the published card and badge components", () => {
     const html = renderToStaticMarkup(<ProfileSection achievements={[]} />);
     expect(html).toContain("ui-card");
