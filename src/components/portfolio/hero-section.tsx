@@ -66,13 +66,6 @@ export function HeroSection() {
             >
               課題から広がる技術の探索マップ <ArrowUpRight aria-hidden="true" className="size-4" />
             </a>
-            <a
-              href="/year"
-              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              一年の活動とこれからの計画を見る{" "}
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </a>
           </div>
         </div>
 
