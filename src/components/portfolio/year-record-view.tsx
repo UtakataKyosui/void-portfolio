@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Circle, MoveRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@utakata-ui/react";
 import { SectionHeading } from "@/components/portfolio/section-heading";
 import { eventLabel } from "@/lib/calendar-milestone";
 import type { Milestone } from "@/lib/calendar-milestone";
@@ -12,11 +12,13 @@ type YearLink = { year: number; status: YearStatus };
 
 export function YearIndexLink() {
   return (
-    <Button asChild variant="ghost" className="-ml-3 min-h-11 self-start text-muted-foreground">
-      <a href="/year">
-        <ArrowLeft aria-hidden="true" /> 年次観測記録の一覧へ
-      </a>
-    </Button>
+    <LinkButton
+      variant="ghost"
+      className="-ml-3 min-h-11 self-start text-muted-foreground"
+      href="/year"
+    >
+      <ArrowLeft aria-hidden="true" /> 年次観測記録の一覧へ
+    </LinkButton>
   );
 }
 
@@ -303,19 +305,17 @@ export function YearRecordView({
           {years
             .filter(({ year }) => year !== record.year)
             .map(({ year, status: linkStatus }) => (
-              <Button asChild key={year} variant="outline" className="min-h-11">
-                <a href={`/year/${year}`}>
-                  {year}年の{linkStatus === "past" ? "振り返り" : "計画"}
-                  <MoveRight aria-hidden="true" />
-                </a>
-              </Button>
+              <LinkButton key={year} variant="outline" className="min-h-11" href={`/year/${year}`}>
+                {year}年の{linkStatus === "past" ? "振り返り" : "計画"}
+                <MoveRight aria-hidden="true" />
+              </LinkButton>
             ))}
-          <Button asChild variant="ghost" className="min-h-11">
-            <a href="/year#time-observation">時間の観測</a>
-          </Button>
-          <Button asChild variant="ghost" className="min-h-11">
-            <a href="/hobby">作品一覧</a>
-          </Button>
+          <LinkButton variant="ghost" className="min-h-11" href="/year#time-observation">
+            時間の観測
+          </LinkButton>
+          <LinkButton variant="ghost" className="min-h-11" href="/hobby">
+            作品一覧
+          </LinkButton>
         </div>
       </section>
     </main>

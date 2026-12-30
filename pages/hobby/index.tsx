@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
 import { ProjectCard } from "@/components/portfolio/project-card";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@utakata-ui/react";
 import {
   filterProjectsByCategory,
   groupProjectsByCategory,
@@ -21,12 +21,15 @@ export default function WorksPage({ works }: Props) {
       id="top"
       className="relative z-10 mx-auto flex max-w-[1120px] flex-col gap-8 px-4 pt-12 pb-20 sm:px-6 lg:pt-16 lg:pb-28"
     >
-      <Button asChild variant="ghost" className="-ml-3 min-h-11 self-start text-muted-foreground">
-        <Link href="/">
-          <ArrowLeft aria-hidden="true" />
-          ホームへ戻る
-        </Link>
-      </Button>
+      <LinkButton
+        variant="ghost"
+        className="-ml-3 min-h-11 self-start text-muted-foreground"
+        href="/"
+        render={<Link href="/" />}
+      >
+        <ArrowLeft aria-hidden="true" />
+        ホームへ戻る
+      </LinkButton>
       <header className="grid gap-3">
         <h1 className="text-4xl font-semibold sm:text-5xl">趣味の個人開発</h1>
         <p className="leading-relaxed text-muted-foreground">
@@ -70,9 +73,14 @@ export default function WorksPage({ works }: Props) {
           </ul>
         </section>
       ))}
-      <Button asChild variant="outline" className="min-h-11 self-start">
-        <Link href="/#contact">お問い合わせ</Link>
-      </Button>
+      <LinkButton
+        variant="outline"
+        className="min-h-11 self-start"
+        href="/#contact"
+        render={<Link href="/#contact" />}
+      >
+        お問い合わせ
+      </LinkButton>
     </main>
   );
 }

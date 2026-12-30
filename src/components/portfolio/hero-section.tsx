@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@utakata-ui/react";
 import { site, socials } from "@/content/portfolio";
 
 export function HeroSection() {
@@ -39,24 +39,22 @@ export function HeroSection() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-2 sm:flex sm:flex-wrap sm:items-center">
-            <Button asChild className="col-span-2 min-h-11 px-5 sm:px-6">
-              <a href="#hobby">
-                趣味の開発を見る
-                <ArrowDown aria-hidden="true" />
-              </a>
-            </Button>
+            <LinkButton className="col-span-2 min-h-11 px-5 sm:px-6" href="#hobby">
+              趣味の開発を見る
+              <ArrowDown aria-hidden="true" />
+            </LinkButton>
             {socials.map((social) => (
-              <Button
+              <LinkButton
                 key={social.href}
-                asChild
                 variant="outline"
                 className="min-h-11 border-primary/40 bg-card px-4 text-foreground backdrop-blur-sm hover:border-primary hover:bg-secondary sm:px-5"
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <a href={social.href} target="_blank" rel="noopener noreferrer">
-                  {social.label}
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              </Button>
+                {social.label}
+                <ArrowUpRight aria-hidden="true" />
+              </LinkButton>
             ))}
           </div>
           <div className="flex flex-wrap gap-x-5">

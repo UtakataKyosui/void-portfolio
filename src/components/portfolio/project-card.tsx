@@ -3,8 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { routeUrl } from "void/routes";
 
 import { ProjectVisual } from "@/components/portfolio/project-visual";
-import { Badge, Card } from "@utakata-ui/react";
-import { Button } from "@/components/ui/button";
+
+import { Badge, Card, LinkButton } from "@utakata-ui/react";
 import { projectCategories } from "@/content/portfolio";
 import type { Project } from "@/content/portfolio";
 import { workTransitionNames } from "@/lib/view-transition";
@@ -61,12 +61,16 @@ export function ProjectCard({
           ))}
         </ul>
         <div className="mt-auto border-t border-border/60 pt-2">
-          <Button asChild variant="link" className="-ml-1 min-h-11 px-1 text-primary">
-            <Link href={href} prefetch aria-label={`${project.title}の詳細を見る`}>
-              詳細を見る
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <LinkButton
+            variant="link"
+            className="-ml-1 min-h-11 px-1 text-primary"
+            href={href}
+            aria-label={`${project.title}の詳細を見る`}
+            render={<Link href={href} prefetch />}
+          >
+            詳細を見る
+            <ArrowRight aria-hidden="true" />
+          </LinkButton>
         </div>
       </div>
     </Card.Root>

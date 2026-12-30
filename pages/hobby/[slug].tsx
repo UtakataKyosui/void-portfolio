@@ -2,8 +2,8 @@ import { Link } from "@void/react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 import { ProjectVisual } from "@/components/portfolio/project-visual";
-import { Badge, Card } from "@utakata-ui/react";
-import { Button } from "@/components/ui/button";
+
+import { Badge, Card, LinkButton } from "@utakata-ui/react";
 import { workTransitionNames } from "@/lib/view-transition";
 import type { Props } from "./[slug].server";
 
@@ -16,16 +16,15 @@ export default function WorkPage({ project, hasArticle }: Props) {
       id="top"
       className="relative z-10 mx-auto flex max-w-[1120px] flex-col gap-8 px-4 pt-12 pb-20 sm:px-6 lg:pt-16 lg:pb-28"
     >
-      <Button
-        asChild
+      <LinkButton
         variant="ghost"
         className="-ml-3 min-h-11 self-start px-3 text-muted-foreground"
+        href="/hobby"
+        render={<Link href="/hobby" />}
       >
-        <Link href="/hobby">
-          <ArrowLeft aria-hidden="true" />
-          趣味の開発一覧へ戻る
-        </Link>
-      </Button>
+        <ArrowLeft aria-hidden="true" />
+        趣味の開発一覧へ戻る
+      </LinkButton>
 
       <Card.Root
         className="gap-0 border-border bg-card px-5 py-8 backdrop-blur-md sm:px-10 sm:py-10"
@@ -73,9 +72,13 @@ export default function WorkPage({ project, hasArticle }: Props) {
               <p className="max-w-2xl leading-relaxed text-muted-foreground">
                 入力したデータはこのブラウザーの中だけで処理し、サーバーへは送りません。
               </p>
-              <Button asChild className="min-h-11 self-start whitespace-normal">
-                <Link href={`/utils-tools/${project.tool.slug}`}>{project.tool.label}</Link>
-              </Button>
+              <LinkButton
+                className="min-h-11 self-start whitespace-normal"
+                href={`/utils-tools/${project.tool.slug}`}
+                render={<Link href={`/utils-tools/${project.tool.slug}`} />}
+              >
+                {project.tool.label}
+              </LinkButton>
             </section>
           )}
 
@@ -95,19 +98,23 @@ export default function WorkPage({ project, hasArticle }: Props) {
               </>
             )}
             <div className="flex flex-wrap gap-3">
-              <Button asChild variant="outline" className="min-h-11 whitespace-normal">
-                <a href={project.href}>
-                  GitHubでコードを見る
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              </Button>
+              <LinkButton
+                variant="outline"
+                className="min-h-11 whitespace-normal"
+                href={project.href}
+              >
+                GitHubでコードを見る
+                <ArrowUpRight aria-hidden="true" />
+              </LinkButton>
               {study && (
-                <Button asChild variant="outline" className="min-h-11 whitespace-normal">
-                  <a href={study.resource.href}>
-                    {study.resource.label}
-                    <ArrowUpRight aria-hidden="true" />
-                  </a>
-                </Button>
+                <LinkButton
+                  variant="outline"
+                  className="min-h-11 whitespace-normal"
+                  href={study.resource.href}
+                >
+                  {study.resource.label}
+                  <ArrowUpRight aria-hidden="true" />
+                </LinkButton>
               )}
             </div>
           </section>
@@ -123,9 +130,14 @@ export default function WorkPage({ project, hasArticle }: Props) {
               <p className="max-w-2xl leading-relaxed text-muted-foreground">
                 制作中の試行錯誤や経緯を、記事にまとめています。
               </p>
-              <Button asChild variant="outline" className="min-h-11 self-start whitespace-normal">
-                <Link href={`/hobby/${project.slug}/article`}>記事を読む</Link>
-              </Button>
+              <LinkButton
+                variant="outline"
+                className="min-h-11 self-start whitespace-normal"
+                href={`/hobby/${project.slug}/article`}
+                render={<Link href={`/hobby/${project.slug}/article`} />}
+              >
+                記事を読む
+              </LinkButton>
             </section>
           )}
 
@@ -150,12 +162,17 @@ export default function WorkPage({ project, hasArticle }: Props) {
       </Card.Root>
 
       <nav aria-label="作品詳細の関連リンク" className="flex flex-wrap gap-3">
-        <Button asChild variant="outline" className="min-h-11">
-          <Link href="/hobby">趣味の開発一覧へ戻る</Link>
-        </Button>
-        <Button asChild className="min-h-11">
-          <Link href="/#contact">お問い合わせ</Link>
-        </Button>
+        <LinkButton
+          variant="outline"
+          className="min-h-11"
+          href="/hobby"
+          render={<Link href="/hobby" />}
+        >
+          趣味の開発一覧へ戻る
+        </LinkButton>
+        <LinkButton className="min-h-11" href="/#contact" render={<Link href="/#contact" />}>
+          お問い合わせ
+        </LinkButton>
       </nav>
     </main>
   );

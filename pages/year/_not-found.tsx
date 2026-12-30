@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@utakata-ui/react";
 
 export default function YearNotFound() {
   return (
@@ -9,12 +9,12 @@ export default function YearNotFound() {
       <h1 className="text-4xl font-semibold">年次記録が見つかりません</h1>
       <p className="text-muted-foreground">この年の記録はまだ公開していません。</p>
       <div className="flex flex-wrap gap-3">
-        <Button asChild className="min-h-11">
-          <a href="/year">年次記録の一覧へ</a>
-        </Button>
-        <Button asChild variant="outline" className="min-h-11">
-          <a href="/">ホームへ戻る</a>
-        </Button>
+        <LinkButton className="min-h-11" href="/year">
+          年次記録の一覧へ
+        </LinkButton>
+        <LinkButton variant="outline" className="min-h-11" href="/">
+          ホームへ戻る
+        </LinkButton>
       </div>
     </main>
   );

@@ -3,8 +3,8 @@ import { routeUrl } from "void/routes";
 import { ArrowLeft } from "lucide-react";
 
 import { ArticleBlocks } from "@/components/portfolio/article-blocks";
-import { Button } from "@/components/ui/button";
-import { Card } from "@utakata-ui/react";
+import { Card, LinkButton } from "@utakata-ui/react";
+
 import type { Props } from "./article.server";
 
 const mainClass =
@@ -30,17 +30,25 @@ export default function WorkArticlePage(props: Props) {
             : `「${work.title}」の記事は、まだ公開していません。`}
         </p>
         <nav aria-label="記事の関連リンク" className="flex flex-wrap gap-3">
-          <Button asChild className="min-h-11">
-            <Link href={detailHref}>作品詳細へ戻る</Link>
-          </Button>
-          <Button asChild variant="outline" className="min-h-11">
-            <Link href="/hobby">趣味の開発一覧へ戻る</Link>
-          </Button>
-          <Button asChild variant="outline" className="min-h-11">
-            <Link href={unavailable ? "/#contact" : "/"}>
-              {unavailable ? "お問い合わせ" : "ホームへ戻る"}
-            </Link>
-          </Button>
+          <LinkButton className="min-h-11" href={detailHref} render={<Link href={detailHref} />}>
+            作品詳細へ戻る
+          </LinkButton>
+          <LinkButton
+            variant="outline"
+            className="min-h-11"
+            href="/hobby"
+            render={<Link href="/hobby" />}
+          >
+            趣味の開発一覧へ戻る
+          </LinkButton>
+          <LinkButton
+            variant="outline"
+            className="min-h-11"
+            href={unavailable ? "/#contact" : "/"}
+            render={<Link href={unavailable ? "/#contact" : "/"} />}
+          >
+            {unavailable ? "お問い合わせ" : "ホームへ戻る"}
+          </LinkButton>
         </nav>
       </main>
     );
@@ -49,16 +57,15 @@ export default function WorkArticlePage(props: Props) {
   const { article } = props;
   return (
     <main id="top" className={mainClass}>
-      <Button
-        asChild
+      <LinkButton
         variant="ghost"
         className="-ml-3 min-h-11 self-start px-3 text-muted-foreground"
+        href={detailHref}
+        render={<Link href={detailHref} />}
       >
-        <Link href={detailHref}>
-          <ArrowLeft aria-hidden="true" />
-          {work.title}の詳細へ戻る
-        </Link>
-      </Button>
+        <ArrowLeft aria-hidden="true" />
+        {work.title}の詳細へ戻る
+      </LinkButton>
 
       <Card.Root className="gap-0 border-border bg-card px-5 py-8 backdrop-blur-md sm:px-10 sm:py-10">
         <article className="flex flex-col gap-10">
@@ -78,15 +85,25 @@ export default function WorkArticlePage(props: Props) {
       </Card.Root>
 
       <nav aria-label="記事の関連リンク" className="flex flex-wrap gap-3">
-        <Button asChild variant="outline" className="min-h-11">
-          <Link href={detailHref}>作品詳細へ戻る</Link>
-        </Button>
-        <Button asChild variant="outline" className="min-h-11">
-          <Link href="/hobby">趣味の開発一覧へ戻る</Link>
-        </Button>
-        <Button asChild className="min-h-11">
-          <Link href="/#contact">お問い合わせ</Link>
-        </Button>
+        <LinkButton
+          variant="outline"
+          className="min-h-11"
+          href={detailHref}
+          render={<Link href={detailHref} />}
+        >
+          作品詳細へ戻る
+        </LinkButton>
+        <LinkButton
+          variant="outline"
+          className="min-h-11"
+          href="/hobby"
+          render={<Link href="/hobby" />}
+        >
+          趣味の開発一覧へ戻る
+        </LinkButton>
+        <LinkButton className="min-h-11" href="/#contact" render={<Link href="/#contact" />}>
+          お問い合わせ
+        </LinkButton>
       </nav>
     </main>
   );

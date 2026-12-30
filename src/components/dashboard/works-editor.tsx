@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@utakata-ui/react";
 import { projectCategories } from "@/content/portfolio";
 import {
   caseVisuals,

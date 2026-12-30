@@ -1,6 +1,6 @@
 import { Link } from "@void/react";
 
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@utakata-ui/react";
 
 export default function UtilsToolNotFound() {
   return (
@@ -10,12 +10,17 @@ export default function UtilsToolNotFound() {
     >
       <h1 className="text-4xl font-semibold">道具が見つかりません</h1>
       <div className="flex flex-wrap gap-3">
-        <Button asChild className="min-h-11">
-          <Link href="/">ホームへ戻る</Link>
-        </Button>
-        <Button asChild variant="outline" className="min-h-11">
-          <Link href="/hobby">趣味の開発一覧へ</Link>
-        </Button>
+        <LinkButton className="min-h-11" href="/" render={<Link href="/" />}>
+          ホームへ戻る
+        </LinkButton>
+        <LinkButton
+          variant="outline"
+          className="min-h-11"
+          href="/hobby"
+          render={<Link href="/hobby" />}
+        >
+          趣味の開発一覧へ
+        </LinkButton>
       </div>
     </main>
   );

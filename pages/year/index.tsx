@@ -1,6 +1,6 @@
 import { ArrowLeft, MoveRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@utakata-ui/react";
 import { ObservationCountdowns } from "@/components/portfolio/observation-countdowns";
 import { site } from "@/content/portfolio";
 import { yearHeading, yearStatusLabel } from "@/lib/year-record";
@@ -12,11 +12,13 @@ export default function YearIndexPage({ years, initialNow, goalYear, featuredGoa
       id="top"
       className="relative z-10 mx-auto flex max-w-[1120px] flex-col gap-8 px-4 pt-10 pb-20 sm:px-6 lg:pt-16 lg:pb-28"
     >
-      <Button asChild variant="ghost" className="-ml-3 min-h-11 self-start text-muted-foreground">
-        <a href="/">
-          <ArrowLeft aria-hidden="true" /> ホームへ戻る
-        </a>
-      </Button>
+      <LinkButton
+        variant="ghost"
+        className="-ml-3 min-h-11 self-start text-muted-foreground"
+        href="/"
+      >
+        <ArrowLeft aria-hidden="true" /> ホームへ戻る
+      </LinkButton>
       <header className="grid gap-3">
         <p className="flex items-center gap-2 text-xs font-medium tracking-widest text-primary">
           <span aria-hidden="true" className="observatory-porthole" /> ANNUAL OBSERVATION
@@ -65,11 +67,9 @@ export default function YearIndexPage({ years, initialNow, goalYear, featuredGoa
                   ほか {featuredGoal.planCount - featuredGoal.planTitles.length} 件の目標
                 </p>
               ) : null}
-              <Button asChild className="min-h-11 w-fit">
-                <a href={`/year/${goalYear}`}>
-                  目標とチェックリストを見る <MoveRight aria-hidden="true" />
-                </a>
-              </Button>
+              <LinkButton className="min-h-11 w-fit" href={`/year/${goalYear}`}>
+                目標とチェックリストを見る <MoveRight aria-hidden="true" />
+              </LinkButton>
             </>
           ) : (
             <p className="portfolio-copy text-muted-foreground">
