@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowUpRight, CalendarDays, MoveRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Circle, MoveRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/portfolio/section-heading";
 import { eventLabel } from "@/lib/calendar-milestone";
 import type { Milestone } from "@/lib/calendar-milestone";
-import type { YearRecord } from "@/content/year-records";
-import { yearHeading, yearStatusLabel } from "@/lib/year-record";
+import type { YearChecklistItem, YearRecord } from "@/content/year-records";
+import { checklistProgress, yearHeading, yearStatusLabel } from "@/lib/year-record";
 import type { YearStatus } from "@/lib/year-record";
 
 type YearLink = { year: number; status: YearStatus };
@@ -17,6 +17,55 @@ export function YearIndexLink() {
         <ArrowLeft aria-hidden="true" /> 年次観測記録の一覧へ
       </a>
     </Button>
+  );
+}
+
+function GoalChecklist({
+  title,
+  items,
+}: {
+  title: string;
+  items: ReadonlyArray<YearChecklistItem>;
+}) {
+  const { completed, total } = checklistProgress(items);
+  if (!total) {
+    return null;
+  }
+  return (
+    <div className="grid gap-3 border-t border-border pt-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm font-medium">達成チェックリスト</p>
+        <p className="text-sm font-medium tabular-nums text-primary">
+          {completed} / {total} 件完了
+        </p>
+      </div>
+      <progress
+        className="h-2 w-full overflow-hidden rounded-full bg-secondary accent-primary [&::-webkit-progress-bar]:bg-secondary [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary"
+        aria-label={`${title}のチェックリスト進捗`}
+        value={completed}
+        max={total}
+      />
+      <ul aria-label={`${title}の達成チェックリスト`} className="grid gap-2">
+        {items.map((item, index) => (
+          <li
+            key={index}
+            className="flex min-w-0 items-start gap-3 rounded-lg bg-secondary/30 px-3 py-2"
+          >
+            {item.completed ? (
+              <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
+            ) : (
+              <Circle aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+            )}
+            <span className="min-w-0 flex-1 break-words">{item.title}</span>
+            <span
+              className={`shrink-0 text-xs leading-6 ${item.completed ? "text-primary" : "text-muted-foreground"}`}
+            >
+              {item.completed ? "完了" : "未完了"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -33,6 +82,10 @@ export function YearRecordView({
 }) {
   const isPast = status === "past";
   const isFuture = status === "future";
+  const goals = isPast
+    ? record.plans.filter((plan) => (plan.checklist?.length ?? 0) > 0)
+    : record.plans;
+  const progress = checklistProgress(goals.flatMap((goal) => goal.checklist ?? []));
   const summary = record.summary || "この年のまとめはまだ公開していません。";
   return (
     <main
@@ -99,21 +152,33 @@ export function YearRecordView({
         </div>
       </header>
 
-      {!isPast && (
+      {(!isPast || goals.length > 0) && (
         <section aria-labelledby="year-plan-heading" className="grid gap-5">
           <SectionHeading
             id="year-plan-heading"
-            title="これから取り組みたいこと"
+            title={isPast ? "目標の達成記録" : `${record.year}年の目標`}
             eyebrow="NAVIGATION PLAN"
-            description="取り組むテーマと時期の目安。内容や順番は、実際に進めながら更新します。"
+            description={
+              isPast
+                ? "当時の目標に対するチェック項目の完了状況です。活動実績とは別に記録しています。"
+                : "これから取り組みたいことと時期の目安。達成に向けた項目の進捗を記録します。"
+            }
           />
-          {record.plans.length === 0 ? (
+          {progress.total > 0 && (
+            <p className="text-sm text-muted-foreground">
+              チェック項目の進捗{" "}
+              <strong className="font-semibold tabular-nums text-primary">
+                {progress.completed} / {progress.total} 件完了
+              </strong>
+            </p>
+          )}
+          {goals.length === 0 ? (
             <p className="rounded-xl border border-border bg-card p-6 text-muted-foreground">
-              計画はまだ公開していません。
+              目標はまだ公開していません。
             </p>
           ) : (
             <ol className="grid gap-3">
-              {record.plans.map((plan) => (
+              {goals.map((plan) => (
                 <li
                   key={plan.title}
                   className="grid gap-3 rounded-xl border border-border bg-card p-5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6 sm:p-6"
@@ -123,8 +188,11 @@ export function YearRecordView({
                     {plan.period}
                   </div>
                   <div className="grid min-w-0 gap-2">
-                    <h3 className="text-xl font-semibold">{plan.title}</h3>
-                    <p className="portfolio-copy text-muted-foreground">{plan.description}</p>
+                    <h3 className="break-words text-xl font-semibold">{plan.title}</h3>
+                    <p className="portfolio-copy break-words text-muted-foreground">
+                      {plan.description}
+                    </p>
+                    <GoalChecklist title={plan.title} items={plan.checklist ?? []} />
                     {plan.href && (
                       <a
                         href={plan.href}

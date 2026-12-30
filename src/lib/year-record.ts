@@ -1,4 +1,4 @@
-import type { YearRecord } from "@/content/year-records";
+import type { YearChecklistItem, YearRecord } from "@/content/year-records";
 import { JAPAN_TIME_ZONE, Temporal } from "@/lib/time";
 
 export type YearStatus = "past" | "current" | "future";
@@ -35,4 +35,9 @@ export function yearStatusLabel(status: YearStatus): string {
     return "振り返り";
   }
   return status === "future" ? "これから" : "現在進行中";
+}
+
+/** A count of completed checklist items, not a claim that the goal itself was achieved. */
+export function checklistProgress(items: ReadonlyArray<YearChecklistItem>) {
+  return { completed: items.filter((item) => item.completed).length, total: items.length };
 }

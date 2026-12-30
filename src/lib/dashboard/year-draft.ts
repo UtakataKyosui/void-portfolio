@@ -1,9 +1,15 @@
-import type { YearAchievement, YearPlan, YearRecord } from "@/content/year-records";
+import type {
+  YearAchievement,
+  YearChecklistItem,
+  YearPlan,
+  YearRecord,
+} from "@/content/year-records";
 import { Temporal } from "@/lib/time";
 import { record } from "./shared";
 
 export const yearLimits = {
   items: 50,
+  checklistItems: 20,
   title: 120,
   description: 1000,
   summary: 4000,
@@ -98,6 +104,25 @@ export function validateYear(value: unknown, publish: boolean): Validation {
     const plan: YearPlan = { period, title, description };
     if (href) {
       plan.href = href;
+    }
+    if (item?.checklist !== undefined) {
+      if (!Array.isArray(item.checklist) || item.checklist.length > yearLimits.checklistItems) {
+        return { ok: false, problem: `目標 ${plans.length + 1} のチェック項目は20件までです。` };
+      }
+      const checklist: Array<YearChecklistItem> = [];
+      for (const value of item.checklist) {
+        const task = record(value);
+        const title = string(task?.title, yearLimits.title);
+        if (title === null || typeof task?.completed !== "boolean") {
+          return {
+            ok: false,
+            problem: `目標 ${plans.length + 1} のチェック項目 ${checklist.length + 1} を確認してください。`,
+          };
+        }
+        checklist.push({ title, completed: task.completed });
+      }
+      // Preserve legacy records without this field, and remove unrecognized fields.
+      plan.checklist = checklist;
     }
     plans.push(plan);
   }

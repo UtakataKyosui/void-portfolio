@@ -1076,6 +1076,86 @@ describe("dashboard annual records", () => {
     ).toBe(200);
   });
 
+  it("saves checklist data privately and publishes only an explicitly confirmed snapshot", async () => {
+    const auth = await app.signIn();
+    const store = new AnnualStore(sqliteDb(sqlite));
+    const plan = {
+      title: "技術書",
+      period: "通年",
+      description: "執筆",
+      checklist: [
+        { title: "執筆", completed: false },
+        { title: "入稿", completed: false },
+      ],
+    };
+    const draft = { ...emptyYear(2028), theme: "テーマ", introduction: "紹介", plans: [plan] };
+    const first = { mode: "publish", revision: null, draft };
+    expect((await app.post("year-save", { cookie: "", csrf: "" }, first)).status).toBe(401);
+    expect((await app.post("year-save", { ...auth, csrf: "bad" }, first)).status).toBe(403);
+    expect(
+      (await app.post("year-save", auth, first, { origin: "https://other.test" })).status,
+    ).toBe(403);
+    expect((await store.published()).find((r) => r.year === 2028)).toBeUndefined();
+    expect((await app.post("year-save", auth, first)).status).toBe(200);
+    const updated = {
+      ...draft,
+      plans: [{ ...plan, checklist: [{ title: "執筆", completed: true }] }],
+    };
+    const edit = { mode: "draft", revision: 1, draft: updated };
+    expect((await app.post("year-save", auth, edit)).status).toBe(200);
+    const entries = await payload<AnnualResult>(await app.post("years", auth));
+    expect(entries.entries.find((entry) => entry.draft.year === 2028)).toMatchObject({
+      draft: updated,
+      revision: 2,
+      hasChanges: true,
+    });
+    expect((await store.published()).find((r) => r.year === 2028)).toEqual(draft);
+    expect(
+      (await app.post("year-save", auth, { mode: "publish", revision: 1, draft: updated })).status,
+    ).toBe(409);
+    expect(
+      (await app.post("year-save", auth, { mode: "publish", revision: 2, draft: updated })).status,
+    ).toBe(200);
+    expect((await store.published()).find((r) => r.year === 2028)).toEqual(updated);
+    await app.post("logout", auth);
+    expect(
+      (await app.post("year-save", auth, { mode: "publish", revision: 3, draft })).status,
+    ).toBe(401);
+    expect((await store.published()).find((r) => r.year === 2028)).toEqual(updated);
+  });
+
+  it("validates checklist shape and limits on the server, but permits an unfinished draft", async () => {
+    const auth = await app.signIn();
+    const draft = { ...emptyYear(2028), theme: "テーマ", introduction: "紹介" };
+    const goal = { title: "目標", period: "通年", description: "説明" };
+    for (const checklist of [
+      null,
+      {},
+      [{ title: "項目" }],
+      [{ title: "項目", completed: "false" }],
+      [{ title: "a".repeat(121), completed: false }],
+      Array.from({ length: 21 }, () => ({ title: "項目", completed: false })),
+    ]) {
+      const invalid = { ...draft, plans: [{ ...goal, checklist }] };
+      expect(
+        (await app.post("year-save", auth, { mode: "draft", revision: null, draft: invalid }))
+          .status,
+      ).toBe(400);
+    }
+    const incomplete = {
+      ...draft,
+      plans: [{ ...goal, checklist: [{ title: "", completed: false }] }],
+    };
+    expect(
+      (await app.post("year-save", auth, { mode: "publish", revision: null, draft: incomplete }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await app.post("year-save", auth, { mode: "draft", revision: null, draft: incomplete }))
+        .status,
+    ).toBe(200);
+  });
+
   it("protects a year against duplicate creation and concurrent writes", async () => {
     const auth = await app.signIn();
     const draft = emptyYear(2029);
