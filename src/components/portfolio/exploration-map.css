@@ -1,0 +1,237 @@
+/* A top-down document tree: standard disclosure controls own visibility.
+   The CSS connectors follow their own list items, so closing a subtree also
+   removes its connecting lines. There is no pan/zoom or scroll interception. */
+.exploration-layout {
+  --map-gap: 1rem;
+  --map-rail: 0.75rem;
+  --map-join: 2.25rem;
+  --map-line: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+.exploration-origin {
+  width: min(100%, 31rem);
+  margin-inline: auto;
+}
+
+.exploration-summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Use the direct summary, not group-open: ancestors are themselves details. */
+.exploration-node[open] > .exploration-summary {
+  border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+}
+
+.exploration-node[open] > .exploration-summary .exploration-chevron {
+  background: var(--secondary);
+}
+
+.exploration-node[open] > .exploration-summary .exploration-chevron svg {
+  transform: rotate(180deg);
+}
+
+.exploration-node[data-map-motion="closing"] > .exploration-summary .exploration-chevron svg {
+  transform: rotate(0deg);
+}
+
+.exploration-leaf > .exploration-node[open] > .exploration-summary {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* Each level owns its animation progress; nested disclosures do not inherit
+   the animated connector state of an ancestor. */
+.exploration-fanout,
+.exploration-descendants {
+  --tree-bus: 1;
+  --tree-spine: 1;
+  --tree-connector: 1;
+}
+
+.exploration-disclosure-content {
+  min-width: 0;
+}
+
+.exploration-fanout {
+  position: relative;
+  padding-block-start: 2rem;
+}
+
+.exploration-root-line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  width: 1px;
+  height: 1rem;
+  background: var(--map-line);
+  pointer-events: none;
+}
+
+/* Small displays keep the root above the branches but fold the sibling bus
+   down the left side. The layout never forces sideways panning. */
+.exploration-fanout::before {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-start: var(--map-rail);
+  width: calc(50% - var(--map-rail));
+  border-top: 1px solid var(--map-line);
+  transform: scaleX(var(--tree-bus));
+  transform-origin: right center;
+  content: "";
+}
+
+.exploration-branches {
+  position: relative;
+  margin-inline-start: var(--map-rail);
+}
+
+.exploration-branch {
+  position: relative;
+  padding-inline-start: var(--map-gap);
+}
+
+.exploration-branch::before {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: -1rem;
+  inset-block-end: 0;
+  width: 1px;
+  background: var(--map-line);
+  transform: scaleY(var(--tree-spine));
+  transform-origin: top center;
+  content: "";
+}
+
+.exploration-branch:last-child::before {
+  inset-block-end: auto;
+  height: calc(1rem + var(--map-join));
+}
+
+.exploration-branch::after {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: var(--map-join);
+  width: var(--map-gap);
+  border-top: 1px solid var(--map-line);
+  transform: scaleX(var(--tree-connector));
+  transform-origin: left center;
+  content: "";
+}
+
+/* A compact second-level sibling bus: two evidence nodes, each independently
+   expandable. The rail ends at the last node, even when its details are open. */
+.exploration-descendants {
+  --leaf-rail: 0.375rem;
+  --leaf-gap: 0.75rem;
+  --leaf-join: 1.5rem;
+  padding-block-start: 1.5rem;
+}
+
+.exploration-leaf-line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  height: 0.75rem;
+  width: 1px;
+  background: var(--map-line);
+  pointer-events: none;
+}
+
+.exploration-descendants::before {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: var(--leaf-rail);
+  width: calc(50% - var(--leaf-rail));
+  border-top: 1px solid var(--map-line);
+  transform: scaleX(var(--tree-bus));
+  transform-origin: right center;
+  content: "";
+}
+
+.exploration-leaves {
+  position: relative;
+  margin-inline-start: var(--leaf-rail);
+}
+
+.exploration-leaf {
+  position: relative;
+  padding-inline-start: var(--leaf-gap);
+}
+
+.exploration-leaf::before {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: -0.75rem;
+  inset-block-end: 0;
+  width: 1px;
+  background: var(--map-line);
+  transform: scaleY(var(--tree-spine));
+  transform-origin: top center;
+  content: "";
+}
+
+.exploration-leaf:last-child::before {
+  inset-block-end: auto;
+  height: calc(0.75rem + var(--leaf-join));
+}
+
+.exploration-leaf::after {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: var(--leaf-join);
+  width: var(--leaf-gap);
+  border-top: 1px solid var(--map-line);
+  transform: scaleX(var(--tree-connector));
+  transform-origin: left center;
+  content: "";
+}
+
+@media (min-width: 1024px) {
+  /* One centered root above a shared horizontal bus and four equal-level
+     children. Each lane expands in place so the sibling nodes do not move. */
+  .exploration-fanout {
+    padding-block-start: 3rem;
+  }
+
+  .exploration-root-line {
+    height: 1.5rem;
+  }
+
+  .exploration-fanout::before {
+    inset-block-start: 1.5rem;
+    inset-inline-start: calc(12.5% - 0.375rem);
+    inset-inline-end: calc(12.5% - 0.375rem);
+    width: auto;
+    transform-origin: center;
+  }
+
+  .exploration-branches {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    margin-inline-start: 0;
+  }
+
+  .exploration-branch {
+    padding-inline-start: 0;
+  }
+
+  .exploration-problem {
+    min-height: 15rem;
+  }
+
+  .exploration-branch::before,
+  .exploration-branch:last-child::before {
+    display: none;
+  }
+
+  .exploration-branch::after {
+    inset-block-start: -1.5rem;
+    inset-inline-start: 50%;
+    width: 1px;
+    height: 1.5rem;
+    border: 0;
+    background: var(--map-line);
+    transform: scaleY(var(--tree-connector));
+    transform-origin: top center;
+  }
+}

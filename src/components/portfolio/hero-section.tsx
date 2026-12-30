@@ -5,7 +5,10 @@ import { site, socials } from "@/content/portfolio";
 
 export function HeroSection() {
   return (
-    <section aria-labelledby="hero-heading" className="relative flex flex-col gap-8 pt-4 lg:pt-12 lg:pb-8">
+    <section
+      aria-labelledby="hero-heading"
+      className="relative flex flex-col gap-8 pt-4 lg:pt-12 lg:pb-8"
+    >
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
           <div className="flex flex-col gap-3">
@@ -25,10 +28,14 @@ export function HeroSection() {
           <div className="space-y-3">
             <p className="font-name text-2xl leading-relaxed tracking-wide sm:text-3xl">
               {site.tagline.map((phrase) => (
-                <span key={phrase} className="inline-block">{phrase}</span>
+                <span key={phrase} className="inline-block">
+                  {phrase}
+                </span>
               ))}
             </p>
-            <p className="portfolio-copy text-base text-muted-foreground sm:text-lg">{site.intro}</p>
+            <p className="portfolio-copy text-base text-muted-foreground sm:text-lg">
+              {site.intro}
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-2 sm:flex sm:flex-wrap sm:items-center">
@@ -52,9 +59,21 @@ export function HeroSection() {
               </Button>
             ))}
           </div>
-          <a href="/year" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            一年の活動とこれからの計画を見る <ArrowUpRight aria-hidden="true" className="size-4" />
-          </a>
+          <div className="flex flex-wrap gap-x-5">
+            <a
+              href="/profile"
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              課題から広がる技術の探索マップ <ArrowUpRight aria-hidden="true" className="size-4" />
+            </a>
+            <a
+              href="/year"
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              一年の活動とこれからの計画を見る{" "}
+              <ArrowUpRight aria-hidden="true" className="size-4" />
+            </a>
+          </div>
         </div>
 
         <figure className="observatory-window min-w-0 lg:col-span-5">
@@ -78,7 +97,13 @@ export function HeroSection() {
           </figcaption>
         </figure>
       </div>
-      <img src="/observatory-wave.svg" width={1200} height={40} alt="" className="h-7 w-full object-fill opacity-60" />
+      <img
+        src="/observatory-wave.svg"
+        width={1200}
+        height={40}
+        alt=""
+        className="h-7 w-full object-fill opacity-60"
+      />
     </section>
   );
 }
