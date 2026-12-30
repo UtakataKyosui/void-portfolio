@@ -3,10 +3,8 @@
   lism-trait, lism-primitive, lism-custom, lism-utility, components, utilities;
 @import "@utakata-ui/react/styles.css";
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
-/* 水槽テーマはダーク専用。shadcn/ui の dark: バリアントを常に有効にする */
+/* 水槽テーマはダーク専用。Tailwind の dark: バリアントを常に有効にする */
 @custom-variant dark (&);
 
 @theme inline {

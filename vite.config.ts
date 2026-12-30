@@ -18,8 +18,6 @@ export default defineConfig({
       "**/.void/**",
       "**/.wrangler/**",
       "**/.cloudflare/**",
-      // shadcn/ui が生成するファイル。CLI で再生成されるため lint 対象外にする
-      "src/components/ui/**",
       // Agent Skills の取り込み物（同梱スクリプトを含む）。上流のまま保つため lint 対象外にする
       ".agents/**",
     ],

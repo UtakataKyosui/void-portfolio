@@ -23,6 +23,9 @@
 
 ## UI and design work
 
+- Use the published `@utakata-ui/react` package for UI primitives. Consult its installed manifest, types, USAGE.md and bundled Skill; keep the observatory CSS tokens and Tailwind layout. Prefer LinkButton for navigation, Button for actions, and Sheet for modal panels. Do not re-add copied shadcn/ui components or duplicate Base UI focus or state logic.
+
+
 - Read `DESIGN.md` and inspect the existing page and components before changing the interface. Keep the portfolio’s underwater visual direction, established tokens, and interaction patterns unless the user asks for a different direction.
 - Choose only the skill or skills that fit the request. The skills under `.agents/skills/` are a toolbox; do not load the whole collection for routine UI work.
 - For a new visual direction, use `frontend-design` or `hallmark`, choosing the closer fit. Hallmark can design new pages; use it to redesign an existing interface only when the user names Hallmark.
