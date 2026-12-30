@@ -10,14 +10,14 @@ export const site = {
   themeName: "Utakata’s Underwater Observatory",
   tagline: ["アイデアは、", "日常に転がっている。"],
   intro:
-    "日常の面倒や不便をプログラムで解消し、ReactとTypeScriptを中心に使いやすい画面と仕組みを作っています。そこで得た知見や成果を共有しています。",
+    "日常や開発の面倒をプログラムで解消するフロントエンドエンジニア。ReactとTypeScriptを軸に、Goのバックエンド開発やRustのCLI開発へ領域を広げ、新しい言語・ツールを探究しています。",
   copyright: "© 2026 UtakataKyosui",
 } as const;
 
 // 作品の詳細ページからも戻れるよう、トップページのパスを付けておく
 export const navItems = [
   { label: "趣味の開発", href: "/hobby" },
-  { label: "プロフィール", href: "/#profile" },
+  { label: "プロフィール", href: "/profile" },
   { label: "年次記録", href: "/year" },
   { label: "お問い合わせ", href: "/#contact" },
 ] as const;
