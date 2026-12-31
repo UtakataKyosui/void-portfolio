@@ -22,3 +22,6 @@
 
 /fortune-tie.mjs
   Cache-Control: no-cache
+
+/goshuin.mjs
+  Cache-Control: no-cache

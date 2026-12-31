@@ -215,3 +215,23 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 .tie-drag-ghost span,.tie-drag-ghost small{font-size:11px;letter-spacing:.08em}
 @media(max-width:690px){.fortune-tie{margin:0;padding:14px 12px 10px}.fortune-controls>.fortune-draw{padding-bottom:16px}.tie-scene{max-width:280px}.fortune-grab-label{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.tie-scene *{animation:none!important;transition:none!important}}
+
+/* A digital commemorative seal in the same paper, indigo and vermilion palette. */
+.goshuin-section{background:#f5e8ca;background-image:radial-gradient(ellipse at 74% 50%,#fffae8,transparent 64%);color:var(--ink)}
+.goshuin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);align-items:center;gap:clamp(28px,8vw,105px);max-width:1100px}
+.goshuin-copy .eyebrow{margin-bottom:15px;letter-spacing:.11em}
+.goshuin-copy h2{color:var(--red);font-size:clamp(34px,4.5vw,60px)}
+.goshuin-lead{margin-top:22px;font-size:15px;line-height:2.1;color:#465664;max-width:420px}
+.goshuin-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:28px}
+.goshuin-download{background:transparent;border-color:#af8d51;color:#765321}
+.goshuin-download:hover{background:#f6dfac}
+.goshuin-svg-download{font-size:12px;color:#805b2d;text-decoration:underline;text-underline-offset:4px;padding:10px 3px}
+.goshuin-status{font-size:12px;color:#85532f;margin-top:10px;min-height:1.8em}
+.goshuin-note{font-size:11px;line-height:1.9;color:#625e54;margin-top:20px;max-width:425px}
+.goshuin-note a{text-decoration:underline;text-underline-offset:3px}
+.goshuin-sheet{margin:0;min-width:0;width:100%;max-width:428px;justify-self:center}
+.goshuin-paper-frame{background:#263e50;border:1px solid #bfa169;padding:clamp(7px,1.5vw,13px);box-shadow:9px 14px 0 #b69b6142,0 16px 40px #62543e23}
+.goshuin-art{display:block;width:100%;height:auto;overflow:hidden}
+.goshuin-sheet figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#806333;font-size:11px;letter-spacing:.09em;margin-top:20px}
+@media(max-width:690px){.goshuin-grid{grid-template-columns:1fr;gap:22px}.goshuin-copy h2{font-size:36px}.goshuin-lead{margin-top:14px;font-size:14px}.goshuin-actions{margin-top:20px;gap:9px}.goshuin-actions .button{padding:11px 14px;min-height:46px}.goshuin-sheet{max-width:350px}.goshuin-note{margin-top:12px}.goshuin-sheet figcaption{font-size:10px}}
+@media(max-width:355px){.header nav{gap:6px;font-size:10px}.nav-fortune span{display:none}}

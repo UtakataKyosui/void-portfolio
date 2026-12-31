@@ -22,7 +22,7 @@ jobs:
       - name: Test New Year countdown
         run: |
           node --check site/app.js
-          node --test tests/countdown.test.mjs tests/fortune-tie.test.mjs
+          node --test tests/countdown.test.mjs tests/fortune-tie.test.mjs tests/goshuin.test.mjs
       - name: Real browser paper-to-rack interaction
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
@@ -55,6 +55,7 @@ jobs:
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/?v=$GITHUB_SHA" -o /tmp/newyear-index.html &&
               grep -Fq 'id="countdown-clock"' /tmp/newyear-index.html &&
               grep -Fq 'src="./app.js?v=tie-rack-history-2027"' /tmp/newyear-index.html &&
+              grep -Fq 'id="goshuin-art"' /tmp/newyear-index.html &&
               curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/countdown.mjs?v=$GITHUB_SHA" -D /tmp/newyear-countdown.headers -o /tmp/newyear-countdown.mjs &&
               cmp -s site/countdown.mjs /tmp/newyear-countdown.mjs; then
               break
@@ -80,6 +81,9 @@ jobs:
           fetch_exact fortune-tie.mjs /tmp/fortune-tie.mjs
           grep -Ei '^content-type: *(application|text)/(javascript|ecmascript)' /tmp/fortune-tie.mjs.headers
           fetch_exact app.js /tmp/newyear-app.js
+          fetch_exact goshuin.mjs /tmp/newyear-goshuin.mjs
+          fetch_exact media/goshuin-2027.svg /tmp/newyear-goshuin.svg
+          grep -Fq 'id="goshuin-art"' /tmp/newyear-index.html
           grep -Fq 'src="./app.js?v=tie-rack-history-2027"' /tmp/newyear-index.html
           grep -Ei '^content-type: *(application|text)/(javascript|ecmascript)' /tmp/newyear-countdown.headers
           grep -Fq 'property="og:url" content="https://utakata-newyear-2027.utakata.workers.dev/"' /tmp/newyear-index.html

@@ -32,7 +32,7 @@ try{
   ws.addEventListener("message",ev=>{const m=JSON.parse(ev.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);if(m.error)p.reject(Error(m.error.message));else p.resolve(m.result);}else if(m.method==="Runtime.exceptionThrown"){errors.push(m.params.exceptionDetails.text);}});
   const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
   const ev=async expression=>{const x=await send("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(x.exceptionDetails)throw Error(x.exceptionDetails.text);return x.result.value;};
-  const until=async(fn)=>{for(let i=0;i<100;i++){if(await fn())return;await sleep(50);}throw Error("condition timed out");};
+  const until=async(fn)=>{for(let i=0;i<300;i++){if(await fn())return;await sleep(50);}throw Error("condition timed out");};
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
@@ -85,6 +85,26 @@ try{
   assert.equal(await ev("document.documentElement.scrollWidth<=innerWidth"),true);
   assert.deepEqual(errors,[]);
   console.log("Mobile: direct touch drag to rack passed.");
+  // Verify the real brush animation and locally rendered downloadable card.
+  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
+  await ev("document.getElementById('goshuin-replay').click()");
+  await until(()=>ev("document.getElementById('goshuin-brush').getAttribute('visibility')==='visible' && document.getElementById('goshuin-seal-zodiac').getAttribute('opacity')==='0'"));
+  await until(()=>ev("document.getElementById('goshuin-status').textContent==='記念印が完成しました。'"));
+  assert.equal(await ev("document.querySelectorAll('[data-ink-trace][stroke-dashoffset=\"0\"]').length"),16);
+  assert.equal(await ev("document.getElementById('goshuin-seal-zodiac').getAttribute('opacity')"),"1");
+  assert.equal(await ev("document.getElementById('goshuin-seal-name').getAttribute('opacity')"),"1");
+  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+  await ev("document.getElementById('goshuin-replay').click()");
+  assert.equal(await ev("document.getElementById('goshuin-status').textContent"),"記念印が完成しました。");
+  await send("Page.setDownloadBehavior",{behavior:"allow",downloadPath:profile});
+  await ev("document.getElementById('goshuin-download').click()");
+  await until(()=>ev("document.getElementById('goshuin-status').textContent==='PNGの保存を開始しました。'"));
+  let png;
+  for(let i=0;i<100;i++){try{png=await readFile(join(profile,"utakata-goshuin-2027.png"));break;}catch{await sleep(100);}}
+  assert.ok(png,"PNG download missing");
+  assert.equal(png.readUInt32BE(16),1140);assert.equal(png.readUInt32BE(20),1560);
+  assert.deepEqual(errors,[]);
+  console.log("Memorial seal: 16 brush strokes, two stamps, reduced motion and PNG download passed.");
 } finally {
   ws?.close();child.kill("SIGTERM");server.closeAllConnections();server.close();await sleep(250);await rm(profile,{recursive:true,force:true});
 }
