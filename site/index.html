@@ -27,6 +27,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
+  <script type="module" src="./countdown.mjs"></script>
 </head>
 <body>
 <a href="#main" class="skip">本文へ移動</a>
@@ -45,10 +46,25 @@
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="hero-stage">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="red-dot"></span> 令和九年 <span class="separator">/</span> 2027.01.01</p>
-        <p class="kanji" aria-hidden="true">謹賀新年</p>
-        <h1 id="hero-title">あけまして<br>おめでとうございます。</h1>
-        <p class="hero-sub">新しい一年が、実りあるものになりますように。<br>本年もよろしくお願い申し上げます。</p>
+        <p class="eyebrow"><span class="red-dot"></span> <span id="hero-era">令和九年</span> <span class="separator">/</span> <span id="hero-date">2027.01.01</span></p>
+        <div id="newyear-countdown" class="newyear-countdown" hidden>
+          <p class="countdown-year" aria-hidden="true">2026 <span>→</span> 2027</p>
+          <h1 id="countdown-heading">2027年まであと</h1>
+          <div class="countdown-clock" id="countdown-clock" role="timer" aria-live="off" aria-label="年越しまでの残り時間">
+            <div class="countdown-unit"><span class="countdown-digit" id="countdown-hours">00</span><span class="countdown-unit-label">時間</span></div>
+            <span class="countdown-colon" aria-hidden="true">:</span>
+            <div class="countdown-unit"><span class="countdown-digit" id="countdown-minutes">00</span><span class="countdown-unit-label">分</span></div>
+            <span class="countdown-colon" aria-hidden="true">:</span>
+            <div class="countdown-unit"><span class="countdown-digit" id="countdown-seconds">00</span><span class="countdown-unit-label">秒</span></div>
+          </div>
+          <p class="countdown-note">2027年1月1日 0:00 <span>日本時間（JST）</span></p>
+        </div>
+        <div id="newyear-greeting">
+          <p class="kanji" aria-hidden="true">謹賀新年</p>
+          <h1 id="hero-title">あけまして<br>おめでとうございます。</h1>
+          <p class="hero-sub">新しい一年が、実りあるものになりますように。<br>本年もよろしくお願い申し上げます。</p>
+        </div>
+        <p id="newyear-announcement" class="visually-hidden" role="status"></p>
         <div class="hero-actions">
           <a class="button primary" href="#film"><span class="play-icon" aria-hidden="true"></span> 新春の映像を見る</a>
           <a class="button text-button" href="#fortune">おみくじを引く <span aria-hidden="true">↓</span></a>
@@ -95,7 +111,7 @@
         <span class="landscape-label"><span>初日の出</span><span>THE FIRST SUNRISE</span></span>
       </div>
     </div>
-    <div class="hero-bottom"><span>元旦 / 2027</span><span>2027年 新年のご挨拶</span><a href="#film">SCROLL <span aria-hidden="true">↓</span></a></div>
+    <div class="hero-bottom"><span id="hero-bottom-date">元旦 / 2027</span><span>2027年 新年のご挨拶</span><a href="#film">SCROLL <span aria-hidden="true">↓</span></a></div>
   </section>
 
   <section class="section film-section" id="film" aria-labelledby="film-heading">
