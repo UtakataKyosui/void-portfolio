@@ -7,6 +7,7 @@ import { ContactSection } from "./contact-section";
 import { HeroSection } from "./hero-section";
 import { ProfileSection } from "./profile-section";
 import { SiteHeader } from "./site-header";
+import { UnderwaterBackground } from "./underwater-background";
 
 describe("Utakata-UI portfolio integration", () => {
   it("renders real links for navigation rather than nested action buttons", () => {
@@ -43,6 +44,19 @@ describe("Utakata-UI portfolio integration", () => {
     expect(help).toContain("<button");
     expect(help).toContain('aria-expanded="false"');
     expect(help).toContain("ヘルプ");
+  });
+
+  it("has a named background motion toggle and a static paused fallback", () => {
+    const header = renderToStaticMarkup(
+      <SiteHeader backgroundPaused onToggleBackground={() => {}} />,
+    );
+    expect(header).toContain('aria-label="背景のアニメーションを停止"');
+    expect(header).toContain('aria-pressed="true"');
+    expect(header).toContain("motion-reduce:hidden");
+    const background = renderToStaticMarkup(<UnderwaterBackground paused />);
+    expect(background).toContain('data-background-paused=""');
+    expect(background).not.toContain("ocean-bubble");
+    expect(background).toContain("observatory-reading-scrim");
   });
 
   it("keeps the owner login as a native POST form and submit action", () => {

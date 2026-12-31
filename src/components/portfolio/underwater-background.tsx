@@ -71,7 +71,7 @@ function whenIdle(signal: AbortSignal, callback: () => void) {
   }
 }
 
-export function UnderwaterBackground() {
+export function UnderwaterBackground({ paused = false }: { paused?: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export function UnderwaterBackground() {
 
     function update(reduced: boolean) {
       stop();
-      if (reduced || cssOnly) {
+      if (paused || reduced || cssOnly) {
         return;
       }
 
@@ -124,12 +124,16 @@ export function UnderwaterBackground() {
       motion.removeEventListener("change", onMotionChange);
       stop();
     };
-  }, []);
+  }, [paused]);
 
   return (
-    <div aria-hidden="true" className="ocean pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div
+      aria-hidden="true"
+      data-background-paused={paused ? "" : undefined}
+      className="ocean pointer-events-none fixed inset-0 z-0 overflow-hidden"
+    >
       <div ref={hostRef} className="underwater-background absolute inset-0 z-10" />
-      <AmbientBubbles />
+      {!paused && <AmbientBubbles />}
       <div className="observatory-reading-scrim" />
     </div>
   );
