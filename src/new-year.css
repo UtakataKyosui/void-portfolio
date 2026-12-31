@@ -53,6 +53,8 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
   --sunrise-horizon: 51%;
   --sunrise-x: 74%;
   --sunrise-size: clamp(9rem, 18vw, 17rem);
+  --sunrise-duration: 7s;
+  --sunrise-delay: 0.4s;
   background: #07101c;
 }
 
@@ -75,6 +77,43 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
   border: 1px solid #ffc48b;
   background: linear-gradient(180deg, #c83122, #df4c2d 58%, #ed7548);
   box-shadow: 0 0 0 0.45rem #fae1a625, 0 0 80px #f8ca7559;
+}
+
+/* Three light layers used only while the sun rises. They rest fully transparent, so the
+ * finished picture (and every contrast check made on it) is the still illustration. */
+.new-year-night,
+.new-year-dawn,
+.new-year-dusk {
+  position: absolute;
+  opacity: 0;
+}
+
+.new-year-night {
+  inset: 0 0 calc(100% - var(--sunrise-horizon));
+  background:
+    radial-gradient(ellipse 70% 42% at var(--sunrise-x) 100%, #a8483a, #6b3340 45%, transparent 100%),
+    linear-gradient(to bottom, #0a1226 10%, #1b2140 55%, #43304a 100%);
+}
+
+.new-year-dawn {
+  inset-inline-start: var(--sunrise-x);
+  inset-block-start: var(--sunrise-horizon);
+  inline-size: calc(var(--sunrise-size) * 3.4);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  transform-origin: 0 0;
+  background: radial-gradient(circle closest-side, #ffcf8a, #ff9a5899 34%, #e4603f40 64%, transparent);
+}
+
+.new-year-dusk {
+  inset: 0;
+  background: linear-gradient(to bottom, #0a122666, #0a1226b3 var(--sunrise-horizon), #060c18cc);
+  /* Leave the light source itself clear, so the first sliver of sun glows. */
+  mask-image: radial-gradient(
+    circle calc(var(--sunrise-size) * 1.5) at var(--sunrise-x) var(--sunrise-horizon),
+    #0003 35%,
+    #000
+  );
 }
 
 .new-year-fuji {
@@ -196,12 +235,89 @@ html:has([data-portfolio-theme="new-year"]) .new-year-theme-bar button {
   }
 }
 
-/* A small light shimmer, never a required animation; the existing pause control
- * and OS reduced-motion preference stop it completely. */
+/* The first sunrise of the year. Home and the postcard each play it once: the sky lightens, the sun
+ * climbs out of the sea, then its reflection reaches the viewer and keeps a small shimmer.
+ * Only transform and opacity move, and every keyframe ends on the still illustration, so the pause
+ * control and the OS reduced-motion preference simply show the risen sun. */
 @media (prefers-reduced-motion: no-preference) {
   .new-year-sunrise:not([data-background-paused]) .new-year-reflection {
-    animation: new-year-glint 5s ease-in-out infinite alternate;
+    animation: new-year-glint 5s ease-in-out infinite alternate-reverse;
   }
+
+  :is(html:has(main[data-home-scroll]), .new-year-welcome) .new-year-sunrise:not([data-background-paused]) {
+    .new-year-night,
+    .new-year-dawn,
+    .new-year-sun,
+    .new-year-dusk,
+    .new-year-horizon {
+      animation: var(--sunrise-duration) var(--sunrise-delay) backwards;
+    }
+
+    .new-year-night {
+      animation-name: new-year-night;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+    }
+
+    .new-year-dawn {
+      animation-name: new-year-dawn;
+      animation-timing-function: ease-in-out;
+    }
+
+    .new-year-sun {
+      animation-name: new-year-sun;
+      animation-timing-function: cubic-bezier(0.4, 0.2, 0.5, 1);
+    }
+
+    .new-year-dusk {
+      animation-name: new-year-night;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+    }
+
+    .new-year-horizon {
+      animation-name: new-year-horizon;
+      animation-timing-function: ease-out;
+    }
+
+    .new-year-reflection {
+      transform-origin: 0 0;
+      animation:
+        new-year-reflection var(--sunrise-duration) var(--sunrise-delay) cubic-bezier(0.4, 0.2, 0.5, 1) backwards,
+        new-year-glint 5s calc(var(--sunrise-duration) + var(--sunrise-delay)) ease-in-out infinite alternate-reverse;
+    }
+  }
+
+  /* Do not spend Home's sunrise behind the postcard; it continues once the card is closed. */
+  html:has(dialog[data-new-year-welcome][open]) .new-year-sunrise:not(dialog .new-year-sunrise) * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes new-year-night {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Individual properties compose with the static centering transforms. */
+@keyframes new-year-sun {
+  from { translate: 0 96%; }
+  to { translate: 0 0; }
+}
+
+@keyframes new-year-dawn {
+  from { opacity: 0.35; scale: 0.7; }
+  45% { opacity: 1; }
+  to { opacity: 0; scale: 1.15; }
+}
+
+@keyframes new-year-horizon {
+  from { opacity: 0.25; }
+  40%, to { opacity: 1; }
+}
+
+@keyframes new-year-reflection {
+  from { opacity: 0; scale: 0.6 0.05; }
+  15% { opacity: 0; }
+  to { opacity: 1; scale: 1 1; }
 }
 
 @keyframes new-year-glint {
@@ -363,12 +479,29 @@ html:has(dialog[data-new-year-welcome][open]) {
   --sunrise-horizon: 74%;
   --sunrise-x: 78%;
   --sunrise-size: clamp(11rem, 24vw, 24rem);
+  /* The card is still on its way down, so its sun starts as it lands and rises sooner. */
+  --sunrise-duration: 4.2s;
+  --sunrise-delay: 0.6s;
 }
 
 .new-year-welcome .new-year-sky {
   background:
     radial-gradient(ellipse at 81% 100%, #f6ae64, transparent 62%),
     linear-gradient(148deg, #fff7e8 12%, #f9e6be 70%, #eda573);
+}
+
+/* Morning mist rather than night: the message is dark ink on this sky and must stay readable. */
+.new-year-welcome .new-year-night {
+  background:
+    radial-gradient(ellipse at 81% 100%, #eaa88c, transparent 58%),
+    linear-gradient(148deg, #f6eee8 12%, #ead9dc 70%, #d9b3b0);
+}
+
+/* Only the sea darkens; the ink never sits on this layer's tint. */
+.new-year-welcome .new-year-dusk {
+  inset-block-start: var(--sunrise-horizon);
+  background: linear-gradient(to bottom, #1b214066, #0a1226a6);
+  mask-image: none;
 }
 
 .new-year-welcome .new-year-fuji {
