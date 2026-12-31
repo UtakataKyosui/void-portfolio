@@ -75,7 +75,7 @@ describe("New Year sunrise layers", () => {
     const order = ["sky", "night", "dawn", "sun", "fuji", "sea", "reflection", "horizon", "dusk", "scrim"]
       .map((layer) => html.indexOf(`class="new-year-${layer}"`));
     expect(order).not.toContain(-1);
-    expect(order).toEqual(order.toSorted((a, b) => a - b));
+    expect(order.slice(1).every((position, index) => position > order[index])).toBe(true);
     expect(html).not.toContain("data-background-paused");
   });
 });
