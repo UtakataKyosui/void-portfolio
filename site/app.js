@@ -53,7 +53,10 @@
 
   try {
     const saved = sessionStorage.getItem(key);
-    if (saved !== null && /^[0-5]$/.test(saved)) show(Number(saved), false, false);
+    if (saved !== null && /^[0-5]$/.test(saved)) {
+      show(Number(saved), false, false);
+      box.classList.add("is-revealed");
+    }
   } catch { /* Private browsing can restrict session storage. The game still works. */ }
 
   button.addEventListener("click", () => {
@@ -63,11 +66,13 @@
     button.textContent = "おみくじを引いています…";
     paper.setAttribute("aria-busy", "true");
     announcement.textContent = "";
+    box.classList.remove("is-revealed");
     box.classList.add("is-drawing");
     setTimeout(() => {
       const index = randomIndex(fortunes.length);
       try { sessionStorage.setItem(key, String(index)); } catch { /* no persistence needed */ }
       box.classList.remove("is-drawing");
+      box.classList.add("is-revealed");
       paper.removeAttribute("aria-busy");
       show(index, !reduceMotion.matches, true);
       button.disabled = false;
@@ -75,6 +80,6 @@
       if (paper.getBoundingClientRect().top > window.innerHeight - 90) {
         paper.scrollIntoView({behavior:reduceMotion.matches ? "instant" : "smooth",block:"nearest"});
       }
-    }, reduceMotion.matches ? 0 : 780);
+    }, reduceMotion.matches ? 0 : 1920);
   });
 })();

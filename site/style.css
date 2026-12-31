@@ -48,9 +48,29 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 .fortune-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);max-width:942px;margin:auto;gap:clamp(18px,5vw,58px);align-items:stretch;position:relative}
 .fortune-draw{text-align:center;display:flex;flex-direction:column;align-items:center;padding:25px 0 20px;justify-content:center}
 .fortune-box-scene{display:grid;place-items:center;min-height:290px}.fortune-box{display:block;width:min(100%,290px);height:auto}
-.fortune-box.is-drawing .shake-object{transform-origin:145px 147px;animation:shake .76s ease-in-out both}.fortune-box.is-drawing .draw-stick{animation:stick .76s ease-out both}
-@keyframes shake{0%,100%{transform:rotate(0deg)}20%,60%{transform:rotate(14deg)}40%,80%{transform:rotate(-14deg)}}
-@keyframes stick{0%,40%{transform:translateY(9px)}75%,100%{transform:translateY(-15px)}}
+.fortune-box{overflow:visible}.fortune-box .shake-object{transform-origin:145px 147px;transform-box:view-box}
+.fortune-box .draw-stick{opacity:0;transform:translateY(50px)}
+.fortune-box.is-drawing .shake-object{animation:draw-fortune 1.92s linear both}
+.fortune-box.is-drawing .draw-stick{animation:drop-fortune-stick 1.92s linear both}
+.fortune-box.is-revealed .shake-object{transform:rotate(191deg) translateY(0)}
+.fortune-box.is-revealed .draw-stick{opacity:1;transform:translateY(-30px)}
+@keyframes draw-fortune{
+ 0%{transform:translateY(0) rotate(0)}
+ 5%{transform:translateY(-16px) rotate(11deg)}
+ 12%{transform:translateY(18px) rotate(11deg)}
+ 19%{transform:translateY(-19px) rotate(11deg)}
+ 26%{transform:translateY(18px) rotate(11deg)}
+ 33%{transform:translateY(-19px) rotate(11deg)}
+ 40%{transform:translateY(17px) rotate(11deg)}
+ 47%{transform:translateY(-10px) rotate(11deg)}
+ 54%{transform:translateY(0) rotate(11deg);animation-timing-function:cubic-bezier(.22,.7,.3,1)}
+ 78%,100%{transform:translateY(0) rotate(191deg)}
+}
+@keyframes drop-fortune-stick{
+ 0%,80%{opacity:0;transform:translateY(50px)}
+ 81%{opacity:1;transform:translateY(55px);animation-timing-function:cubic-bezier(.4,0,.9,.8)}
+ 97%,100%{opacity:1;transform:translateY(-30px)}
+}
 .draw-caption{font-size:13px;margin:20px 0;color:#e1e5df}
 .draw-button{min-width:min(240px,100%);background:#e4c88d;color:#3b2917;box-shadow:0 3px 0 #9f7948;font-size:15px;justify-content:space-between}
 .draw-button:hover{background:#f4dca7}.draw-button:disabled{opacity:.7;cursor:wait;transform:none}
@@ -100,3 +120,21 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
  .hero-actions .button{padding:11px 10px}.hero-actions{gap:7px}.fortune-details div{grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:8px}.fortune-details dt{font-size:10px}.fortune-details dd{font-size:11px}.footer-inner a{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.button:hover{transform:none}.hero-sun{transform:none}.sun-rays{opacity:.38}.reflection{opacity:1}}
+
+/* Two formats, equally easy to download. Larger preview for the horizontal card;
+   the vertical card preserves its postal aspect ratio rather than cropping. */
+.card-gallery-heading{margin-bottom:34px}.card-gallery-heading p:not(.eyebrow){color:#53616b}
+.card-variants{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:clamp(20px,4vw,54px)}
+.card-variant{min-width:0;display:flex;flex-direction:column;gap:15px}
+.card-variant-label{display:flex;align-items:center;gap:11px;color:var(--ink)}
+.card-variant-label h3{font:23px var(--serif);letter-spacing:.11em;margin:0}
+.variant-number{font-size:11px;color:#806333;border:1px solid #ad8a4c;padding:0 5px;line-height:1.6}
+.variant-ratio{font-size:11px;color:#806333;letter-spacing:.08em;margin-left:auto}
+.portrait-card .card-preview{max-width:400px;width:100%;margin:0 auto}
+.card-download{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:2px}
+.card-download .file-detail{font-size:10px;letter-spacing:.07em;color:#806333}
+@media(max-width:690px){
+ .card-gallery-heading{margin-bottom:24px}.card-variants{grid-template-columns:1fr;gap:35px}.card-variant{gap:11px}
+ .card-variant-label h3{font-size:20px}.card-download .button{font-size:12px;padding:11px 15px;min-height:47px}
+ .portrait-card .card-preview{max-width:340px}
+}
