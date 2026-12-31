@@ -29,3 +29,7 @@ At the user's request, the previous left-side date and lower-right 京水 inscri
 ## Interactive virtual goshuinchō
 
 The site now offers a blank right-hand page in an opened digital goshuin book. An explicit button or page press lowers the carved wooden stamp, reveals the red floral wave pattern upon contact, then writes the sixteen black brush strokes and the date. The finished impression is retained in sessionStorage and restored on reload. Visitors can replay, and the PNG/SVG download becomes available after receiving the seal. This is a creative commemorative gift, not an actual shrine-issued goshuin. Reduced motion instantly places the finished impression after user activation. The sunrise caption was spaced farther from its illustration, with responsive layout checks.
+
+## Stroke isolation
+
+To prevent broad reveal masks from exposing future strokes at intersections, each of the 16 reveal traces is additionally clipped to a hand-fitted stroke corridor in the actual Yuji Boku glyph outline. The second character's horizontal strokes deliberately exclude the not-yet-written vertical stroke. A partial raster render of only the first five strokes of 沫 was reviewed and confirms that the vertical stem is not rendered ahead of its own stroke. The finished typeface remains unchanged.

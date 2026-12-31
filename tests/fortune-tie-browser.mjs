@@ -92,6 +92,7 @@ try{
   // The visitor must explicitly choose the blank page of the open goshuin book.
   assert.equal(await ev("document.getElementById('goshuin-page-action').hidden"),false);
   assert.equal(await ev("document.getElementById('goshuin-pattern').getAttribute('opacity')"),"0");
+  assert.equal(await ev("Array.from(document.querySelectorAll('[data-ink-trace]')).every((p,i)=>p.getAttribute('clip-path')==='url(#awa-stroke-clip-'+(i+1)+')' && !!document.getElementById('awa-stroke-clip-'+(i+1)))"),true);
   assert.equal(await ev("document.getElementById('goshuin-download').disabled"),true);
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
   await ev("document.getElementById('goshuin-page-action').scrollIntoView({block:'center',behavior:'instant'})");
