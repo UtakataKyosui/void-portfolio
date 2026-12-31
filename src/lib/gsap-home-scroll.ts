@@ -5,7 +5,8 @@ import { observationSnapOffset } from "./home-scroll";
 
 gsap.registerPlugin(Observer, ScrollTrigger);
 
-const isLocked = () => document.body.hasAttribute("data-scroll-locked");
+const isLocked = () => document.body.hasAttribute("data-scroll-locked") ||
+  document.querySelector("dialog[data-new-year-welcome][open]") !== null;
 
 function isElement(node: EventTarget): node is Element {
   return "nodeType" in node && node.nodeType === Node.ELEMENT_NODE;
