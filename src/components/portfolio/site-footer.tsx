@@ -29,13 +29,7 @@ export function SiteFooter() {
           ))}
         </nav>
         <div className="flex flex-col items-center gap-1 sm:items-end">
-          <a
-            href="/dashboard"
-            rel="nofollow"
-            className="inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            開発ダッシュボード（本人用）
-          </a>
+          <p className="text-sm text-muted-foreground">閲覧専用のデザインプレビュー（公開済みサンプル）</p>
           <p className="text-xs text-muted-foreground">{site.themeName}</p>
           <p className="text-sm text-muted-foreground">{site.copyright}</p>
         </div>

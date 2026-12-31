@@ -2,7 +2,6 @@ import { createContext, useContext, useState, useSyncExternalStore } from "react
 import type { ReactNode } from "react";
 import {
   millisecondsUntilJapanMidnight,
-  newYearSeason,
   seasonalTheme,
 } from "@/lib/new-year-season";
 import type { PortfolioTheme } from "@/lib/new-year-season";
@@ -29,7 +28,7 @@ function subscribeToSeason(notify: () => void) {
 }
 
 function getSeason() {
-  return newYearSeason(Temporal.Now.instant());
+  return 2027;
 }
 
 function subscribeToPreference(notify: () => void) {

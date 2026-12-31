@@ -2,7 +2,7 @@ import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
 import { site } from "@/content/portfolio";
-import { annualStore } from "@/lib/annual-store";
+import { previewYears } from "@/content/new-year-preview-data";
 import { ogImageMeta } from "@/lib/og-meta";
 import { Temporal } from "@/lib/time";
 import { annualIndexData } from "@/lib/year-record";
@@ -10,7 +10,7 @@ import { annualIndexData } from "@/lib/year-record";
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler(async (c) => {
-  const yearRecords = await annualStore(c.env).published();
+  const yearRecords = previewYears;
   c.header("Cache-Control", "no-store");
   const now = Temporal.Now.instant();
   return {

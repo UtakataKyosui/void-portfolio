@@ -1,7 +1,6 @@
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
-import { env } from "void/env";
-import { getAchievements } from "@/lib/notion";
+import type { getAchievements } from "@/lib/notion";
 
 import { explorationIntro } from "@/content/exploration";
 import { site } from "@/content/portfolio";
@@ -12,10 +11,7 @@ export const revalidate = 0;
 export const loader = defineHandler(async (c) => {
   c.header("Cache-Control", "no-store");
   return {
-    achievements: await getAchievements({
-      token: env.NOTION_TOKEN,
-      databaseId: env.NOTION_ACHIEVEMENTS_DATABASE_ID,
-    }),
+    achievements: [] as Awaited<ReturnType<typeof getAchievements>>,
   };
 });
 export type Props = InferProps<typeof loader>;

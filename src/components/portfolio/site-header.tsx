@@ -146,7 +146,7 @@ export function SiteHeader({
           <div className="mx-auto flex min-w-0 max-w-[1120px] items-center justify-between gap-2 px-4 sm:px-6">
             <p className="text-sm leading-tight text-foreground">
               <span className="hidden sm:inline">{seasonYear}年 </span>
-              三が日限定
+              正月プレビュー
               <span className="hidden sm:inline">
                 {" "}
                 · {theme === "new-year" ? "初日の出" : "通常表示"}

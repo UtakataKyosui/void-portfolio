@@ -1,0 +1,42 @@
+name: Deploy isolated New Year preview
+
+on:
+  push:
+    branches: [preview/new-year-2027]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: new-year-design-preview-2027
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/preview/new-year-2027'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Isolate the build output
+        run: python3 scripts/prepare-new-year-preview.py
+      - name: Validate target and bindings without uploading
+        run: npx --no-install cf deploy --prebuilt --provision=false --dry-run
+      - name: Deploy preview Worker only
+        run: npx --no-install cf deploy --prebuilt --provision=false
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_WORKERS_SUBDOMAIN: utakata
+      - name: Confirm preview route
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 20 https://portfolio-newyear-preview-2027.utakata.workers.dev/ -o preview.html
+          grep -q 'data-portfolio-theme="new-year"' preview.html
+          grep -q 'data-new-year-welcome' preview.html
+          echo "Preview: https://portfolio-newyear-preview-2027.utakata.workers.dev/" >> "$GITHUB_STEP_SUMMARY"

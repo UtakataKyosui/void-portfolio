@@ -1,6 +1,5 @@
 import { defineMiddleware } from "void";
-import { newYearSeason, isSeasonalPortfolioPath } from "@/lib/new-year-season";
-import { Temporal } from "@/lib/time";
+import { isSeasonalPortfolioPath } from "@/lib/new-year-season";
 
 declare module "void" {
   interface CloudContextVariables {
@@ -15,7 +14,7 @@ declare module "void" {
 export default defineMiddleware(async (c, next) => {
   const seasonalPortfolio = isSeasonalPortfolioPath(c.req.path);
   c.set("shared", {
-    newYearSeason: seasonalPortfolio ? newYearSeason(Temporal.Now.instant()) : null,
+    newYearSeason: seasonalPortfolio ? 2027 : null,
     seasonalPortfolio,
   });
   await next();
