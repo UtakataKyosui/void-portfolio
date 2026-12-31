@@ -39,7 +39,7 @@ try{
   await send("Emulation.setDeviceMetricsOverride",{width:1440,height:1020,deviceScaleFactor:1,mobile:false});
   await send("Page.navigate",{url:base});
   await until(()=>ev("document.readyState==='complete' && !!document.getElementById('tie-drag-ghost')"));
-  const captionGap=()=>ev(`(()=>{const svg=document.querySelector(".landscape svg"),label=document.querySelector(".vertical-caption");const point=svg.createSVGPoint();point.x=741;point.y=322;const right=point.matrixTransform(svg.getScreenCTM()).x;return {gap:label.getBoundingClientRect().left-right,onscreen:label.getBoundingClientRect().right<=innerWidth};})()`);
+  const captionGap=()=>ev(`(()=>{const svg=document.querySelector(".landscape svg"),label=document.querySelector(".vertical-caption");const r=svg.getBoundingClientRect();const right=r.left+r.width*(741/820);return {gap:label.getBoundingClientRect().left-right,onscreen:label.getBoundingClientRect().right<=innerWidth};})()`);
   let gap=await captionGap();assert.ok(gap.gap>=12&&gap.onscreen,JSON.stringify(gap));
   const draw=async()=>{
     await ev(`(async()=>{const b=document.getElementById('draw-button');const s=document.getElementById('sound-toggle');if(s.getAttribute('aria-pressed')==='true')s.click();if(!document.getElementById('fortune-result').hidden){b.click();}for(let i=0;i<4;i++)b.click();})()`);
@@ -70,6 +70,7 @@ try{
   // The same path using real touch input in a 390px viewport.
   await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
+  await until(()=>ev("Math.abs(innerWidth-390)<2"));await sleep(220);
   gap=await captionGap();assert.ok(gap.gap>=8&&gap.onscreen,JSON.stringify(gap));
   await draw();
   assert.equal(await ev("document.querySelectorAll('#tie-knots .fortune-knot').length"),1);
@@ -88,21 +89,30 @@ try{
   assert.equal(await ev("document.documentElement.scrollWidth<=innerWidth"),true);
   assert.deepEqual(errors,[]);
   console.log("Mobile: direct touch drag to rack passed.");
-  // Verify the real brush animation and locally rendered downloadable card.
+  // The visitor must explicitly choose the blank page of the open goshuin book.
+  assert.equal(await ev("document.getElementById('goshuin-page-action').hidden"),false);
+  assert.equal(await ev("document.getElementById('goshuin-pattern').getAttribute('opacity')"),"0");
+  assert.equal(await ev("document.getElementById('goshuin-download').disabled"),true);
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
-  await ev("document.getElementById('goshuin-replay').click()");
+  await ev("document.getElementById('goshuin-page-action').scrollIntoView({block:'center',behavior:'instant'})");
+  await sleep(160);
+  const pagePoint=await ev("(()=>{const r=document.getElementById('goshuin-page-action').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+  await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[pagePoint]});
+  await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await until(()=>ev("document.getElementById('goshuin-stamp-tool').getAttribute('visibility')==='visible'"));
   await until(()=>ev("document.getElementById('goshuin-pattern').getAttribute('opacity')==='1' && document.getElementById('goshuin-brush').getAttribute('visibility')==='hidden' && document.querySelectorAll('[data-ink-trace][visibility=hidden]').length===16"));
   await until(()=>ev("document.getElementById('goshuin-brush').getAttribute('visibility')==='visible' && document.getElementById('goshuin-pattern').getAttribute('opacity')==='1'"));
   assert.equal(await ev("!!(document.getElementById('goshuin-pattern').compareDocumentPosition(document.getElementById('goshuin-black-ink')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true);
-  await until(()=>ev("document.getElementById('goshuin-status').textContent==='記念印が完成しました。'"));
+  await until(()=>ev("document.getElementById('goshuin-status').textContent==='御朱印帳に記念印が書き上がりました。'"));
   assert.equal(await ev("document.querySelectorAll('[data-ink-trace][stroke-dashoffset=\"0\"]').length"),16);
   assert.equal(await ev("document.querySelectorAll('[data-ink-complete][visibility=visible]').length"),2);
   assert.equal(await ev("document.getElementById('goshuin-side-inscriptions').textContent"),"令和九年一月一日");
   assert.equal(await ev("Array.from(document.querySelectorAll('#goshuin-side-inscriptions text')).every(t=>t.getAttribute('x')==='348')"),true);
   assert.equal(await ev("document.getElementById('goshuin-pattern').getAttribute('opacity')"),"1");
+  assert.equal(await ev("document.getElementById('goshuin-page-action').hidden"),true);
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await ev("document.getElementById('goshuin-replay').click()");
-  assert.equal(await ev("document.getElementById('goshuin-status').textContent"),"記念印が完成しました。");
+  assert.equal(await ev("document.getElementById('goshuin-status').textContent"),"御朱印帳に記念印が書き上がりました。");
   await send("Page.setDownloadBehavior",{behavior:"allow",downloadPath:profile});
   await ev("document.getElementById('goshuin-download').click()");
   await until(()=>ev("document.getElementById('goshuin-status').textContent==='PNGの保存を開始しました。'"));
@@ -110,8 +120,12 @@ try{
   for(let i=0;i<100;i++){try{png=await readFile(join(profile,"utakata-goshuin-2027.png"));break;}catch{await sleep(100);}}
   assert.ok(png,"PNG download missing");
   assert.equal(png.readUInt32BE(16),1140);assert.equal(png.readUInt32BE(20),1560);
+  const bookOrigin=await ev("performance.timeOrigin");
+  await send("Page.reload",{});
+  await until(()=>ev("document.readyState==='complete' && performance.timeOrigin!=="+bookOrigin+" && document.getElementById('goshuin-pattern').getAttribute('opacity')==='1' && !document.getElementById('goshuin-download').disabled"));
+  assert.equal(await ev("document.getElementById('goshuin-page-action').hidden"),true);
   assert.deepEqual(errors,[]);
-  console.log("Memorial seal: 16 brush strokes over one vermilion ornament, reduced motion and PNG download passed.");
+  console.log("Goshuin book: blank page, touch-to-stamp, 16 brush strokes, PNG download and reload restoration passed.");
 } finally {
   ws?.close();child.kill("SIGTERM");server.closeAllConnections();server.close();await sleep(250);await rm(profile,{recursive:true,force:true});
 }

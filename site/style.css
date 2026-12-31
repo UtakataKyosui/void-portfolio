@@ -26,7 +26,7 @@ h1{font-family:var(--serif);font-size:clamp(26px,3.15vw,45px);line-height:1.7;fo
 .landscape{position:relative;min-width:0;align-self:end;max-width:670px;margin-left:auto;width:100%;padding:0 0 22px}.landscape svg{width:100%;height:auto;display:block;overflow:visible}
 .hero-sun{transform-origin:547px 285px;animation:sunrise 2.2s cubic-bezier(.22,1,.36,1) both}.sun-rays{animation:rays 2.8s ease-out both}.reflection{animation:reflection 2.4s ease-out both}
 @keyframes sunrise{from{transform:translateY(177px)}to{transform:translateY(0)}}@keyframes rays{from{opacity:0}to{opacity:.38}}@keyframes reflection{from{opacity:0}to{opacity:1}}
-.vertical-caption{position:absolute;right:1.1%;top:16%;font-family:var(--serif);font-size:clamp(13px,1.5vw,19px);writing-mode:vertical-rl;letter-spacing:.35em;color:#856f49}
+.vertical-caption{position:absolute;right:.5%;top:16%;line-height:1.2;font-family:var(--serif);font-size:clamp(13px,1.5vw,19px);writing-mode:vertical-rl;letter-spacing:.35em;color:#856f49}
 .landscape-label{position:absolute;bottom:0;left:11%;right:11%;display:flex;justify-content:space-between;color:#806333;font:11px var(--serif);letter-spacing:.15em;align-items:center}
 .landscape-label span+span{font:9px var(--sans);letter-spacing:.14em}
 .hero-bottom{border-top:1px solid #bda87c70;display:flex;justify-content:space-between;align-items:center;max-width:1360px;margin:28px auto 0;padding:13px clamp(24px,6vw,96px);font-size:10px;letter-spacing:.14em;color:#806333}
@@ -235,3 +235,25 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 .goshuin-sheet figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#806333;font-size:11px;letter-spacing:.09em;margin-top:20px}
 @media(max-width:690px){.goshuin-grid{grid-template-columns:1fr;gap:22px}.goshuin-copy h2{font-size:36px}.goshuin-lead{margin-top:14px;font-size:14px}.goshuin-actions{margin-top:20px;gap:9px}.goshuin-actions .button{padding:11px 14px;min-height:46px}.goshuin-sheet{max-width:350px}.goshuin-note{margin-top:12px}.goshuin-sheet figcaption{font-size:10px}}
 @media(max-width:355px){.header nav{gap:6px;font-size:10px}.nav-fortune span{display:none}}
+
+/* Open goshuinchō: the visitor presents a blank page and receives this creative seal. */
+.goshuin-grid{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);max-width:1260px;gap:clamp(24px,4vw,56px)}
+.goshuin-sheet{max-width:700px}
+.goshuin-book{display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:7px;background:#263e50;border:1px solid #ad8a4c;border-radius:4px;box-shadow:0 6px 0 #1a2e40,8px 14px 0 #a58a532a,0 18px 35px #49332925;position:relative}
+.goshuin-book-left{min-width:0;position:relative;border-radius:1px 0 0 1px;background:linear-gradient(90deg,#fcf7e9 0%,#fffdfa 90%,#e7d9bb 100%);box-shadow:-3px 0 0 #f5ecdb,-5px 0 0 #c4bda6}
+.goshuin-book-left::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 25px,#a78a5109 26px,transparent 27px 47px)}
+.goshuin-paper-frame{position:relative;min-width:0;padding:0;background:#fffaf1;border:0;border-radius:0 1px 1px 0;box-shadow:3px 0 0 #f5ecdb,5px 0 0 #c4bda6}
+.goshuin-paper-frame::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#67492b27,transparent);z-index:1;pointer-events:none}
+.goshuin-art{display:block;width:100%;height:auto;overflow:hidden}
+.goshuin-page-action{position:absolute;inset:0;display:grid;place-items:center;background:transparent;border:0;color:#805b2d;cursor:pointer;padding:16px;z-index:2}
+.goshuin-page-action[hidden]{display:none!important}
+.goshuin-page-prompt{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #b69a63;border-radius:2px;padding:18px 10px;width:min(100%,220px);min-height:142px;background:#fffcf4b8;gap:6px}
+.goshuin-page-action:hover .goshuin-page-prompt{border-color:var(--red);background:#f9edda}
+.goshuin-page-icon{width:37px;height:37px;border:2px solid var(--red);outline:1px solid var(--red);outline-offset:2px;display:grid;place-items:center;color:var(--red);font:24px var(--serif);margin-bottom:7px;transform:rotate(-6deg)}
+.goshuin-page-prompt strong{font:600 15px/1.5 var(--serif);color:#87512d}
+.goshuin-page-prompt small{font-size:11px;color:#806333;line-height:1.5}
+.goshuin-actions button:disabled{opacity:.55;cursor:default;transform:none}
+.goshuin-svg-download[hidden]{display:none!important}
+@media(max-width:850px){.goshuin-grid{grid-template-columns:1fr;gap:25px}.goshuin-sheet{max-width:610px}}
+@media(max-width:690px){.goshuin-sheet{max-width:382px}.goshuin-book{grid-template-columns:30px minmax(0,1fr);padding:6px}.goshuin-book-left{background:linear-gradient(90deg,#f6ecd5,#fffdfa 65%,#e5d7bb)}.goshuin-page-prompt{min-height:125px;padding:14px 7px}.goshuin-page-prompt strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.goshuin-page-icon{transform:none}}

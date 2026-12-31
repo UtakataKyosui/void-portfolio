@@ -25,3 +25,7 @@ Preserved the bold Yuji Boku outlines and the oval wave-and-bubble seal. Added o
 ## Date placement
 
 At the user's request, the previous left-side date and lower-right 京水 inscription were replaced by a single vertical 令和九年一月一日 at the lower right. The decorative crest and calligraphic 泡沫 are unchanged. The public SVG and PNG export use exactly the same date as the animated artwork.
+
+## Interactive virtual goshuinchō
+
+The site now offers a blank right-hand page in an opened digital goshuin book. An explicit button or page press lowers the carved wooden stamp, reveals the red floral wave pattern upon contact, then writes the sixteen black brush strokes and the date. The finished impression is retained in sessionStorage and restored on reload. Visitors can replay, and the PNG/SVG download becomes available after receiving the seal. This is a creative commemorative gift, not an actual shrine-issued goshuin. Reduced motion instantly places the finished impression after user activation. The sunrise caption was spaced farther from its illustration, with responsive layout checks.
