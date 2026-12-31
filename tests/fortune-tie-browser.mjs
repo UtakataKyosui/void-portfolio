@@ -52,7 +52,13 @@ try{
   await ev("scrollTo(0,scrollY+document.getElementById('fortune-paper').getBoundingClientRect().top-30)");
   await sleep(100);
   let p=await coordinates();visible(p);
+  console.log("Desktop coordinates",p,await ev(`document.elementFromPoint(${p.start.x},${p.start.y})?.outerHTML.slice(0,150)`));
+  await ev(`window.__tieEvents=[];for(const name of ["pointerdown","pointermove","pointerup","gotpointercapture","lostpointercapture","pointercancel"])document.addEventListener(name,e=>__tieEvents.push({name,target:e.target.id||e.target.tagName,x:e.clientX,y:e.clientY,primary:e.isPrimary,buttons:e.buttons}),true)`);
+  await send("Input.dispatchMouseEvent",{type:"mouseMoved",...p.start,button:"none",buttons:0});
   await send("Input.dispatchMouseEvent",{type:"mousePressed",...p.start,button:"left",buttons:1,clickCount:1});
+  for(let i=1;i<=8;i++){await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:p.start.x+(p.end.x-p.start.x)*i/8,y:p.start.y+(p.end.y-p.start.y)*i/8,button:"none",buttons:1});}
+  console.log("Desktop drag", await ev(`({events:__tieEvents,ghost:document.getElementById("tie-drag-ghost").hidden,paper:document.getElementById("fortune-paper").className,rack:document.getElementById("tie-scene").className.baseVal,scrollY})`));
+  p=await coordinates();visible(p);
   await send("Input.dispatchMouseEvent",{type:"mouseMoved",...p.end,button:"none",buttons:1});
   await until(()=>ev("!document.getElementById('tie-drag-ghost').hidden && document.getElementById('tie-scene').classList.contains('is-over-target')"));
   await send("Input.dispatchMouseEvent",{type:"mouseReleased",...p.end,button:"left",buttons:0,clickCount:1});
