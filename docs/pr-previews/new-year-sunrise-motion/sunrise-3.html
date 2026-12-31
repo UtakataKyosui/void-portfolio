@@ -1,0 +1,722 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>New Year sunrise motion check</title><style>*{box-sizing:border-box;margin:0}html{color-scheme:dark;background:#07101c}button{font:inherit}
+:root{--font-name:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;--font-heading:sans-serif;--home-header-block:106px}
+body{font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;color:var(--foreground);background:var(--background);min-height:300vh}
+.pointer-events-none{pointer-events:none}.fixed{position:fixed}.inset-0{inset:0}.z-0{z-index:0}.overflow-hidden{overflow:hidden}.font-name{font-family:var(--font-name)}
+header{position:sticky;top:0;z-index:50;height:var(--home-header-block);background:#263144e0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between}header b{padding:14px 24px}
+.new-year-theme-bar{padding:10px 24px;font-size:14px}
+main{position:relative;z-index:10;max-width:1120px;margin:auto;padding:0 24px}
+main>section{min-height:calc(100dvh - var(--home-header-block));display:flex;flex-direction:column;justify-content:center;gap:24px;padding-block:clamp(1.5rem,5dvh,3.5rem)}
+.hero-copy{display:flex;flex-direction:column;gap:24px;max-width:520px}.hero-copy>div{display:flex;flex-direction:column;gap:12px}
+h1{font-size:clamp(2.5rem,5.2vw,4.75rem);line-height:1.12;font-weight:600}.tag{font-size:clamp(1.5rem,3.4vw,2.75rem);line-height:1.42}.tag span{display:block}
+.role{color:var(--primary)}.mut{color:var(--muted-foreground)}.btn{border:0;border-radius:10px;min-height:44px;padding:0 20px;align-self:start;background:var(--primary);color:var(--primary-foreground)}
+.clean header button,.clean .cc{visibility:hidden}button:focus{outline:0}</style><style>/* Three days on the water's surface. Existing content and observatory tokens stay intact
+ * outside the explicit theme attribute (including owner dashboard and utility apps). */
+html:has([data-portfolio-theme="new-year"]) {
+  --glow: #763b34;
+  --background: #171e2d;
+  --abyss: #0a1425;
+  --card: color-mix(in srgb, #263144 88%, transparent);
+  --popover: #273142;
+  --secondary: #473631;
+  --muted: #473631;
+  --muted-foreground: #e5d7c0;
+  --accent: #533b34;
+  --foreground: #fff8e8;
+  --card-foreground: #f7f4ed;
+  --popover-foreground: #f7f4ed;
+  --primary: #f9dc9e;
+  --primary-foreground: #101a26;
+  --ring: #ffda96;
+  --border: #f4c9894d;
+  --input: #f4c98980;
+  --ui-color-border: #d4ae78;
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--ring);
+}
+
+html:has([data-portfolio-theme="new-year"]) .observatory-porthole {
+  border-color: #f4c989;
+  background: radial-gradient(circle at 35% 30%, #fff3d4 0 12%, #f6c273 40%, #a35536 80%);
+}
+
+.new-year-theme-bar {
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+}
+
+/* Fallback before ResizeObserver measures the two-row sticky header. */
+html:has(main[data-home-scroll]):has([data-new-year-available]) {
+  --home-header-block: 106px;
+}
+
+@media (width >= 768px) {
+  html:has(main[data-home-scroll]):has([data-new-year-available]) {
+    --home-header-block: 114px;
+  }
+}
+
+@media (height >= 360px) {
+  html:has([data-new-year-available]) .depth-gauge {
+    inset-block-start: max(8rem, 18dvh);
+  }
+}
+
+.new-year-sunrise {
+  --sunrise-horizon: 51%;
+  --sunrise-x: 74%;
+  --sunrise-size: clamp(9rem, 18vw, 17rem);
+  --sunrise-duration: 7s;
+  --sunrise-delay: 0.4s;
+  background: #07101c;
+}
+
+.new-year-sky {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--sunrise-horizon));
+  background:
+    radial-gradient(ellipse 43% 85% at var(--sunrise-x) 100%, #ffe5a8 0%, #f0c48f 46%, transparent 95%),
+    linear-gradient(155deg, #2e202e 8%, #773c3a 42%, #c36c50 67%, #f8d5a0 100%);
+}
+
+.new-year-sun {
+  position: absolute;
+  inset-inline-start: var(--sunrise-x);
+  inset-block-start: calc(var(--sunrise-horizon) - var(--sunrise-size) * 0.89);
+  inline-size: var(--sunrise-size);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1px solid #ffc48b;
+  background: linear-gradient(180deg, #c83122, #df4c2d 58%, #ed7548);
+  box-shadow: 0 0 0 0.45rem #fae1a625, 0 0 80px #f8ca7559;
+}
+
+/* Three light layers used only while the sun rises. They rest fully transparent, so the
+ * finished picture (and every contrast check made on it) is the still illustration. */
+.new-year-night,
+.new-year-dawn,
+.new-year-dusk {
+  position: absolute;
+  opacity: 0;
+}
+
+.new-year-night {
+  inset: 0 0 calc(100% - var(--sunrise-horizon));
+  background:
+    radial-gradient(ellipse 70% 42% at var(--sunrise-x) 100%, #a8483a, #6b3340 45%, transparent 100%),
+    linear-gradient(to bottom, #0a1226 10%, #1b2140 55%, #43304a 100%);
+}
+
+.new-year-dawn {
+  inset-inline-start: var(--sunrise-x);
+  inset-block-start: var(--sunrise-horizon);
+  inline-size: calc(var(--sunrise-size) * 3.4);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  transform-origin: 0 0;
+  background: radial-gradient(circle closest-side, #ffcf8a, #ff9a5899 34%, #e4603f40 64%, transparent);
+}
+
+.new-year-dusk {
+  inset: 0;
+  background: linear-gradient(to bottom, #0a122666, #0a1226b3 var(--sunrise-horizon), #060c18cc);
+  /* Leave the light source itself clear, so the first sliver of sun glows. */
+  mask-image: radial-gradient(
+    circle calc(var(--sunrise-size) * 1.5) at var(--sunrise-x) var(--sunrise-horizon),
+    #0003 35%,
+    #000
+  );
+}
+
+.new-year-fuji {
+  position: absolute;
+  inset-inline-end: 18%;
+  inset-block-end: calc(100% - var(--sunrise-horizon));
+  inline-size: min(58vw, 760px);
+  block-size: auto;
+}
+
+.new-year-sea {
+  position: absolute;
+  inset-block: var(--sunrise-horizon) 0;
+  inset-inline: 0;
+  block-size: calc(100% - var(--sunrise-horizon));
+  inline-size: 100%;
+}
+
+.new-year-horizon {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--sunrise-horizon);
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, #e6b99c66, #ffe2a9, #d6a69a66, transparent);
+}
+
+.new-year-reflection {
+  position: absolute;
+  inset-block: var(--sunrise-horizon) 0;
+  inset-inline-start: var(--sunrise-x);
+  inline-size: min(48vw, 440px);
+  transform: translateX(-50%);
+  block-size: calc(100% - var(--sunrise-horizon));
+  mask-image: linear-gradient(to bottom, #000, #000b 45%, transparent 98%);
+}
+
+.new-year-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #140f1bea, #171825e3 34%, #151c2a60 52%, transparent 69%),
+    linear-gradient(to bottom, #17182535, transparent 40%, #0f192a30 68%, #07101c80);
+}
+
+.new-year-greeting {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.7rem, 1.8vw, 1.2rem);
+  color: #ffebbf;
+}
+
+.new-year-greeting-title {
+  font-size: clamp(1.95rem, 4.4vw, 3.9rem);
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  line-height: 1.12;
+  text-shadow: 0 2px 18px #4d171bcc;
+}
+
+.new-year-seal {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-inline-size: 3.25rem;
+  padding: 0.3rem;
+  border: 3px double #fff0ca;
+  color: #fff5dc;
+  background: #a92b25;
+  letter-spacing: 0.07em;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+
+.new-year-seal span {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+}
+
+html:has([data-portfolio-theme="new-year"]) .new-year-theme-bar {
+  background: #742923;
+  border-block: 1px solid #daa85d;
+}
+
+html:has([data-portfolio-theme="new-year"]) .new-year-theme-bar button {
+  color: #fff0c5;
+}
+
+.new-year-hero-view {
+  min-block-size: 8rem;
+}
+
+@media (width >= 1024px) {
+  .new-year-hero-view {
+    min-block-size: 22rem;
+  }
+}
+
+@media (width < 1024px) {
+  .new-year-sunrise {
+    --sunrise-horizon: 73%;
+    --sunrise-x: 74%;
+    --sunrise-size: clamp(6.5rem, 23vw, 10rem);
+  }
+
+  .new-year-scrim {
+    background: linear-gradient(to bottom, #171825eb, #171825ef 49%, #171825c9 57%, transparent 75%, #07101c66 100%);
+  }
+
+  .new-year-fuji {
+    inline-size: min(94vw, 640px);
+    inset-inline-end: 13%;
+  }
+
+  .new-year-reflection {
+    inline-size: min(58vw, 340px);
+  }
+}
+
+/* The first sunrise of the year. Home and the postcard each play it once: the sky lightens, the sun
+ * climbs out of the sea, then its reflection reaches the viewer and keeps a small shimmer.
+ * Only transform and opacity move, and every keyframe ends on the still illustration, so the pause
+ * control and the OS reduced-motion preference simply show the risen sun. */
+@media (prefers-reduced-motion: no-preference) {
+  .new-year-sunrise:not([data-background-paused]) .new-year-reflection {
+    animation: new-year-glint 5s ease-in-out infinite alternate-reverse;
+  }
+
+  :is(html:has(main[data-home-scroll]), .new-year-welcome) .new-year-sunrise:not([data-background-paused]) {
+    .new-year-night,
+    .new-year-dawn,
+    .new-year-sun,
+    .new-year-dusk,
+    .new-year-horizon {
+      animation: var(--sunrise-duration) var(--sunrise-delay) backwards;
+    }
+
+    .new-year-night {
+      animation-name: new-year-night;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+    }
+
+    .new-year-dawn {
+      animation-name: new-year-dawn;
+      animation-timing-function: ease-in-out;
+    }
+
+    .new-year-sun {
+      animation-name: new-year-sun;
+      animation-timing-function: cubic-bezier(0.35, 0.1, 0.25, 1);
+    }
+
+    .new-year-dusk {
+      animation-name: new-year-night;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+    }
+
+    .new-year-horizon {
+      animation-name: new-year-horizon;
+      animation-timing-function: ease-out;
+    }
+
+    .new-year-reflection {
+      transform-origin: 0 0;
+      animation:
+        new-year-reflection var(--sunrise-duration) var(--sunrise-delay) cubic-bezier(0.35, 0.1, 0.25, 1) backwards,
+        new-year-glint 5s calc(var(--sunrise-duration) + var(--sunrise-delay)) ease-in-out infinite alternate-reverse;
+    }
+  }
+
+  /* Do not spend Home's sunrise behind the postcard; it continues once the card is closed. */
+  html:has(dialog[data-new-year-welcome][open]) .new-year-sunrise:not(dialog .new-year-sunrise) * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes new-year-night {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Individual properties compose with the static centering transforms. */
+@keyframes new-year-sun {
+  from { translate: 0 96%; }
+  to { translate: 0 0; }
+}
+
+@keyframes new-year-dawn {
+  from { opacity: 0.35; scale: 0.7; }
+  45% { opacity: 1; }
+  to { opacity: 0; scale: 1.15; }
+}
+
+@keyframes new-year-horizon {
+  from { opacity: 0.25; }
+  40%, to { opacity: 1; }
+}
+
+@keyframes new-year-reflection {
+  from { opacity: 0; scale: 0.6 0.05; }
+  15% { opacity: 0; }
+  to { opacity: 1; scale: 1 1; }
+}
+
+@keyframes new-year-glint {
+  from { opacity: 0.68; }
+  to { opacity: 1; }
+}
+
+/* On phones keep the greeting and CTA above the sun rather than covering it. */
+@media (width < 480px) {
+  main[data-home-scroll] > section[data-new-year-hero]:not(#contact) {
+    justify-content: start;
+    padding-block-start: clamp(1.25rem, 5dvh, 2.5rem);
+  }
+
+  section[data-new-year-hero] .hero-copy {
+    gap: 1rem;
+  }
+
+  .new-year-sunrise {
+    --sunrise-horizon: 84%;
+  }
+}
+
+@media (width < 480px) and (height < 700px) {
+  .new-year-sunrise {
+    --sunrise-horizon: 91%;
+    --sunrise-size: 5rem;
+  }
+
+  main[data-home-scroll] > section[data-new-year-hero]:not(#contact) {
+    padding-block-start: 1.25rem;
+  }
+
+  section[data-new-year-hero] .hero-copy {
+    gap: 0.75rem;
+  }
+
+  section[data-new-year-hero] .hero-copy > div:first-child {
+    gap: 0.5rem;
+  }
+
+  .new-year-hero-view {
+    min-block-size: 5rem;
+  }
+
+  .new-year-greeting-title {
+    font-size: 1.75rem;
+  }
+
+  .new-year-scrim {
+    background: linear-gradient(to bottom, #171825ef, #171825eb 68%, #1718258c 77%, transparent 88%, #07101c66);
+  }
+}
+
+/* The illustration is brightest around the Hero. Subsequent observation stops
+ * retain sufficient contrast even where the red sun and ivory clouds sit. */
+html:has([data-portfolio-theme="new-year"]) main[data-home-scroll] > section:not([data-new-year-hero]) {
+  position: relative;
+  isolation: isolate;
+}
+
+html:has([data-portfolio-theme="new-year"]) main[data-home-scroll] > section:not([data-new-year-hero])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -1rem;
+  pointer-events: none;
+  background: #101929ed;
+  border-block-start: 1px solid #d4ae7833;
+}
+
+@media (width >= 640px) {
+  html:has([data-portfolio-theme="new-year"]) main[data-home-scroll] > section:not([data-new-year-hero])::before {
+    inset-inline: -1.5rem;
+  }
+}
+
+html:not(:has(main[data-home-scroll])) .new-year-scrim {
+  background: #0e1829df;
+}
+
+@media (640px <= width < 1024px) {
+  .new-year-scrim {
+    background: linear-gradient(90deg, #171825ef, #171825dd 45%, #17182545 65%, transparent 82%),
+      linear-gradient(to bottom, #1718259e, transparent 70%, #07101c66);
+  }
+
+  .new-year-fuji {
+    inline-size: min(66vw, 600px);
+    inset-inline-end: 9%;
+  }
+}
+
+@media (width >= 1208px) {
+  html:has([data-portfolio-theme="new-year"]) main[data-home-scroll] > section:not([data-new-year-hero])::before {
+    background: linear-gradient(90deg, transparent, #101929ed 1.6%, #101929ed 98.4%, transparent);
+  }
+}
+
+html:has([data-portfolio-theme="new-year"]) .depth-gauge-label {
+  text-shadow: 0 1px 2px #07101c, 0 0 4px #07101c, 0 0 8px #07101c;
+}
+
+html:has([data-portfolio-theme="new-year"]) .depth-gauge-rail {
+  box-shadow: 0 0 0 1px #101929af;
+}
+
+html:has([data-portfolio-theme="new-year"]) .depth-gauge-tick {
+  filter: drop-shadow(0 0 1px #101929);
+}
+
+/* A full-screen Japanese postcard, separate from the normal dark portfolio.
+ * Native dialog owns the top layer and focus; GSAP handles only the entrance. */
+html:has(dialog[data-new-year-welcome][open]) {
+  overflow: hidden;
+}
+
+.new-year-welcome {
+  --ui-color-primary: #932b24;
+  --ui-color-on-primary: #fff7e9;
+  --ui-color-text: #4e271f;
+  --ui-color-muted: #674034;
+  --ui-color-border: #a36c46;
+  --ui-color-surface: #fff4dc;
+  --ui-focus-ring: 0 0 0 3px #9e382c72;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  border: 0;
+  background: #fff2d8;
+  color: #4e271f;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: light;
+}
+
+.new-year-welcome::backdrop {
+  background: transparent;
+}
+
+.new-year-welcome-paper {
+  isolation: isolate;
+  position: relative;
+  min-block-size: 100dvh;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(2rem, 7vw, 7rem);
+  padding-block: max(4rem, env(safe-area-inset-top)) max(4rem, env(safe-area-inset-bottom));
+}
+
+.new-year-welcome .new-year-sunrise {
+  position: absolute;
+  --sunrise-horizon: 74%;
+  --sunrise-x: 78%;
+  --sunrise-size: clamp(11rem, 24vw, 24rem);
+  /* The card is still on its way down, so its sun starts as it lands and rises sooner. */
+  --sunrise-duration: 4.2s;
+  --sunrise-delay: 0.6s;
+}
+
+.new-year-welcome .new-year-sky {
+  background:
+    radial-gradient(ellipse at 81% 100%, #f6ae64, transparent 62%),
+    linear-gradient(148deg, #fff7e8 12%, #f9e6be 70%, #eda573);
+}
+
+/* Morning mist rather than night: the message is dark ink on this sky and must stay readable. */
+.new-year-welcome .new-year-night {
+  background:
+    radial-gradient(ellipse at 81% 100%, #eaa88c, transparent 58%),
+    linear-gradient(148deg, #f6eee8 12%, #ead9dc 70%, #d9b3b0);
+}
+
+/* Only the sea darkens; the ink never sits on this layer's tint. */
+.new-year-welcome .new-year-dusk {
+  inset-block-start: var(--sunrise-horizon);
+  background: linear-gradient(to bottom, #1b214066, #0a1226a6);
+  mask-image: none;
+}
+
+.new-year-welcome .new-year-fuji {
+  inline-size: min(60vw, 880px);
+  inset-inline-end: 9%;
+}
+
+.new-year-welcome .new-year-scrim {
+  background: linear-gradient(90deg, #fff4dcf7 3%, #fff4dccf 35%, transparent 63%);
+}
+
+.new-year-welcome .new-year-reflection {
+  mask-image: linear-gradient(#000, #000b 58%, transparent);
+}
+
+.new-year-welcome-frame {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  inset: clamp(0.5rem, 1.4vw, 1.25rem);
+  border: 3px double #a4432c;
+  outline: 1px solid #e2b660;
+  outline-offset: 3px;
+}
+
+.new-year-welcome-close {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: max(2rem, env(safe-area-inset-top));
+  inset-inline-end: max(2rem, env(safe-area-inset-right));
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  color: #792822;
+  border: 1px solid #a4432c;
+  background: #fff4dce8;
+}
+
+.new-year-welcome-copy {
+  z-index: 2;
+  position: relative;
+  display: grid;
+  gap: clamp(0.75rem, 2.2dvh, 1.5rem);
+  justify-items: start;
+  max-inline-size: 49rem;
+}
+
+.new-year-welcome-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: #912d25;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.1vw, 1.65rem);
+  letter-spacing: 0.06em;
+}
+
+.new-year-welcome-kicker > span:not(.new-year-welcome-stamp) span {
+  font-size: 0.65em;
+  display: block;
+  letter-spacing: 0.18em;
+}
+
+.new-year-welcome-stamp {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: clamp(3rem, 6vw, 4.5rem);
+  block-size: clamp(3rem, 6vw, 4.5rem);
+  border: 4px double #fff4dc;
+  background: #a92b25;
+  color: #fff4dc;
+  font-size: clamp(1rem, 1.75vw, 1.6rem);
+  line-height: 1;
+  white-space: nowrap;
+  padding: 0.15rem;
+}
+
+.new-year-welcome-heading {
+  color: #92271f;
+  font-size: clamp(2rem, 4.5vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1.33;
+  letter-spacing: -0.045em;
+}
+
+.new-year-welcome-heading span {
+  display: block;
+}
+
+.new-year-welcome-description {
+  border-inline-start: 2px solid #b78947;
+  padding-inline-start: 1rem;
+  color: #4c342c;
+  font-size: clamp(0.92rem, 1.5vw, 1.15rem);
+  line-height: 1.75;
+}
+
+.new-year-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.new-year-welcome-enter {
+  background: #92271f;
+  color: #fff7e9;
+  padding-inline: 1.25rem;
+}
+
+.new-year-welcome-normal {
+  color: #792822;
+  background: #fff4dcba;
+  border: 1px solid #ad7655;
+}
+
+.new-year-welcome-signature {
+  color: #792822;
+  font-size: 1.15rem;
+  letter-spacing: 0.18em;
+}
+
+@media (width < 900px) {
+  .new-year-welcome-paper {
+    align-items: start;
+    padding: max(3.5rem, env(safe-area-inset-top)) clamp(1.5rem, 6vw, 3.5rem) 11rem;
+  }
+
+  .new-year-welcome-copy {
+    gap: clamp(0.6rem, 1.8dvh, 1.1rem);
+  }
+
+  .new-year-welcome-heading {
+    font-size: clamp(2rem, 6.1vw, 3.75rem);
+  }
+
+  .new-year-welcome-close {
+    inset-block-start: max(1.25rem, env(safe-area-inset-top));
+    inset-inline-end: max(1.25rem, env(safe-area-inset-right));
+  }
+
+  .new-year-welcome .new-year-sunrise {
+    --sunrise-horizon: 82%;
+    --sunrise-x: 75%;
+    --sunrise-size: clamp(6rem, 27vw, 13rem);
+  }
+
+  .new-year-welcome .new-year-fuji {
+    inline-size: min(94vw, 680px);
+    inset-inline-end: 10%;
+  }
+
+  .new-year-welcome .new-year-scrim {
+    background: linear-gradient(to bottom, #fff4dc 5%, #fff4dcec 44%, #fff4dc65 63%, transparent 78%);
+  }
+}
+
+@media (width < 480px) {
+  .new-year-welcome-heading {
+    font-size: clamp(1.375rem, 7vw, 2.25rem);
+  }
+
+  .new-year-welcome-paper {
+    padding-block-start: max(3.5rem, env(safe-area-inset-top));
+  }
+
+  .new-year-welcome-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .new-year-welcome-signature {
+    font-size: 1rem;
+  }
+}
+
+@media (width < 480px) and (height < 700px) {
+  .new-year-welcome-paper {
+    padding-block-start: 2rem;
+    padding-block-end: 7rem;
+  }
+
+  .new-year-welcome .new-year-sunrise {
+    --sunrise-horizon: 88%;
+  }
+}
+</style>
+<div data-portfolio-theme="new-year" data-new-year-available=""><div class="new-year-sunrise pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true"><div class="new-year-sky"></div><div class="new-year-night"></div><div class="new-year-dawn"></div><div class="new-year-sun"></div><svg class="new-year-fuji" viewBox="0 0 640 280" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="#f4d79c" stroke-width="1.5" stroke-linecap="round" opacity=".85"><path d="M12 57h105q12 0 12-9t-12-9H89q-12 0-12-8t12-8h111"></path><path d="M403 49h100q13 0 13 9t-13 9h-35q-12 0-12 8t12 8h147"></path><path d="M37 91h126m-105 8h80M497 112h89m-66 8h99"></path></g><path d="M0 280 69 250 121 221 173 182 212 135 250 70 278 61 299 66 323 61 353 123 394 178 446 225 508 257 570 280Z" fill="#172d46"></path><path d="M173 182 212 135 250 70 278 61 299 66 323 61 353 123 394 178 358 158 342 176 322 140 309 160 289 127 272 156 252 140 228 174 217 158Z" fill="#fff4d8"></path><path d="m278 66-26 74-24 34-11-16 11-27L250 70Z" fill="#e1be9a" opacity=".8"></path><path d="m299 66 23 74 20 36 16-18-15-20-20-77Z" fill="#fffaf0" opacity=".72"></path><g stroke="#a8bdc5" stroke-width="1.5" opacity=".45"><path d="M246 168Q213 226 142 267M319 175q21 51 95 92M287 183l-20 74"></path></g><path d="M0 280q54-24 95-16t80 16H0Zm369 0q58-27 93-19t112-5q31 1 66 24Z" fill="#102338"></path></svg><svg class="new-year-sea" viewBox="0 0 1200 480" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="new-year-water-gradient-r0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#506078"></stop><stop offset="0.39" stop-color="#192f48"></stop><stop offset="1" stop-color="#07101c"></stop></linearGradient><pattern id="new-year-seigaiha-r0" width="96" height="48" patternUnits="userSpaceOnUse"><g stroke="#cfb078" stroke-width="1.1" fill="none"><path d="M-48 48a48 48 0 0 1 96 0M-36 48a36 36 0 0 1 72 0M-24 48a24 24 0 0 1 48 0M-12 48a12 12 0 0 1 24 0M48 48a48 48 0 0 1 96 0M60 48a36 36 0 0 1 72 0M72 48a24 24 0 0 1 48 0M84 48a12 12 0 0 1 24 0"></path><path d="M0 24a48 48 0 0 1 96 0M12 24a36 36 0 0 1 72 0M24 24a24 24 0 0 1 48 0M36 24a12 12 0 0 1 24 0"></path></g></pattern></defs><rect width="1200" height="480" fill="url(#new-year-water-gradient-r0)"></rect><g stroke="#92a9bc" stroke-width="1" opacity=".28"><path d="M0 8Q180 6 300 9T600 8T900 9T1200 7"></path><path d="M0 17Q105 14 220 18T490 16T800 19T1200 16"></path><path d="M0 30Q160 25 300 31T660 29T1000 32T1200 29"></path><path d="M0 48Q150 41 315 51T660 46T980 50T1200 45"></path><path d="M0 76Q100 67 250 78T510 74T830 79T1200 72"></path><path d="M0 122Q130 108 310 124T615 115T960 124T1200 113"></path></g><g stroke="#7093ad" stroke-width="2" stroke-linecap="round" opacity=".19"><path d="M-100 182Q70 156 236 185T580 178T930 187T1300 174"></path><path d="M-100 250Q50 220 230 251T570 242T915 255T1300 239"></path><path d="M-100 343Q50 312 245 350T590 332T920 349T1300 330"></path></g><path d="M0 412Q120 368 275 418T590 401T905 412T1200 397V480H0Z" fill="#081522" opacity=".72"></path><rect y="365" width="1200" height="115" fill="url(#new-year-seigaiha-r0)" opacity=".23"></rect></svg><svg class="new-year-reflection" viewBox="0 0 440 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round"><g stroke="#ffe3a3"><path d="M202 4h33M191 9q30-1 59 0M185 15h24m9 0h41" stroke-width="2" opacity=".94"></path><path d="M179 21q35-2 73 0m-14 7h36m-100 0h48M166 35h93m12 1h15" stroke-width="3" opacity=".87"></path><path d="M153 44q60-3 120 0m-101 9h96m-123 9q34-1 67 0m14 0h79" stroke-width="3" opacity=".8"></path><path d="M132 73h121m12 0h35m-142 12h139m-180 9h70m14 0h120" stroke-width="3.5" opacity=".7"></path><path d="M133 107q58-3 119 0m20 0h69m-210 13h93m18 0h78m-222 15q48-2 98 0m28 0h133" stroke-width="4" opacity=".62"></path></g><g stroke="#eebc78"><path d="M115 149h112m22 0h86m-252 18q72-3 142 0m22 1h141m-284 18h102m19 0h88" stroke-width="4" opacity=".5"></path><path d="M62 205h119m36 0h94m18 0h51m-282 20q80-3 154 0m13 0h117" stroke-width="5" opacity=".42"></path><path d="M45 248h134m24 0h118m-248 21h87m27 0h180m-327 23h113m29 0h148" stroke-width="5" opacity=".3"></path></g></svg><div class="new-year-horizon"></div><div class="new-year-dusk"></div><div class="new-year-scrim"></div></div>
+<header><b>Utakata</b><div class="new-year-theme-bar">2027年 三が日限定 · 初日の出　
+<button data-a="home">Home</button><button data-a="card">Card</button><button data-a="play">Play</button><button data-t="0">t0</button><button data-t="1">t1</button><button data-t="2">t2</button><button data-t="3">t3</button><button data-t="4">t4</button><button data-t="5">t5</button><button data-t="6">t6</button><button data-t="8">t8</button><button data-a="pause">Pause</button></div></header>
+<main data-home-scroll><section data-new-year-hero><div class="hero-copy"><div><p class="role">海上の観測基地</p><div class="new-year-greeting"><p class="new-year-greeting-title font-name">謹賀新年</p><span class="new-year-seal">2027<span>新春</span></span></div><h1 class="font-name">泡沫 京水</h1><p class="role">Frontend</p></div><p class="tag font-name"><span>アイデアは、</span><span>日常に転がっている。</span></p><p class="mut">日常や開発の手間を、プログラムで解消しています。</p><button class="btn">目標・年次記録を見る ↓</button></div></section><section id="year"><h2>年次記録</h2><p>本文</p></section></main></div>
+<dialog data-new-year-welcome class="new-year-welcome"><div class="new-year-welcome-paper"><div class="new-year-sunrise pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true"><div class="new-year-sky"></div><div class="new-year-night"></div><div class="new-year-dawn"></div><div class="new-year-sun"></div><svg class="new-year-fuji" viewBox="0 0 640 280" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="#f4d79c" stroke-width="1.5" stroke-linecap="round" opacity=".85"><path d="M12 57h105q12 0 12-9t-12-9H89q-12 0-12-8t12-8h111"></path><path d="M403 49h100q13 0 13 9t-13 9h-35q-12 0-12 8t12 8h147"></path><path d="M37 91h126m-105 8h80M497 112h89m-66 8h99"></path></g><path d="M0 280 69 250 121 221 173 182 212 135 250 70 278 61 299 66 323 61 353 123 394 178 446 225 508 257 570 280Z" fill="#172d46"></path><path d="M173 182 212 135 250 70 278 61 299 66 323 61 353 123 394 178 358 158 342 176 322 140 309 160 289 127 272 156 252 140 228 174 217 158Z" fill="#fff4d8"></path><path d="m278 66-26 74-24 34-11-16 11-27L250 70Z" fill="#e1be9a" opacity=".8"></path><path d="m299 66 23 74 20 36 16-18-15-20-20-77Z" fill="#fffaf0" opacity=".72"></path><g stroke="#a8bdc5" stroke-width="1.5" opacity=".45"><path d="M246 168Q213 226 142 267M319 175q21 51 95 92M287 183l-20 74"></path></g><path d="M0 280q54-24 95-16t80 16H0Zm369 0q58-27 93-19t112-5q31 1 66 24Z" fill="#102338"></path></svg><svg class="new-year-sea" viewBox="0 0 1200 480" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="new-year-water-gradient-r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#506078"></stop><stop offset="0.39" stop-color="#192f48"></stop><stop offset="1" stop-color="#07101c"></stop></linearGradient><pattern id="new-year-seigaiha-r1" width="96" height="48" patternUnits="userSpaceOnUse"><g stroke="#cfb078" stroke-width="1.1" fill="none"><path d="M-48 48a48 48 0 0 1 96 0M-36 48a36 36 0 0 1 72 0M-24 48a24 24 0 0 1 48 0M-12 48a12 12 0 0 1 24 0M48 48a48 48 0 0 1 96 0M60 48a36 36 0 0 1 72 0M72 48a24 24 0 0 1 48 0M84 48a12 12 0 0 1 24 0"></path><path d="M0 24a48 48 0 0 1 96 0M12 24a36 36 0 0 1 72 0M24 24a24 24 0 0 1 48 0M36 24a12 12 0 0 1 24 0"></path></g></pattern></defs><rect width="1200" height="480" fill="url(#new-year-water-gradient-r1)"></rect><g stroke="#92a9bc" stroke-width="1" opacity=".28"><path d="M0 8Q180 6 300 9T600 8T900 9T1200 7"></path><path d="M0 17Q105 14 220 18T490 16T800 19T1200 16"></path><path d="M0 30Q160 25 300 31T660 29T1000 32T1200 29"></path><path d="M0 48Q150 41 315 51T660 46T980 50T1200 45"></path><path d="M0 76Q100 67 250 78T510 74T830 79T1200 72"></path><path d="M0 122Q130 108 310 124T615 115T960 124T1200 113"></path></g><g stroke="#7093ad" stroke-width="2" stroke-linecap="round" opacity=".19"><path d="M-100 182Q70 156 236 185T580 178T930 187T1300 174"></path><path d="M-100 250Q50 220 230 251T570 242T915 255T1300 239"></path><path d="M-100 343Q50 312 245 350T590 332T920 349T1300 330"></path></g><path d="M0 412Q120 368 275 418T590 401T905 412T1200 397V480H0Z" fill="#081522" opacity=".72"></path><rect y="365" width="1200" height="115" fill="url(#new-year-seigaiha-r1)" opacity=".23"></rect></svg><svg class="new-year-reflection" viewBox="0 0 440 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round"><g stroke="#ffe3a3"><path d="M202 4h33M191 9q30-1 59 0M185 15h24m9 0h41" stroke-width="2" opacity=".94"></path><path d="M179 21q35-2 73 0m-14 7h36m-100 0h48M166 35h93m12 1h15" stroke-width="3" opacity=".87"></path><path d="M153 44q60-3 120 0m-101 9h96m-123 9q34-1 67 0m14 0h79" stroke-width="3" opacity=".8"></path><path d="M132 73h121m12 0h35m-142 12h139m-180 9h70m14 0h120" stroke-width="3.5" opacity=".7"></path><path d="M133 107q58-3 119 0m20 0h69m-210 13h93m18 0h78m-222 15q48-2 98 0m28 0h133" stroke-width="4" opacity=".62"></path></g><g stroke="#eebc78"><path d="M115 149h112m22 0h86m-252 18q72-3 142 0m22 1h141m-284 18h102m19 0h88" stroke-width="4" opacity=".5"></path><path d="M62 205h119m36 0h94m18 0h51m-282 20q80-3 154 0m13 0h117" stroke-width="5" opacity=".42"></path><path d="M45 248h134m24 0h118m-248 21h87m27 0h180m-327 23h113m29 0h148" stroke-width="5" opacity=".3"></path></g></svg><div class="new-year-horizon"></div><div class="new-year-dusk"></div><div class="new-year-scrim"></div></div><div class="new-year-welcome-frame"></div><button class="new-year-welcome-close" data-a="home">×</button><div class="new-year-welcome-copy"><div class="new-year-welcome-kicker"><span class="new-year-welcome-stamp font-name">迎春</span><span>2027<span> / HAPPY NEW YEAR</span></span></div><h2 class="new-year-welcome-heading font-name"><span>あけまして</span><span>おめでとうございます！</span></h2><p class="new-year-welcome-description">海上の観測基地から、新年のご挨拶。<br>今年も、よろしくお願いいたします。</p><div class="new-year-welcome-actions"><button class="new-year-welcome-enter" data-a="home" style="min-height:44px">ポートフォリオを見る →</button><button class="new-year-welcome-normal" data-a="home" style="min-height:44px;padding:0 16px">通常版で見る</button></div><span class="new-year-welcome-signature font-name">泡沫 京水</span></div>
+<div class="cc" style="position:fixed;bottom:0;left:0;z-index:9;opacity:.25;font-size:10px"><button data-t="0">c0</button><button data-t="1">c1</button><button data-t="2">c2</button><button data-t="3">c3</button><button data-t="4">c4</button><button data-t="5">c5</button></div></div></dialog>
+<script>
+const d=document.querySelector("dialog"),bg=document.querySelector(".new-year-sunrise");
+let list=[],owner=null,T=0;
+const grab=()=>{const o=d.open?d:bg;if(o!==owner){owner=o;list=o.getAnimations({subtree:true}).filter(a=>a instanceof CSSAnimation)}return list};
+const seek=t=>{T=t;for(const a of grab()){a.pause();a.currentTime=t*1000}};
+grab();
+document.addEventListener("keydown",e=>{if(e.key==="n"){document.body.classList.add("clean");seek(+(T+.5).toFixed(2))}if(e.key==="0"){document.body.classList.add("clean");seek(0)}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.t!==undefined)seek(+b.dataset.t);
+ if(b.dataset.a==="home"&&d.open){d.close();owner=null}
+ if(b.dataset.a==="card"){d.showModal();d.animate([{transform:"translateY(-100%)"},{transform:"none"}],{duration:850,easing:"cubic-bezier(.215,.61,.355,1)"})}
+ if(b.dataset.a==="play")for(const a of grab()){a.currentTime=0;a.play()}
+ if(b.dataset.a==="pause"){bg.toggleAttribute("data-background-paused");owner=null}
+});
+</script></html>
