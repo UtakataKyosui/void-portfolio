@@ -7,7 +7,8 @@ gsap.registerPlugin(ScrollToPlugin);
 const SCROLL_LOCK_ATTRIBUTE = "data-scroll-locked";
 
 function isScrollLocked() {
-  return document.body.hasAttribute(SCROLL_LOCK_ATTRIBUTE);
+  return document.body.hasAttribute(SCROLL_LOCK_ATTRIBUTE) ||
+    document.querySelector("dialog[data-new-year-welcome][open]") !== null;
 }
 
 function isLink(node: EventTarget): node is HTMLAnchorElement {
@@ -117,8 +118,15 @@ export function mountSmoothScroll() {
     }
   }
 
-  const lockObserver = new MutationObserver(onLockChange);
-  lockObserver.observe(document.body, { attributeFilter: [SCROLL_LOCK_ATTRIBUTE] });
+  const lockObserver = new MutationObserver((changes) => {
+    if (changes.some(({ target, attributeName }) =>
+      (target === document.body && attributeName === SCROLL_LOCK_ATTRIBUTE) ||
+      (target.nodeName === "DIALOG" && attributeName === "open")
+    )) {
+      onLockChange();
+    }
+  });
+  lockObserver.observe(document.body, { subtree: true, attributeFilter: [SCROLL_LOCK_ATTRIBUTE, "open"] });
   document.addEventListener("click", onClick);
 
   return () => {
