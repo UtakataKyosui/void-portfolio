@@ -31,29 +31,31 @@ export function ProfileSection() {
         </LinkButton>
       </div>
       <Card.Root
-        className="border-border bg-card backdrop-blur-md"
+        className="home-profile-panel border-border"
         style={{ viewTransitionName: overviewTransitionNames.profileCard }}
       >
-        <Card.Content className="grid gap-5 px-4 sm:px-6">
-          <p className="portfolio-copy text-lg text-foreground">
-            フロントエンドを軸に、日常や開発の課題を解決する技術を探究しています。
-          </p>
-          <div className="grid gap-3">
-            <p className="text-sm text-muted-foreground">得意領域</p>
-            <ul className="flex flex-wrap gap-2">
-              {profile.stack.map((item) => (
-                <li key={item}>
-                  <Badge
-                    variant="subtle"
-                    className="rounded-full border-border px-3 py-1.5 text-foreground"
-                  >
-                    {item}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
+        <Card.Content className="grid gap-6 px-5 sm:px-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
+          <div className="grid min-w-0 gap-5">
+            <p className="home-profile-lead font-name text-xl leading-relaxed font-medium text-foreground sm:text-2xl">
+              フロントエンドを軸に、日常や開発の課題を解決する技術を探究しています。
+            </p>
+            <div className="grid gap-3">
+              <p className="text-sm text-muted-foreground">得意領域</p>
+              <ul className="flex flex-wrap gap-2">
+                {profile.stack.map((item) => (
+                  <li key={item}>
+                    <Badge
+                      variant="subtle"
+                      className="rounded-full border-border px-3 py-1.5 text-foreground"
+                    >
+                      {item}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <ul className="grid gap-2 sm:grid-cols-2" aria-label="取り組みの方向性">
+          <ul className="home-direction-list grid min-w-0" aria-label="取り組みの方向性">
             {[
               ["フロントエンド", "実務の軸"],
               ["バックエンド / Go", "これから深める"],
@@ -62,10 +64,10 @@ export function ProfileSection() {
             ].map(([label, status]) => (
               <li
                 key={label}
-                className="grid gap-1 rounded-lg border border-border bg-background/50 p-3"
+                className="grid min-w-0 gap-1 border-b border-border/70 py-3 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-3"
               >
-                <span className="font-medium">{label}</span>
-                <span className="text-xs text-muted-foreground">{status}</span>
+                <span className="font-medium text-foreground">{label}</span>
+                <span className="text-sm text-muted-foreground">{status}</span>
               </li>
             ))}
           </ul>

@@ -7,10 +7,10 @@ export function HeroSection() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative flex flex-col gap-8 pt-4 lg:pt-12 lg:pb-8"
+      className="relative flex flex-col gap-6 pt-4 lg:gap-10 lg:pt-12 lg:pb-8"
     >
-      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-6">
           <div className="flex flex-col gap-3">
             <p className="flex items-center gap-2 text-sm font-medium tracking-wide text-primary">
               <span aria-hidden="true" className="observatory-porthole" />
@@ -18,7 +18,7 @@ export function HeroSection() {
             </p>
             <h1
               id="hero-heading"
-              className="font-name text-5xl leading-tight font-semibold tracking-wide sm:text-6xl"
+              className="font-name text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[1.12] font-semibold tracking-normal"
             >
               {site.name}
             </h1>
@@ -26,9 +26,9 @@ export function HeroSection() {
           </div>
 
           <div className="space-y-3">
-            <p className="font-name text-2xl leading-relaxed tracking-wide sm:text-3xl">
+            <p className="font-name text-[clamp(1.5rem,3.4vw,2.75rem)] leading-[1.42] font-medium text-foreground">
               {site.tagline.map((phrase) => (
-                <span key={phrase} className="inline-block">
+                <span key={phrase} className="block">
                   {phrase}
                 </span>
               ))}
@@ -46,7 +46,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div aria-hidden="true" className="observatory-window min-w-0 lg:col-span-5">
+        <div aria-hidden="true" className="observatory-window min-w-0 lg:col-span-6">
           <div className="observatory-window-image">
             <img
               src="/observatory-station.svg"

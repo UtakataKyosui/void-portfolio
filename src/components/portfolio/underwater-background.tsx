@@ -130,6 +130,7 @@ export function UnderwaterBackground() {
     <div aria-hidden="true" className="ocean pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div ref={hostRef} className="underwater-background absolute inset-0 z-10" />
       <AmbientBubbles />
+      <div className="observatory-reading-scrim" />
     </div>
   );
 }

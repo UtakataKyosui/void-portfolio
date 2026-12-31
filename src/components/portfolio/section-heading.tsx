@@ -22,7 +22,7 @@ export function SectionHeading({
       {eyebrow ? (
         <p
           aria-hidden="true"
-          className="flex items-center gap-2 text-xs font-medium tracking-widest text-primary"
+          className="flex items-center gap-2 text-xs font-medium tracking-wide text-primary"
         >
           <span className="observatory-porthole" />
           {eyebrow}
@@ -30,7 +30,7 @@ export function SectionHeading({
       ) : null}
       <h2
         id={id}
-        className="text-3xl font-semibold text-foreground"
+        className="text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight font-semibold text-balance text-foreground"
         style={{ viewTransitionName: transitionName }}
       >
         {title}
