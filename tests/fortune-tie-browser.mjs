@@ -88,7 +88,9 @@ try{
   // Verify the real brush animation and locally rendered downloadable card.
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
   await ev("document.getElementById('goshuin-replay').click()");
-  await until(()=>ev("document.getElementById('goshuin-brush').getAttribute('visibility')==='visible' && document.getElementById('goshuin-seal-main').getAttribute('opacity')==='0' && document.getElementById('goshuin-seal-zodiac').getAttribute('opacity')==='0'"));
+  await until(()=>ev("document.getElementById('goshuin-seal-main').getAttribute('opacity')==='1' && document.getElementById('goshuin-brush').getAttribute('visibility')==='hidden' && document.querySelectorAll('[data-ink-shape][visibility=hidden]').length===16"));
+  await until(()=>ev("document.getElementById('goshuin-brush').getAttribute('visibility')==='visible' && document.getElementById('goshuin-seal-name').getAttribute('opacity')==='1'"));
+  assert.equal(await ev("!!(document.getElementById('goshuin-seal-name').compareDocumentPosition(document.getElementById('goshuin-black-ink')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true);
   await until(()=>ev("document.getElementById('goshuin-status').textContent==='記念印が完成しました。'"));
   assert.equal(await ev("document.querySelectorAll('[data-ink-trace][stroke-dashoffset=\"0\"]').length"),16);
   assert.equal(await ev("document.getElementById('goshuin-seal-main').getAttribute('opacity')"),"1");

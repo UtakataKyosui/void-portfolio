@@ -230,7 +230,7 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 .goshuin-note{font-size:11px;line-height:1.9;color:#625e54;margin-top:20px;max-width:425px}
 .goshuin-note a{text-decoration:underline;text-underline-offset:3px}
 .goshuin-sheet{margin:0;min-width:0;width:100%;max-width:428px;justify-self:center}
-.goshuin-paper-frame{background:#922b27;border:1px solid #b92721;padding:clamp(7px,1.5vw,13px);box-shadow:9px 14px 0 #b749373d,0 16px 40px #7d3b292b}
+.goshuin-paper-frame{background:#eee5d2;border:1px solid #baac91;padding:clamp(7px,1.5vw,13px);box-shadow:7px 12px 0 #b69b6132,0 16px 35px #62543e21}
 .goshuin-art{display:block;width:100%;height:auto;overflow:hidden}
 .goshuin-sheet figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#806333;font-size:11px;letter-spacing:.09em;margin-top:20px}
 @media(max-width:690px){.goshuin-grid{grid-template-columns:1fr;gap:22px}.goshuin-copy h2{font-size:36px}.goshuin-lead{margin-top:14px;font-size:14px}.goshuin-actions{margin-top:20px;gap:9px}.goshuin-actions .button{padding:11px 14px;min-height:46px}.goshuin-sheet{max-width:350px}.goshuin-note{margin-top:12px}.goshuin-sheet figcaption{font-size:10px}}
