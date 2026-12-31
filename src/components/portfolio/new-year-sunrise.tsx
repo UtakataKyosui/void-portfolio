@@ -1,5 +1,10 @@
+import { useId } from "react";
+
 /** New Year: the observatory has surfaced. CSS/inline SVG only; no network assets or GPU scene. */
 export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
+  const id = useId();
+  const waterId = `new-year-water-gradient-${id}`;
+  const patternId = `new-year-seigaiha-${id}`;
   return (
     <div
       className="new-year-sunrise pointer-events-none fixed inset-0 z-0 overflow-hidden"
@@ -38,19 +43,19 @@ export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <linearGradient id="new-year-water-gradient" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={waterId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#506078" />
             <stop offset="0.39" stopColor="#192f48" />
             <stop offset="1" stopColor="#07101c" />
           </linearGradient>
-          <pattern id="new-year-seigaiha" width="96" height="48" patternUnits="userSpaceOnUse">
+          <pattern id={patternId} width="96" height="48" patternUnits="userSpaceOnUse">
             <g stroke="#cfb078" strokeWidth="1.1" fill="none">
               <path d="M-48 48a48 48 0 0 1 96 0M-36 48a36 36 0 0 1 72 0M-24 48a24 24 0 0 1 48 0M-12 48a12 12 0 0 1 24 0M48 48a48 48 0 0 1 96 0M60 48a36 36 0 0 1 72 0M72 48a24 24 0 0 1 48 0M84 48a12 12 0 0 1 24 0" />
               <path d="M0 24a48 48 0 0 1 96 0M12 24a36 36 0 0 1 72 0M24 24a24 24 0 0 1 48 0M36 24a12 12 0 0 1 24 0" />
             </g>
           </pattern>
         </defs>
-        <rect width="1200" height="480" fill="url(#new-year-water-gradient)" />
+        <rect width="1200" height="480" fill={`url(#${waterId})`} />
         <g stroke="#92a9bc" strokeWidth="1" opacity=".28">
           <path d="M0 8Q180 6 300 9T600 8T900 9T1200 7" />
           <path d="M0 17Q105 14 220 18T490 16T800 19T1200 16" />
@@ -69,7 +74,7 @@ export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
           fill="#081522"
           opacity=".72"
         />
-        <rect y="365" width="1200" height="115" fill="url(#new-year-seigaiha)" opacity=".23" />
+        <rect y="365" width="1200" height="115" fill={`url(#${patternId})`} opacity=".23" />
       </svg>
       <svg
         className="new-year-reflection"

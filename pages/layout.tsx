@@ -3,6 +3,7 @@ import { useShared } from "@void/react";
 import type { ReactNode } from "react";
 
 import { SeasonalThemeProvider, useSeasonalTheme } from "@/components/portfolio/seasonal-theme";
+import { NewYearWelcome } from "@/components/portfolio/new-year-welcome";
 import { NewYearSunrise } from "@/components/portfolio/new-year-sunrise";
 import { SiteFooter } from "@/components/portfolio/site-footer";
 import { SiteHeader } from "@/components/portfolio/site-header";
@@ -99,6 +100,7 @@ function PortfolioFrame({ children }: { children: ReactNode }) {
       <SiteHeader backgroundPaused={backgroundPaused} onToggleBackground={toggleBackground} />
       {children}
       <SiteFooter />
+      <NewYearWelcome paused={backgroundPaused} />
     </>
   );
 }

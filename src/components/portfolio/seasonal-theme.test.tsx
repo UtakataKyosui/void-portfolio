@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PortfolioLayout } from "../../../pages/layout";
 import { HeroSection } from "./hero-section";
 import { NewYearSunrise } from "./new-year-sunrise";
+import { shouldShowNewYearWelcome } from "./new-year-welcome";
 
 describe("New Year sunrise SSR", () => {
   it("shows sunrise, greeting and the switch by default during the three days", () => {
@@ -14,6 +15,14 @@ describe("New Year sunrise SSR", () => {
     expect(html).toContain('data-portfolio-theme="new-year"');
     expect(html).toContain("new-year-sunrise");
     expect(html).toContain("謹賀新年");
+    expect(html).toContain("data-new-year-welcome");
+    expect(html).toContain("あけまして");
+    expect(html).toContain("おめでとうございます！");
+    expect(html).not.toMatch(/<dialog[^>]*\sopen(?:[\s=>]|$)/);
+    const svgIds = [...html.matchAll(/id="(new-year-(?:water-gradient|seigaiha)-[^"]+)"/g)]
+      .map((match) => match[1]);
+    expect(svgIds).toHaveLength(4);
+    expect(new Set(svgIds).size).toBe(4);
     expect(html).toContain("新春");
     expect(html).toContain("new-year-fuji");
     expect(html).toContain("new-year-seigaiha");
@@ -35,6 +44,7 @@ describe("New Year sunrise SSR", () => {
     expect(html).toContain('src="/observatory-station.svg"');
     expect(html).toContain("海中の観測基地");
     expect(html).not.toContain("new-year-theme-bar");
+    expect(html).not.toContain("data-new-year-welcome");
     expect(html).not.toContain("謹賀新年");
     expect(html).not.toContain("new-year-fuji");
     expect(html).not.toContain("new-year-seigaiha");
@@ -48,6 +58,7 @@ describe("New Year sunrise SSR", () => {
     );
     expect(html).toContain('data-portfolio-theme="standard"');
     expect(html).not.toContain("new-year-theme-bar");
+    expect(html).not.toContain("data-new-year-welcome");
     expect(html).not.toContain("new-year-sunrise");
   });
 
@@ -55,5 +66,13 @@ describe("New Year sunrise SSR", () => {
     const html = renderToStaticMarkup(<NewYearSunrise paused />);
     expect(html).toContain('data-background-paused=""');
     expect(html).toContain("new-year-reflection");
+  });
+});
+
+describe("first New Year greeting in a session", () => {
+  it("opens the first time and does not reopen for the same year", () => {
+    expect(shouldShowNewYearWelcome(2027, null)).toBe(true);
+    expect(shouldShowNewYearWelcome(2027, "2027")).toBe(false);
+    expect(shouldShowNewYearWelcome(2028, "2027")).toBe(true);
   });
 });

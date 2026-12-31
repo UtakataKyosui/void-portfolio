@@ -312,3 +312,245 @@ html:has([data-portfolio-theme="new-year"]) .depth-gauge-rail {
 html:has([data-portfolio-theme="new-year"]) .depth-gauge-tick {
   filter: drop-shadow(0 0 1px #101929);
 }
+
+/* A full-screen Japanese postcard, separate from the normal dark portfolio.
+ * Native dialog owns the top layer and focus; GSAP handles only the entrance. */
+html:has(dialog[data-new-year-welcome][open]) {
+  overflow: hidden;
+}
+
+.new-year-welcome {
+  --ui-color-primary: #932b24;
+  --ui-color-on-primary: #fff7e9;
+  --ui-color-text: #4e271f;
+  --ui-color-muted: #674034;
+  --ui-color-border: #a36c46;
+  --ui-color-surface: #fff4dc;
+  --ui-focus-ring: 0 0 0 3px #9e382c72;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  border: 0;
+  background: #fff2d8;
+  color: #4e271f;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: light;
+}
+
+.new-year-welcome::backdrop {
+  background: transparent;
+}
+
+.new-year-welcome-paper {
+  isolation: isolate;
+  position: relative;
+  min-block-size: 100dvh;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(2rem, 7vw, 7rem);
+  padding-block: max(4rem, env(safe-area-inset-top)) max(4rem, env(safe-area-inset-bottom));
+}
+
+.new-year-welcome .new-year-sunrise {
+  position: absolute;
+  --sunrise-horizon: 74%;
+  --sunrise-x: 78%;
+  --sunrise-size: clamp(11rem, 24vw, 24rem);
+}
+
+.new-year-welcome .new-year-sky {
+  background:
+    radial-gradient(ellipse at 81% 100%, #f6ae64, transparent 62%),
+    linear-gradient(148deg, #fff7e8 12%, #f9e6be 70%, #eda573);
+}
+
+.new-year-welcome .new-year-fuji {
+  inline-size: min(60vw, 880px);
+  inset-inline-end: 9%;
+}
+
+.new-year-welcome .new-year-scrim {
+  background: linear-gradient(90deg, #fff4dcf7 3%, #fff4dccf 35%, transparent 63%);
+}
+
+.new-year-welcome .new-year-reflection {
+  mask-image: linear-gradient(#000, #000b 58%, transparent);
+}
+
+.new-year-welcome-frame {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  inset: clamp(0.5rem, 1.4vw, 1.25rem);
+  border: 3px double #a4432c;
+  outline: 1px solid #e2b660;
+  outline-offset: 3px;
+}
+
+.new-year-welcome-close {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: max(2rem, env(safe-area-inset-top));
+  inset-inline-end: max(2rem, env(safe-area-inset-right));
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  color: #792822;
+  border: 1px solid #a4432c;
+  background: #fff4dce8;
+}
+
+.new-year-welcome-copy {
+  z-index: 2;
+  position: relative;
+  display: grid;
+  gap: clamp(0.75rem, 2.2dvh, 1.5rem);
+  justify-items: start;
+  max-inline-size: 49rem;
+}
+
+.new-year-welcome-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: #912d25;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.1vw, 1.65rem);
+  letter-spacing: 0.06em;
+}
+
+.new-year-welcome-kicker > span:not(.new-year-welcome-stamp) span {
+  font-size: 0.65em;
+  display: block;
+  letter-spacing: 0.18em;
+}
+
+.new-year-welcome-stamp {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: clamp(3rem, 6vw, 4.5rem);
+  block-size: clamp(3rem, 6vw, 4.5rem);
+  border: 4px double #fff4dc;
+  background: #a92b25;
+  color: #fff4dc;
+  font-size: clamp(1rem, 1.75vw, 1.6rem);
+  line-height: 1;
+  white-space: nowrap;
+  padding: 0.15rem;
+}
+
+.new-year-welcome-heading {
+  color: #92271f;
+  font-size: clamp(2rem, 4.5vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1.33;
+  letter-spacing: -0.045em;
+}
+
+.new-year-welcome-heading span {
+  display: block;
+}
+
+.new-year-welcome-description {
+  border-inline-start: 2px solid #b78947;
+  padding-inline-start: 1rem;
+  color: #4c342c;
+  font-size: clamp(0.92rem, 1.5vw, 1.15rem);
+  line-height: 1.75;
+}
+
+.new-year-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.new-year-welcome-enter {
+  background: #92271f;
+  color: #fff7e9;
+  padding-inline: 1.25rem;
+}
+
+.new-year-welcome-normal {
+  color: #792822;
+  background: #fff4dcba;
+  border: 1px solid #ad7655;
+}
+
+.new-year-welcome-signature {
+  color: #792822;
+  font-size: 1.15rem;
+  letter-spacing: 0.18em;
+}
+
+@media (width < 900px) {
+  .new-year-welcome-paper {
+    align-items: start;
+    padding: max(3.5rem, env(safe-area-inset-top)) clamp(1.5rem, 6vw, 3.5rem) 11rem;
+  }
+
+  .new-year-welcome-copy {
+    gap: clamp(0.6rem, 1.8dvh, 1.1rem);
+  }
+
+  .new-year-welcome-heading {
+    font-size: clamp(2rem, 6.1vw, 3.75rem);
+  }
+
+  .new-year-welcome-close {
+    inset-block-start: max(1.25rem, env(safe-area-inset-top));
+    inset-inline-end: max(1.25rem, env(safe-area-inset-right));
+  }
+
+  .new-year-welcome .new-year-sunrise {
+    --sunrise-horizon: 82%;
+    --sunrise-x: 75%;
+    --sunrise-size: clamp(6rem, 27vw, 13rem);
+  }
+
+  .new-year-welcome .new-year-fuji {
+    inline-size: min(94vw, 680px);
+    inset-inline-end: 10%;
+  }
+
+  .new-year-welcome .new-year-scrim {
+    background: linear-gradient(to bottom, #fff4dc 5%, #fff4dcec 44%, #fff4dc65 63%, transparent 78%);
+  }
+}
+
+@media (width < 480px) {
+  .new-year-welcome-heading {
+    font-size: clamp(1.375rem, 7vw, 2.25rem);
+  }
+
+  .new-year-welcome-paper {
+    padding-block-start: max(3.5rem, env(safe-area-inset-top));
+  }
+
+  .new-year-welcome-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .new-year-welcome-signature {
+    font-size: 1rem;
+  }
+}
+
+@media (width < 480px) and (height < 700px) {
+  .new-year-welcome-paper {
+    padding-block-start: 2rem;
+    padding-block-end: 7rem;
+  }
+
+  .new-year-welcome .new-year-sunrise {
+    --sunrise-horizon: 88%;
+  }
+}
