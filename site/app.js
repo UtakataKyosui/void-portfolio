@@ -1,4 +1,5 @@
 "use strict";
+import { mountFortuneTie } from "./fortune-tie.mjs";
 // A friendly New Year game: each draw is local, and nothing is transmitted.
 (() => {
   // Original fortune texts, with traditional categories and phrasing.
@@ -33,6 +34,7 @@
   let strokes = 0;
   let gesture = null;
   let keyAnimation = null;
+  const tie = mountFortuneTie(document, window);
 
   // Recorded CC0 wooden-stick and matchbox sound effects from Freesound.
   // The source is bundled locally; loading bytes is silent. AudioContext starts
@@ -183,6 +185,7 @@
     }
   }
   function reset() {
+    tie.clear();
     revealed = false;
     strokes = 0;
     instruction.innerHTML = "筒をつかんだまま、上下に4往復してください。<br>4往復してから手を離すと、棒が出ます。";
@@ -206,6 +209,7 @@
   }
 
   function show(index, animate, announce) {
+    tie.show(index);
     const item = fortunes[index];
     document.getElementById("fortune-number").textContent = "第" + ("一二三四五六"[index]) + "番";
     document.getElementById("fortune-value").textContent = item.type;

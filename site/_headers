@@ -19,3 +19,6 @@
 
 /countdown.mjs
   Cache-Control: no-cache
+
+/fortune-tie.mjs
+  Cache-Control: no-cache

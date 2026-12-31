@@ -177,3 +177,29 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
   .countdown-colon{font-size:clamp(22px,7vw,38px)}
 }
 @media(prefers-reduced-motion:reduce){#newyear-greeting.just-arrived{animation:none}}
+
+/* A private, optional omikuji tying ritual. The result remains readable. */
+.fortune-tie{margin-top:15px;padding:16px 0 1px;border-top:1px solid #b69a6380;text-align:center}
+.fortune-tie h3{margin:0 0 6px;color:#87512d;font:400 22px/1.5 var(--serif);letter-spacing:.05em}
+.tie-description{max-width:320px;margin:auto;font-size:12px;line-height:1.8;color:#4b5360}
+.tie-scene{display:block;width:100%;max-width:340px;height:auto;margin:5px auto;overflow:visible}
+.tie-slip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.tie-scene.is-dragging .tie-slip{cursor:grabbing}
+.tie-scene.is-dragging .tie-target-halo{stroke-width:2.5}
+.tie-scene.is-over-target .tie-target-halo{stroke:#a72e28;stroke-width:3;stroke-dasharray:none;fill:#a72e2812}
+.tie-scene.is-tying .tie-slip{pointer-events:none}
+.fortune-knot{opacity:0;pointer-events:none}
+.tie-scene.is-tied .fortune-knot{opacity:1}
+.tie-scene.is-tied .tie-slip,.tie-scene.is-tied .tie-guide,.tie-scene.is-tied .tie-target-halo{visibility:hidden;pointer-events:none}
+.tie-scene.is-tying .tie-guide,.tie-scene.is-tying .tie-target-halo{opacity:0}
+.tie-scene.is-tying.from-button .tie-slip{animation:tie-approach .86s ease-in-out both}
+.tie-scene.is-tying .tie-fold{transform-box:fill-box;transform-origin:center;animation:tie-fold .86s ease-in-out both}
+.tie-scene.is-tied.from-action .knot-tail{transform-box:fill-box;transform-origin:center top;animation:tie-settle .6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes tie-approach{0%{transform:translate(0,0)}64%,100%{transform:translate(148px,-49px)}}
+@keyframes tie-fold{0%,30%{transform:rotate(-8deg) scaleX(1)}55%{transform:rotate(0deg) scaleX(.35)}78%{transform:rotate(20deg) scale(.38,.65);opacity:1}100%{transform:rotate(-20deg) scale(.2,.3);opacity:0}}
+@keyframes tie-settle{0%{transform:rotate(-14deg) scaleY(.6)}55%{transform:rotate(5deg) scaleY(1.06)}100%{transform:rotate(0) scaleY(1)}}
+.tie-button{border:1px solid #a88a51;color:#744027;background:#f3e5c6;min-height:46px;min-width:min(220px,100%);padding:10px 16px}
+.tie-button:hover{background:#e9d6ad}
+.tie-button[aria-disabled="true"]{cursor:default;transform:none;box-shadow:none;color:#6c5b3a;background:#e8dbbe;border-color:#b6a17a}
+.tie-status{font-size:12px;line-height:1.7;color:#85532f;min-height:1.7em;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.tie-scene *{animation:none!important;transition:none!important}}
