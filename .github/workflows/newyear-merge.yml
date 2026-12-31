@@ -1,0 +1,187 @@
+name: Merge New Year design
+
+# 年が明けたら newyear-<その年> ブランチを main へマージし、本番へデプロイする。
+# 正月デザインの表示期間（日本時間 1/1〜1/3）は src/lib/new-year-season.ts が決める。
+on:
+  schedule:
+    # 定時実行は遅れたり、混雑時に飛んだりする。何度動いても結果は同じなので、複数回起動して補う。
+    # 混みやすい毎時 0 分は避ける。
+    - cron: "7,22,37,52 0 1 1 *"
+      timezone: "Asia/Tokyo"
+    - cron: "22 3,6 1 1 *"
+      timezone: "Asia/Tokyo"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 確認だけ行う（main へのマージとデプロイはしない）
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: newyear-merge
+  cancel-in-progress: false
+
+env:
+  DRY_RUN: ${{ inputs.dry_run == true }}
+
+jobs:
+  # 依存のインストールとテストで外部のコードが動くため、書き込み権限を渡さない。
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      state: ${{ steps.merge.outputs.state }}
+      branch: ${{ steps.merge.outputs.branch }}
+      branch_sha: ${{ steps.merge.outputs.branch_sha }}
+      main_sha: ${{ steps.merge.outputs.main_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Try the merge
+        id: merge
+        run: |
+          read -r year month day <<< "$(TZ=Asia/Tokyo date '+%Y %-m %-d')"
+          if [[ $DRY_RUN == true ]]; then
+            # 年末の確認では、次の正月のブランチを見る
+            if (( month > 1 )); then year=$((year + 1)); fi
+          elif (( month != 1 || day > 3 )); then
+            echo "::error::日本時間の 1/1〜1/3 ではないため、マージしません。"
+            exit 1
+          fi
+
+          branch="newyear-$year"
+          main_sha=$(git rev-parse HEAD)
+          branch_sha=$(git rev-parse --verify --quiet "refs/remotes/origin/$branch" || true)
+
+          if [[ -z $branch_sha ]]; then
+            state=missing
+            echo "::notice::$branch がないため、何もしません。"
+          elif git merge-base --is-ancestor "$branch_sha" "$main_sha"; then
+            state=merged
+            echo "::notice::$branch はすでに main に入っています。"
+          else
+            state=ready
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            if ! git merge --no-ff --no-edit "$branch_sha"; then
+              echo "::error::$branch と main が競合しています。手元で解消してください: $(git diff --name-only --diff-filter=U | paste -sd ' ')"
+              exit 1
+            fi
+            # GITHUB_TOKEN はワークフローの変更を push できない
+            if ! git diff --quiet "$main_sha" HEAD -- .github/workflows; then
+              echo "::error::$branch が .github/workflows を変更しているため、自動ではマージできません。手動でマージしてください。"
+              exit 1
+            fi
+          fi
+
+          {
+            echo "state=$state"
+            echo "branch=$branch"
+            echo "branch_sha=$branch_sha"
+            echo "main_sha=$main_sha"
+          } >> "$GITHUB_OUTPUT"
+
+      # ここから下は ci.yml と同じ確認を、マージ後の内容に対して行う
+      - uses: actions/setup-node@v7
+        if: steps.merge.outputs.state == 'ready'
+        with:
+          node-version: 24
+          check-latest: true
+          cache: npm
+
+      - name: Install
+        if: steps.merge.outputs.state == 'ready'
+        run: npm ci
+
+      - name: Lint
+        if: steps.merge.outputs.state == 'ready'
+        run: npx vp lint
+
+      - name: Test
+        if: steps.merge.outputs.state == 'ready'
+        run: npm test
+
+      - name: Type check
+        if: steps.merge.outputs.state == 'ready'
+        run: npx tsc --noEmit -p .
+
+      - name: Build
+        if: steps.merge.outputs.state == 'ready'
+        run: npm run build
+
+  merge:
+    needs: check
+    if: needs.check.outputs.state == 'ready'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge the checked commit and push
+        env:
+          BRANCH: ${{ needs.check.outputs.branch }}
+          BRANCH_SHA: ${{ needs.check.outputs.branch_sha }}
+          MAIN_SHA: ${{ needs.check.outputs.main_sha }}
+        run: |
+          if [[ $(git rev-parse HEAD) != "$MAIN_SHA" ]]; then
+            echo "::error::確認中に main が更新されました。次の定時実行か、手動の再実行でやり直してください。"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-ff -m "chore: 正月デザイン（$BRANCH）を main へマージ" "$BRANCH_SHA"
+
+          options=()
+          if [[ $DRY_RUN == true ]]; then options+=(--dry-run); fi
+          git push "${options[@]}" origin HEAD:refs/heads/main
+
+  # GITHUB_TOKEN の push では deploy.yml が起動しないため、ここから起動して結果まで見届ける。
+  # すでにマージ済みでも、main の最新コミットのデプロイが成功していなければやり直す。
+  deploy:
+    needs: [check, merge]
+    if: >-
+      !cancelled() && inputs.dry_run != true &&
+      (needs.merge.result == 'success' || needs.check.outputs.state == 'merged')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORKFLOW: repos/${{ github.repository }}/actions/workflows/deploy.yml
+    steps:
+      - name: Deploy main unless it is already live
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          run=$(gh api "$WORKFLOW/runs?branch=main&head_sha=$sha&per_page=1" \
+            --jq '.workflow_runs[:1][] | select(.status != "completed" or .conclusion == "success") | .id')
+          if [[ -z $run ]]; then
+            run=$(gh api -X POST "$WORKFLOW/dispatches" -H "X-GitHub-Api-Version: 2026-03-10" \
+              -f ref=main --jq .workflow_run_id)
+          fi
+          echo "デプロイ: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" | tee -a "$GITHUB_STEP_SUMMARY"
+
+          while true; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '"\(.status) \(.conclusion)"' || true)
+            if [[ $result == completed* ]]; then break; fi
+            sleep 10
+          done
+          if [[ $result != "completed success" ]]; then
+            echo "::error::デプロイが失敗しました（$result）。"
+            exit 1
+          fi
