@@ -14,6 +14,9 @@ describe("New Year sunrise SSR", () => {
     expect(html).toContain('data-portfolio-theme="new-year"');
     expect(html).toContain("new-year-sunrise");
     expect(html).toContain("謹賀新年");
+    expect(html).toContain("新春");
+    expect(html).toContain("new-year-fuji");
+    expect(html).toContain("new-year-seigaiha");
     expect(html).toContain("2027");
     expect(html).toContain("海上の観測基地");
     expect(html).toContain("通常版に切り替え");
@@ -33,6 +36,8 @@ describe("New Year sunrise SSR", () => {
     expect(html).toContain("海中の観測基地");
     expect(html).not.toContain("new-year-theme-bar");
     expect(html).not.toContain("謹賀新年");
+    expect(html).not.toContain("new-year-fuji");
+    expect(html).not.toContain("new-year-seigaiha");
   });
 
   it("keeps the dashboard and utility pages visually normal", () => {

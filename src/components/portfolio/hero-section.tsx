@@ -21,10 +21,13 @@ export function HeroSection() {
               {newYear ? "海上の観測基地" : "海中の観測基地"}
             </p>
             {newYear && (
-              <p className="new-year-greeting">
-                <span className="new-year-seal">{seasonYear}</span>
-                <span className="font-name">謹賀新年</span>
-              </p>
+              <div className="new-year-greeting">
+                <p className="new-year-greeting-title font-name">謹賀新年</p>
+                <span className="new-year-seal">
+                  {seasonYear}
+                  <span>新春</span>
+                </span>
+              </div>
             )}
             <h1
               id="hero-heading"

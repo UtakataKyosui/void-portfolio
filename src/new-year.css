@@ -1,15 +1,26 @@
 /* Three days on the water's surface. Existing content and observatory tokens stay intact
  * outside the explicit theme attribute (including owner dashboard and utility apps). */
 html:has([data-portfolio-theme="new-year"]) {
-  --foreground: #f7f4ed;
+  --glow: #763b34;
+  --background: #171e2d;
+  --abyss: #0a1425;
+  --card: color-mix(in srgb, #263144 88%, transparent);
+  --popover: #273142;
+  --secondary: #473631;
+  --muted: #473631;
+  --muted-foreground: #e5d7c0;
+  --accent: #533b34;
+  --foreground: #fff8e8;
   --card-foreground: #f7f4ed;
   --popover-foreground: #f7f4ed;
-  --primary: #ffda96;
+  --primary: #f9dc9e;
   --primary-foreground: #101a26;
   --ring: #ffda96;
   --border: #f4c9894d;
   --input: #f4c98980;
   --ui-color-border: #d4ae78;
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--ring);
 }
 
 html:has([data-portfolio-theme="new-year"]) .observatory-porthole {
@@ -41,7 +52,7 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
 .new-year-sunrise {
   --sunrise-horizon: 51%;
   --sunrise-x: 74%;
-  --sunrise-size: clamp(5.5rem, 10vw, 10rem);
+  --sunrise-size: clamp(9rem, 18vw, 17rem);
   background: #07101c;
 }
 
@@ -49,10 +60,8 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
   position: absolute;
   inset: 0 0 calc(100% - var(--sunrise-horizon));
   background:
-    radial-gradient(ellipse 17% 2.5% at 70% 48%, #c997a534, transparent 95%),
-    radial-gradient(ellipse 24% 3% at 87% 56%, #e3af9c26, transparent 95%),
-    radial-gradient(ellipse 30% 78% at var(--sunrise-x) 100%, #ffb278aa, #bf6c6966 38%, transparent 82%),
-    linear-gradient(to bottom, #071222, #142d49 45%, #654d63 80%, #bd7f7c);
+    radial-gradient(ellipse 43% 85% at var(--sunrise-x) 100%, #ffe5a8 0%, #f0c48f 46%, transparent 95%),
+    linear-gradient(155deg, #2e202e 8%, #773c3a 42%, #c36c50 67%, #f8d5a0 100%);
 }
 
 .new-year-sun {
@@ -63,8 +72,17 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
   aspect-ratio: 1;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: linear-gradient(180deg, #fff4bc, #ffc37e 58%, #f7785e);
-  box-shadow: 0 0 35px #ffc07859, 0 0 108px #ef826934;
+  border: 1px solid #ffc48b;
+  background: linear-gradient(180deg, #c83122, #df4c2d 58%, #ed7548);
+  box-shadow: 0 0 0 0.45rem #fae1a625, 0 0 80px #f8ca7559;
+}
+
+.new-year-fuji {
+  position: absolute;
+  inset-inline-end: 18%;
+  inset-block-end: calc(100% - var(--sunrise-horizon));
+  inline-size: min(58vw, 760px);
+  block-size: auto;
 }
 
 .new-year-sea {
@@ -96,32 +114,55 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
 .new-year-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #07101cd9, #07101ca8 36%, #07101c22 63%, transparent 84%),
-    linear-gradient(to bottom, transparent 40%, #07101c25 66%, #07101c80);
+  background: linear-gradient(90deg, #140f1bea, #171825e3 34%, #151c2a60 52%, transparent 69%),
+    linear-gradient(to bottom, #17182535, transparent 40%, #0f192a30 68%, #07101c80);
 }
 
 .new-year-greeting {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  color: var(--primary);
-  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
-  letter-spacing: 0.14em;
+  gap: clamp(0.7rem, 1.8vw, 1.2rem);
+  color: #ffebbf;
+}
+
+.new-year-greeting-title {
+  font-size: clamp(1.95rem, 4.4vw, 3.9rem);
+  letter-spacing: 0.16em;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.12;
+  text-shadow: 0 2px 18px #4d171bcc;
 }
 
 .new-year-seal {
   display: inline-flex;
+  flex: none;
+  flex-direction: column;
   align-items: center;
-  padding: 0.25rem 0.45rem;
-  border: 1px solid #efb6a0;
-  color: #fff1e5;
-  background: #8d302d;
-  border-radius: 0.2rem;
-  letter-spacing: 0.025em;
+  justify-content: center;
+  gap: 0.1rem;
+  min-inline-size: 3.25rem;
+  padding: 0.3rem;
+  border: 3px double #fff0ca;
+  color: #fff5dc;
+  background: #a92b25;
+  letter-spacing: 0.07em;
   font-variant-numeric: tabular-nums;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+
+.new-year-seal span {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+}
+
+html:has([data-portfolio-theme="new-year"]) .new-year-theme-bar {
+  background: #742923;
+  border-block: 1px solid #daa85d;
+}
+
+html:has([data-portfolio-theme="new-year"]) .new-year-theme-bar button {
+  color: #fff0c5;
 }
 
 .new-year-hero-view {
@@ -136,13 +177,18 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
 
 @media (width < 1024px) {
   .new-year-sunrise {
-    --sunrise-horizon: 70%;
-    --sunrise-x: 73%;
-    --sunrise-size: clamp(4.75rem, 18vw, 7.5rem);
+    --sunrise-horizon: 73%;
+    --sunrise-x: 74%;
+    --sunrise-size: clamp(6.5rem, 23vw, 10rem);
   }
 
   .new-year-scrim {
-    background: linear-gradient(to bottom, #07101c9e, #07101c70 45%, #07101c1a 67%, #07101c44 100%);
+    background: linear-gradient(to bottom, #171825eb, #171825ef 49%, #171825c9 57%, transparent 75%, #07101c66 100%);
+  }
+
+  .new-year-fuji {
+    inline-size: min(94vw, 640px);
+    inset-inline-end: 13%;
   }
 
   .new-year-reflection {
@@ -175,14 +221,14 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
   }
 
   .new-year-sunrise {
-    --sunrise-horizon: 76%;
+    --sunrise-horizon: 84%;
   }
 }
 
 @media (width < 480px) and (height < 700px) {
   .new-year-sunrise {
-    --sunrise-horizon: 87%;
-    --sunrise-size: 4rem;
+    --sunrise-horizon: 91%;
+    --sunrise-size: 5rem;
   }
 
   main[data-home-scroll] > section[data-new-year-hero]:not(#contact) {
@@ -200,4 +246,69 @@ html:has(main[data-home-scroll]):has([data-new-year-available]) {
   .new-year-hero-view {
     min-block-size: 5rem;
   }
+
+  .new-year-greeting-title {
+    font-size: 1.75rem;
+  }
+
+  .new-year-scrim {
+    background: linear-gradient(to bottom, #171825ef, #171825eb 68%, #1718258c 77%, transparent 88%, #07101c66);
+  }
+}
+
+/* The illustration is brightest around the Hero. Subsequent observation stops
+ * retain sufficient contrast even where the red sun and ivory clouds sit. */
+html:has([data-portfolio-theme="new-year"]) main[data-home-scroll] > section:not([data-new-year-hero]) {
+  position: relative;
+  isolation: isolate;
+}
+
+html:has([data-portfolio-theme="new-year"]) main[data-home-scroll] > section:not([data-new-year-hero])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -1rem;
+  pointer-events: none;
+  background: #101929ed;
+  border-block-start: 1px solid #d4ae7833;
+}
+
+@media (width >= 640px) {
+  html:has([data-portfolio-theme="new-year"]) main[data-home-scroll] > section:not([data-new-year-hero])::before {
+    inset-inline: -1.5rem;
+  }
+}
+
+html:not(:has(main[data-home-scroll])) .new-year-scrim {
+  background: #0e1829df;
+}
+
+@media (640px <= width < 1024px) {
+  .new-year-scrim {
+    background: linear-gradient(90deg, #171825ef, #171825dd 45%, #17182545 65%, transparent 82%),
+      linear-gradient(to bottom, #1718259e, transparent 70%, #07101c66);
+  }
+
+  .new-year-fuji {
+    inline-size: min(66vw, 600px);
+    inset-inline-end: 9%;
+  }
+}
+
+@media (width >= 1208px) {
+  html:has([data-portfolio-theme="new-year"]) main[data-home-scroll] > section:not([data-new-year-hero])::before {
+    background: linear-gradient(90deg, transparent, #101929ed 1.6%, #101929ed 98.4%, transparent);
+  }
+}
+
+html:has([data-portfolio-theme="new-year"]) .depth-gauge-label {
+  text-shadow: 0 1px 2px #07101c, 0 0 4px #07101c, 0 0 8px #07101c;
+}
+
+html:has([data-portfolio-theme="new-year"]) .depth-gauge-rail {
+  box-shadow: 0 0 0 1px #101929af;
+}
+
+html:has([data-portfolio-theme="new-year"]) .depth-gauge-tick {
+  filter: drop-shadow(0 0 1px #101929);
 }

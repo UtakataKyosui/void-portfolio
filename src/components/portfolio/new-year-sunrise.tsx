@@ -8,6 +8,28 @@ export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
     >
       <div className="new-year-sky" />
       <div className="new-year-sun" />
+      {/* A distant snow-capped Fuji and auspicious gold clouds anchor the sunrise
+          in a Japanese New Year print, not a generic dawn landscape. */}
+      <svg
+        className="new-year-fuji"
+        viewBox="0 0 640 280"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g stroke="#f4d79c" strokeWidth="1.5" strokeLinecap="round" opacity=".85">
+          <path d="M12 57h105q12 0 12-9t-12-9H89q-12 0-12-8t12-8h111" />
+          <path d="M403 49h100q13 0 13 9t-13 9h-35q-12 0-12 8t12 8h147" />
+          <path d="M37 91h126m-105 8h80M497 112h89m-66 8h99" />
+        </g>
+        <path d="M0 280 69 250 121 221 173 182 212 135 250 70 278 61 299 66 323 61 353 123 394 178 446 225 508 257 570 280Z" fill="#172d46" />
+        <path d="M173 182 212 135 250 70 278 61 299 66 323 61 353 123 394 178 358 158 342 176 322 140 309 160 289 127 272 156 252 140 228 174 217 158Z" fill="#fff4d8" />
+        <path d="m278 66-26 74-24 34-11-16 11-27L250 70Z" fill="#e1be9a" opacity=".8" />
+        <path d="m299 66 23 74 20 36 16-18-15-20-20-77Z" fill="#fffaf0" opacity=".72" />
+        <g stroke="#a8bdc5" strokeWidth="1.5" opacity=".45">
+          <path d="M246 168Q213 226 142 267M319 175q21 51 95 92M287 183l-20 74" />
+        </g>
+        <path d="M0 280q54-24 95-16t80 16H0Zm369 0q58-27 93-19t112-5q31 1 66 24Z" fill="#102338" />
+      </svg>
       <svg
         className="new-year-sea"
         viewBox="0 0 1200 480"
@@ -17,10 +39,16 @@ export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
       >
         <defs>
           <linearGradient id="new-year-water-gradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#30465d" />
-            <stop offset="0.3" stopColor="#182e43" />
+            <stop offset="0" stopColor="#506078" />
+            <stop offset="0.39" stopColor="#192f48" />
             <stop offset="1" stopColor="#07101c" />
           </linearGradient>
+          <pattern id="new-year-seigaiha" width="96" height="48" patternUnits="userSpaceOnUse">
+            <g stroke="#cfb078" strokeWidth="1.1" fill="none">
+              <path d="M-48 48a48 48 0 0 1 96 0M-36 48a36 36 0 0 1 72 0M-24 48a24 24 0 0 1 48 0M-12 48a12 12 0 0 1 24 0M48 48a48 48 0 0 1 96 0M60 48a36 36 0 0 1 72 0M72 48a24 24 0 0 1 48 0M84 48a12 12 0 0 1 24 0" />
+              <path d="M0 24a48 48 0 0 1 96 0M12 24a36 36 0 0 1 72 0M24 24a24 24 0 0 1 48 0M36 24a12 12 0 0 1 24 0" />
+            </g>
+          </pattern>
         </defs>
         <rect width="1200" height="480" fill="url(#new-year-water-gradient)" />
         <g stroke="#92a9bc" strokeWidth="1" opacity=".28">
@@ -41,6 +69,7 @@ export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
           fill="#081522"
           opacity=".72"
         />
+        <rect y="365" width="1200" height="115" fill="url(#new-year-seigaiha)" opacity=".23" />
       </svg>
       <svg
         className="new-year-reflection"
