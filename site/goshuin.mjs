@@ -9,17 +9,17 @@ export function buildTimeline(lengths) {
     return item;
   });
   const stampStart=cursor+170;
-  return {strokes,stampStart,secondStampStart:stampStart+440,end:stampStart+880};
+  return {strokes,stampStart,secondStampStart:stampStart+440,thirdStampStart:stampStart+880,end:stampStart+1320};
 }
 export function frameAt(timeline,elapsed) {
   const levels=timeline.strokes.map(s=>Math.max(0,Math.min(1,(elapsed-s.start)/s.duration)));
   const active=timeline.strokes.find(s=>elapsed>=s.start&&elapsed<s.end)?.index??-1;
-  return {levels,active,stamp1:Math.max(0,Math.min(1,(elapsed-timeline.stampStart)/290)),stamp2:Math.max(0,Math.min(1,(elapsed-timeline.secondStampStart)/290)),done:elapsed>=timeline.end};
+  return {levels,active,stamp1:Math.max(0,Math.min(1,(elapsed-timeline.stampStart)/290)),stamp2:Math.max(0,Math.min(1,(elapsed-timeline.secondStampStart)/290)),stamp3:Math.max(0,Math.min(1,(elapsed-timeline.thirdStampStart)/290)),done:elapsed>=timeline.end};
 }
 export function mountGoshuin(doc,win) {
   const art=doc.getElementById("goshuin-art"),section=doc.getElementById("goshuin"),replay=doc.getElementById("goshuin-replay"),download=doc.getElementById("goshuin-download"),status=doc.getElementById("goshuin-status");
   if(!art||!section||!replay||!download||!status)return;
-  const traces=[...art.querySelectorAll("[data-ink-trace]")],shapes=[...art.querySelectorAll("[data-ink-shape]")],brush=doc.getElementById("goshuin-brush"),seals=[doc.getElementById("goshuin-seal-zodiac"),doc.getElementById("goshuin-seal-name")];
+  const traces=[...art.querySelectorAll("[data-ink-trace]")],shapes=[...art.querySelectorAll("[data-ink-shape]")],brush=doc.getElementById("goshuin-brush"),seals=[doc.getElementById("goshuin-seal-main"),doc.getElementById("goshuin-seal-zodiac"),doc.getElementById("goshuin-seal-name")];
   if(!traces.length||traces.length!==shapes.length||!brush||seals.some(x=>!x))return;
   const lengths=traces.map(p=>p.getTotalLength()),timeline=buildTimeline(lengths);
   const reduced=win.matchMedia("(prefers-reduced-motion: reduce)");
@@ -45,7 +45,7 @@ export function mountGoshuin(doc,win) {
       brush.setAttribute("transform","translate("+(tx+point.x*scale)+" "+(ty+point.y*scale)+") rotate("+angle+")");
       brush.setAttribute("visibility","visible");
     }else brush.setAttribute("visibility","hidden");
-    setStamp(seals[0],f.stamp1);setStamp(seals[1],f.stamp2);
+    setStamp(seals[0],f.stamp1);setStamp(seals[1],f.stamp2);setStamp(seals[2],f.stamp3);
     if(f.done){replay.firstChild.textContent="もう一度描く ";status.textContent="記念印が完成しました。";}
     return f.done;
   }
@@ -71,7 +71,7 @@ export function mountGoshuin(doc,win) {
     download.disabled=true;status.textContent="記念印の画像を準備しています。";
     try{
       const image=new win.Image();
-      image.src="./media/goshuin-2027.svg";
+      image.src="./media/goshuin-vermilion-2027.svg";
       await image.decode();
       const canvas=doc.createElement("canvas");
       canvas.width=1140;canvas.height=1560;
