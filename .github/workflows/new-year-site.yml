@@ -55,7 +55,7 @@ jobs:
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/?v=$GITHUB_SHA" -o /tmp/newyear-index.html &&
               grep -Fq 'id="countdown-clock"' /tmp/newyear-index.html &&
               grep -Fq 'src="./app.js?v=tie-rack-history-2027"' /tmp/newyear-index.html &&
-              grep -Fq 'id="goshuin-black-ink"' /tmp/newyear-index.html &&
+              grep -Fq 'id="goshuin-pattern"' /tmp/newyear-index.html &&
               curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/countdown.mjs?v=$GITHUB_SHA" -D /tmp/newyear-countdown.headers -o /tmp/newyear-countdown.mjs &&
               cmp -s site/countdown.mjs /tmp/newyear-countdown.mjs; then
               break
@@ -82,8 +82,8 @@ jobs:
           grep -Ei '^content-type: *(application|text)/(javascript|ecmascript)' /tmp/fortune-tie.mjs.headers
           fetch_exact app.js /tmp/newyear-app.js
           fetch_exact goshuin.mjs /tmp/newyear-goshuin.mjs
-          fetch_exact media/goshuin-traditional-2027.svg /tmp/newyear-goshuin.svg
-          grep -Fq 'id="goshuin-black-ink"' /tmp/newyear-index.html
+          fetch_exact media/goshuin-wave-2027.svg /tmp/newyear-goshuin.svg
+          grep -Fq 'id="goshuin-pattern"' /tmp/newyear-index.html
           grep -Fq 'src="./app.js?v=tie-rack-history-2027"' /tmp/newyear-index.html
           grep -Ei '^content-type: *(application|text)/(javascript|ecmascript)' /tmp/newyear-countdown.headers
           grep -Fq 'property="og:url" content="https://utakata-newyear-2027.utakata.workers.dev/"' /tmp/newyear-index.html

@@ -88,14 +88,13 @@ try{
   // Verify the real brush animation and locally rendered downloadable card.
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
   await ev("document.getElementById('goshuin-replay').click()");
-  await until(()=>ev("document.getElementById('goshuin-seal-main').getAttribute('opacity')==='1' && document.getElementById('goshuin-brush').getAttribute('visibility')==='hidden' && document.querySelectorAll('[data-ink-shape][visibility=hidden]').length===16"));
-  await until(()=>ev("document.getElementById('goshuin-brush').getAttribute('visibility')==='visible' && document.getElementById('goshuin-seal-name').getAttribute('opacity')==='1'"));
-  assert.equal(await ev("!!(document.getElementById('goshuin-seal-name').compareDocumentPosition(document.getElementById('goshuin-black-ink')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true);
+  await until(()=>ev("document.getElementById('goshuin-pattern').getAttribute('opacity')==='1' && document.getElementById('goshuin-brush').getAttribute('visibility')==='hidden' && document.querySelectorAll('[data-ink-trace][visibility=hidden]').length===16"));
+  await until(()=>ev("document.getElementById('goshuin-brush').getAttribute('visibility')==='visible' && document.getElementById('goshuin-pattern').getAttribute('opacity')==='1'"));
+  assert.equal(await ev("!!(document.getElementById('goshuin-pattern').compareDocumentPosition(document.getElementById('goshuin-black-ink')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true);
   await until(()=>ev("document.getElementById('goshuin-status').textContent==='記念印が完成しました。'"));
   assert.equal(await ev("document.querySelectorAll('[data-ink-trace][stroke-dashoffset=\"0\"]').length"),16);
-  assert.equal(await ev("document.getElementById('goshuin-seal-main').getAttribute('opacity')"),"1");
-  assert.equal(await ev("document.getElementById('goshuin-seal-zodiac').getAttribute('opacity')"),"1");
-  assert.equal(await ev("document.getElementById('goshuin-seal-name').getAttribute('opacity')"),"1");
+  assert.equal(await ev("document.querySelectorAll('[data-ink-complete][visibility=visible]').length"),2);
+  assert.equal(await ev("document.getElementById('goshuin-pattern').getAttribute('opacity')"),"1");
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await ev("document.getElementById('goshuin-replay').click()");
   assert.equal(await ev("document.getElementById('goshuin-status').textContent"),"記念印が完成しました。");
@@ -107,7 +106,7 @@ try{
   assert.ok(png,"PNG download missing");
   assert.equal(png.readUInt32BE(16),1140);assert.equal(png.readUInt32BE(20),1560);
   assert.deepEqual(errors,[]);
-  console.log("Memorial seal: 16 brush strokes, three stamps, reduced motion and PNG download passed.");
+  console.log("Memorial seal: 16 brush strokes over one vermilion ornament, reduced motion and PNG download passed.");
 } finally {
   ws?.close();child.kill("SIGTERM");server.closeAllConnections();server.close();await sleep(250);await rm(profile,{recursive:true,force:true});
 }
