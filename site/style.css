@@ -26,7 +26,7 @@ h1{font-family:var(--serif);font-size:clamp(26px,3.15vw,45px);line-height:1.7;fo
 .landscape{position:relative;min-width:0;align-self:end;max-width:670px;margin-left:auto;width:100%;padding:0 0 22px}.landscape svg{width:100%;height:auto;display:block;overflow:visible}
 .hero-sun{transform-origin:547px 285px;animation:sunrise 2.2s cubic-bezier(.22,1,.36,1) both}.sun-rays{animation:rays 2.8s ease-out both}.reflection{animation:reflection 2.4s ease-out both}
 @keyframes sunrise{from{transform:translateY(177px)}to{transform:translateY(0)}}@keyframes rays{from{opacity:0}to{opacity:.38}}@keyframes reflection{from{opacity:0}to{opacity:1}}
-.vertical-caption{position:absolute;right:5.4%;top:16%;font-family:var(--serif);font-size:clamp(13px,1.5vw,19px);writing-mode:vertical-rl;letter-spacing:.35em;color:#856f49}
+.vertical-caption{position:absolute;right:1.1%;top:16%;font-family:var(--serif);font-size:clamp(13px,1.5vw,19px);writing-mode:vertical-rl;letter-spacing:.35em;color:#856f49}
 .landscape-label{position:absolute;bottom:0;left:11%;right:11%;display:flex;justify-content:space-between;color:#806333;font:11px var(--serif);letter-spacing:.15em;align-items:center}
 .landscape-label span+span{font:9px var(--sans);letter-spacing:.14em}
 .hero-bottom{border-top:1px solid #bda87c70;display:flex;justify-content:space-between;align-items:center;max-width:1360px;margin:28px auto 0;padding:13px clamp(24px,6vw,96px);font-size:10px;letter-spacing:.14em;color:#806333}

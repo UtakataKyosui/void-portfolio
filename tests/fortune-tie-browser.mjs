@@ -39,6 +39,8 @@ try{
   await send("Emulation.setDeviceMetricsOverride",{width:1440,height:1020,deviceScaleFactor:1,mobile:false});
   await send("Page.navigate",{url:base});
   await until(()=>ev("document.readyState==='complete' && !!document.getElementById('tie-drag-ghost')"));
+  const captionGap=()=>ev(`(()=>{const svg=document.querySelector(".landscape svg"),label=document.querySelector(".vertical-caption");const point=svg.createSVGPoint();point.x=741;point.y=322;const right=point.matrixTransform(svg.getScreenCTM()).x;return {gap:label.getBoundingClientRect().left-right,onscreen:label.getBoundingClientRect().right<=innerWidth};})()`);
+  let gap=await captionGap();assert.ok(gap.gap>=12&&gap.onscreen,JSON.stringify(gap));
   const draw=async()=>{
     await ev(`(async()=>{const b=document.getElementById('draw-button');const s=document.getElementById('sound-toggle');if(s.getAttribute('aria-pressed')==='true')s.click();if(!document.getElementById('fortune-result').hidden){b.click();}for(let i=0;i<4;i++)b.click();})()`);
     await until(()=>ev("!document.getElementById('fortune-result').hidden && document.getElementById('tie-button').getAttribute('aria-disabled')==='false'"));
@@ -68,6 +70,7 @@ try{
   // The same path using real touch input in a 390px viewport.
   await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
+  gap=await captionGap();assert.ok(gap.gap>=8&&gap.onscreen,JSON.stringify(gap));
   await draw();
   assert.equal(await ev("document.querySelectorAll('#tie-knots .fortune-knot').length"),1);
   await ev("scrollTo(0,scrollY+document.getElementById('tie-scene').getBoundingClientRect().top-22)");
