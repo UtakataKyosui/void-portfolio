@@ -1,13 +1,18 @@
 "use strict";
 // A friendly New Year game: each draw is local, and nothing is transmitted.
 (() => {
+  // Original fortune texts, with traditional categories and phrasing.
+  const categories = Object.freeze([
+    ["願望","wish"], ["待人","visitor"], ["失物","lost"], ["旅行","travel"],
+    ["商売","business"], ["学問","study"], ["恋愛","love"], ["健康","health"]
+  ]);
   const fortunes = Object.freeze([
-    {type:"大吉", message:"目の前の可能性に、素直に手を伸ばす一年に。", work:"思いついたことを小さく試してみる。", life:"心が弾む予定をひとつ立てる。", luck:"朝の光を浴びる。"},
-    {type:"吉", message:"丁寧に積み重ねる日々が、明日をつくる。", work:"できたことを一つずつ書き残す。", life:"大切な人に挨拶を送る。", luck:"新しいノートを開く。"},
-    {type:"中吉", message:"焦らず、一歩ずつ。小さな前進を喜ぼう。", work:"気になっていたことを調べてみる。", life:"身のまわりを一か所整える。", luck:"温かい飲み物を味わう。"},
-    {type:"小吉", message:"いつもの日常にも、思わぬ楽しみがある。", work:"手近な課題を一つ片づける。", life:"いつもと違う道を散歩する。", luck:"青いものを身につける。"},
-    {type:"末吉", message:"ゆっくり芽を出すものもある。今は種をまこう。", work:"次の一歩を小さく決めておく。", life:"予定に余白をつくる。", luck:"好きな本を一頁読む。"},
-    {type:"凶", message:"立ち止まることも、大切な前進のひとつ。", work:"無理をせず、誰かに相談してみる。", life:"しっかり休む時間を大切に。", luck:"深呼吸して空を見上げる。"}
+    {type:"大吉", message:"朝日が雲を払うがごとく、滞りしことも解ける兆しあり。恵み多き時こそ人への礼を忘るるな。", wish:"志を定めて進めば、助けを得る。", visitor:"遠きところより喜ばしき便りあり。", lost:"身近な場所を探せば手がかりあり。", travel:"よし。新しき景色に心を開け。", business:"信用を重んずれば実りあり。", study:"日々の精進が花開く。油断するな。", love:"素直な言葉にて縁深まる。", health:"節度ある暮らしを心がけよ。"},
+    {type:"吉", message:"春風の草木を育むように、静かな努力が幸を呼ぶ。急ぐよりも歩みを確かにせよ。", wish:"一つずつ整えれば望みは開ける。", visitor:"少し待てば便りあり。", lost:"物を置きし順を思い返すべし。", travel:"準備を整えて出立すればよし。", business:"堅実な取引を大切にせよ。", study:"基礎を固めるに適した時なり。", love:"日頃の心遣いが縁を育てる。", health:"疲れをためぬよう休息を取れ。"},
+    {type:"中吉", message:"潮の満ちる時を待つ船のごとし。先を争わず機を見定めれば、思いがけぬ道がひらく。", wish:"初め難し。策を練り直すとよい。", visitor:"時を経て知らせが届く兆し。", lost:"普段見ぬところを確かめよ。", travel:"近き所より始めれば吉。", business:"欲を張らず、約束を守ること。", study:"分からぬ点を人に尋ねよ。", love:"急がず相手の心を知るべし。", health:"生活の調子を整えるべし。"},
+    {type:"小吉", message:"小さき灯も暗き道を照らす。いま持てるものを大切にし、身近な喜びを積み重ねるべし。", wish:"大事より小事を先に成すがよい。", visitor:"折を見てこちらから便りせよ。", lost:"片付けの折に見つかる兆し。", travel:"予定を詰め込まず、余裕を持て。", business:"小さな工夫を重ねよ。", study:"一日の課題を怠らぬこと。", love:"気配りひとつが春を招く。", health:"食事と睡眠をおろそかにするな。"},
+    {type:"末吉", message:"霜の下にも春を待つ芽はあり。目先の結果に心乱されず、いまは土を養うように備えよ。", wish:"時を要す。焦らず備えるべし。", visitor:"返事は遅れがち。気を長く持て。", lost:"すぐには見当たらず。改めて探せ。", travel:"無理な日程を避け、頃合いを見よ。", business:"新事は慎重に。今ある仕事を整えよ。", study:"苦手なところより見直すべし。", love:"言葉を選び、時を待つとよい。", health:"無理を重ねず体を休めよ。"},
+    {type:"凶", message:"風強き日は帆をたたみ、波の静まるを待つがよい。己を責めず、思慮深き一歩に後の幸あり。", wish:"急いて進めず。手立てを改めよ。", visitor:"すぐには望めず。自ら連絡を取れ。", lost:"見つけにくし。心当たりを順に確かめよ。", travel:"無理をせず、行く先と道を再確認せよ。", business:"見切りで動かず、よく相談するべし。", study:"焦りは禁物。基礎よりやり直せ。", love:"いさかいを避け、互いの話を聞け。", health:"不調を軽んぜず、必要なら助けを求めよ。"}
   ]);
   const key = "utakata:newyear:2027:omikuji:v1";
   const button = document.getElementById("draw-button");
@@ -21,7 +26,8 @@
   const feedback = document.getElementById("shake-feedback");
   const handMotion = box.querySelector(".hand-motion");
   const instruction = document.getElementById("shake-instructions");
-  const REQUIRED = 4;
+  const REQUIRED_ROUND_TRIPS = 4;
+  const REQUIRED_STROKES = REQUIRED_ROUND_TRIPS * 2;
   let drawing = false;
   let revealed = false;
   let strokes = 0;
@@ -32,12 +38,20 @@
     button.innerHTML = '<span aria-hidden="true">✦</span> ' + label + ' <span aria-hidden="true">✦</span>';
   }
   function refreshProgress(customText) {
-    progress.setAttribute("aria-valuenow", String(strokes));
-    [...progress.children].forEach((segment, i) => segment.classList.toggle("is-filled", i < strokes));
-    feedback.textContent = customText ?? (strokes === REQUIRED ? "4 / 4 回　手を離してください" : strokes + " / 4 回");
+    const completed = Math.floor(strokes / 2);
+    const half = strokes % 2 !== 0;
+    progress.setAttribute("aria-valuenow", String(completed));
+    progress.setAttribute("aria-valuetext", completed + " / " + REQUIRED_ROUND_TRIPS + " 往復" + (half ? "、次の往復の片道" : ""));
+    [...progress.children].forEach((segment, i) => {
+      segment.classList.toggle("is-filled", i < completed);
+      segment.classList.toggle("is-half", half && i === completed);
+    });
+    feedback.textContent = customText ?? (strokes === REQUIRED_STROKES
+      ? "4 / 4 往復　手を離してください"
+      : completed + " / 4 往復" + (half ? "　反対方向へ" : ""));
   }
   function addStroke() {
-    if (strokes < REQUIRED) {
+    if (strokes < REQUIRED_STROKES) {
       strokes += 1;
       refreshProgress();
     }
@@ -45,14 +59,14 @@
   function reset() {
     revealed = false;
     strokes = 0;
-    instruction.innerHTML = "筒をつかんだまま、上下に4回振ってください。<br>振り終えたら手を離すと、棒が出ます。";
+    instruction.innerHTML = "筒をつかんだまま、上下に4往復してください。<br>4往復してから手を離すと、棒が出ます。";
     box.classList.remove("is-revealed", "is-key-shaking");
     paper.classList.remove("revealed");
     result.hidden = true;
     before.hidden = false;
     announcement.textContent = "";
     refreshProgress();
-    setButton("1回振る");
+    setButton("1往復振る");
     try { sessionStorage.removeItem(key); } catch { /* no persistence */ }
   }
 
@@ -70,9 +84,9 @@
     document.getElementById("fortune-number").textContent = "第" + ("一二三四五六"[index]) + "番";
     document.getElementById("fortune-value").textContent = item.type;
     document.getElementById("fortune-message").textContent = item.message;
-    document.getElementById("fortune-work").textContent = item.work;
-    document.getElementById("fortune-life").textContent = item.life;
-    document.getElementById("fortune-luck").textContent = item.luck;
+    for (const [label, field] of categories) {
+      document.getElementById("fortune-" + field).textContent = item[field];
+    }
     before.hidden = true;
     result.hidden = false;
     paper.classList.remove("revealed");
@@ -82,13 +96,13 @@
       paper.classList.add("revealed");
     }
     revealed = true;
-    strokes = REQUIRED;
+    strokes = REQUIRED_STROKES;
     refreshProgress("おみくじが出ました");
     instruction.textContent = "今年のひとことが届きました。";
     setButton("もう一度引く");
     if (announce) {
       announcement.textContent = "おみくじの結果は" + item.type + "です。" + item.message
-        + " 学び・仕事。" + item.work + " 暮らし。" + item.life + " 福を呼ぶ一歩。" + item.luck;
+        + " " + categories.map(([label, field]) => label + "。" + item[field]).join(" ");
     }
   }
 
@@ -101,7 +115,7 @@
   } catch { /* Private browsing can restrict session storage. The game still works. */ }
 
   function finishDraw() {
-    if (drawing || revealed || strokes !== REQUIRED) return;
+    if (drawing || revealed || strokes !== REQUIRED_STROKES) return;
     drawing = true;
     button.disabled = true;
     setButton("おみくじを引いています…");
@@ -133,6 +147,9 @@
 
   box.addEventListener("pointerdown", (event) => {
     if (drawing || revealed || gesture || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    // The drag mode requires four round trips during the same pointer capture.
+    strokes = 0;
+    refreshProgress();
     const scale = box.getBoundingClientRect().width / 290;
     gesture = {id:event.pointerId,start:event.clientY,extreme:event.clientY,direction:0,threshold:Math.max(14,25*scale),scale};
     box.setPointerCapture(event.pointerId);
@@ -144,7 +161,7 @@
     const y = event.clientY;
     const offset = Math.max(-40,Math.min(40,(y-gesture.start)/gesture.scale));
     if (!reduceMotion.matches) handMotion.setAttribute("transform", "translate(0 " + offset + ")");
-    if (strokes >= REQUIRED) return;
+    if (strokes >= REQUIRED_STROKES) return;
     const distance = y - gesture.extreme;
     if (gesture.direction === 0) {
       if (Math.abs(distance) >= gesture.threshold) {
@@ -169,13 +186,14 @@
     box.classList.remove("is-grabbing");
     handMotion.setAttribute("transform", "translate(0 0)");
     if (box.hasPointerCapture(id)) box.releasePointerCapture(id);
-    if (cancelled) {
-      // Interrupted gestures never draw. Start another gesture deliberately.
-      strokes = Math.min(strokes, REQUIRED-1);
-      refreshProgress();
+    if (cancelled || strokes !== REQUIRED_STROKES) {
+      // Releasing early or losing capture cannot complete a draw.
+      const interrupted = strokes > 0;
+      strokes = 0;
+      refreshProgress(interrupted ? "手を離しました。もう一度4往復してください。" : undefined);
       return;
     }
-    if (strokes === REQUIRED) finishDraw();
+    finishDraw();
   }
   box.addEventListener("pointerup", (event) => endGesture(event, false));
   box.addEventListener("pointercancel", (event) => endGesture(event, true));
@@ -187,19 +205,21 @@
       reset();
       return;
     }
+    // A keyboard / tap activation represents one complete up-and-down round trip.
     addStroke();
-    if (strokes === REQUIRED) {
+    addStroke();
+    if (strokes === REQUIRED_STROKES) {
       finishDraw();
       return;
     }
-    // An individual button press is exactly one shake, not a shortcut to the result.
+    // An individual button press is exactly one round trip, not a shortcut to the result.
     if (!reduceMotion.matches) {
       clearTimeout(keyAnimation);
       box.classList.remove("is-key-shaking");
       void box.getBoundingClientRect();
       box.classList.add("is-key-shaking");
-      keyAnimation = setTimeout(() => box.classList.remove("is-key-shaking"), 220);
+      keyAnimation = setTimeout(() => box.classList.remove("is-key-shaking"), 380);
     }
-    setButton("1回振る");
+    setButton("1往復振る");
   });
 })();

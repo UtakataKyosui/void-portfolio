@@ -53,12 +53,12 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 .fortune-box .shake-object{transform-origin:145px 147px;transform-box:view-box}
 .fortune-box .draw-stick{opacity:0;transform:translateY(86px)}
 .fortune-box.is-grabbing .shake-object{transform:rotate(11deg)}
-.fortune-box.is-key-shaking .hand-motion{animation:key-stroke .22s ease-out both}
+.fortune-box.is-key-shaking .hand-motion{animation:key-stroke .38s ease-in-out both}
 .fortune-box.is-drawing .shake-object{animation:flip-fortune 1.1s ease-in-out both}
 .fortune-box.is-drawing .draw-stick{animation:slide-fortune-stick 1.1s linear both}
 .fortune-box.is-revealed .shake-object{transform:rotate(191deg)}
 .fortune-box.is-revealed .draw-stick{opacity:1;transform:translateY(0)}
-@keyframes key-stroke{0%,100%{transform:translateY(0)}50%{transform:translateY(-21px)}}
+@keyframes key-stroke{0%,100%{transform:translateY(0)}25%{transform:translateY(-21px)}75%{transform:translateY(21px)}}
 @keyframes flip-fortune{
  0%{transform:rotate(11deg);animation-timing-function:cubic-bezier(.22,.7,.3,1)}
  57%,100%{transform:rotate(191deg)}
@@ -71,6 +71,7 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 .draw-caption{font-size:13px;margin:14px 0 10px;color:#e1e5df;line-height:1.8}
 .shake-progress{display:flex;justify-content:center;gap:8px;margin:2px 0 5px}
 .shake-progress span{width:33px;height:7px;border:1px solid #d9bd84;border-radius:4px;background:#d9bd8418;transition:background-color .15s,box-shadow .15s}
+.shake-progress span.is-half{background:linear-gradient(90deg,#e4c88d 50%,#d9bd8418 50%)}
 .shake-progress span.is-filled{background:#e4c88d;box-shadow:0 0 9px #f4dca758}
 .shake-feedback{color:var(--gold-light);font-size:13px;font-weight:600;min-height:2em;margin-bottom:12px;line-height:1.65}
 .draw-button{min-width:min(240px,100%);background:#e4c88d;color:#3b2917;box-shadow:0 3px 0 #9f7948;font-size:15px;justify-content:space-between}
@@ -142,3 +143,6 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 }
 
 @media(prefers-reduced-motion:reduce){.fortune-box .hand-motion{transform:translateY(0)!important}.fortune-box.is-key-shaking .hand-motion{animation:none!important}}
+
+/* Traditional omikuji result: eight concise subjects and readable labels. */
+.fortune-grid{align-items:start}.fortune-details dt{font-size:13px;line-height:1.45}.fortune-details dt span{display:block;font-weight:normal;font-size:9px;color:#8a714b;letter-spacing:.02em}.fortune-details dd{font-size:13px;line-height:1.65}.fortune-details div{grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:12px;padding:9px 0}.paper-inner{height:auto}.fortune-message{line-height:1.85}.fortune-before{min-height:297px}@media(max-width:620px){.fortune-draw{position:static}.fortune-details dt{font-size:12px}.fortune-details dd{font-size:12px}.fortune-details div{grid-template-columns:minmax(65px,auto) minmax(0,1fr);gap:9px}.fortune-before{min-height:258px}}

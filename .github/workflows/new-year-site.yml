@@ -44,12 +44,12 @@ jobs:
           URL=https://utakata-newyear-2027.utakata.workers.dev
           curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 "$URL/" -o /tmp/newyear-index.html
           grep -q 'id="draw-button"' /tmp/newyear-index.html
-          grep -q 'media/newyear-card-vertical.png' /tmp/newyear-index.html
-          grep -q 'media/newyear-2027-wafu.mp4' /tmp/newyear-index.html
-          curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-card.png" -o /tmp/newyear-card.png
-          curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-2027-wafu.mp4" -o /tmp/newyear-2027.mp4
-          curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-card-vertical.png" -o /tmp/newyear-card-vertical.png
-          cmp site/media/newyear-card-vertical.png /tmp/newyear-card-vertical.png
-          cmp site/media/newyear-card.png /tmp/newyear-card.png
-          cmp site/media/newyear-2027-wafu.mp4 /tmp/newyear-2027.mp4
+          grep -q 'media/newyear-card-vertical-eto.png' /tmp/newyear-index.html
+          grep -q 'media/newyear-2027-eto-acoustic.mp4' /tmp/newyear-index.html
+          curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-card-eto.png" -o /tmp/newyear-card.png
+          curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-2027-eto-acoustic.mp4" -o /tmp/newyear-2027.mp4
+          curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-card-vertical-eto.png" -o /tmp/newyear-card-vertical.png
+          cmp site/media/newyear-card-vertical-eto.png /tmp/newyear-card-vertical.png
+          cmp site/media/newyear-card-eto.png /tmp/newyear-card.png
+          cmp site/media/newyear-2027-eto-acoustic.mp4 /tmp/newyear-2027.mp4
           echo "Published: $URL/" >> "$GITHUB_STEP_SUMMARY"
