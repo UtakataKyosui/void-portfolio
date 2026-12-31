@@ -17,7 +17,44 @@
   const result = document.getElementById("fortune-result");
   const announcement = document.getElementById("fortune-announcement");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const progress = document.getElementById("shake-progress");
+  const feedback = document.getElementById("shake-feedback");
+  const handMotion = box.querySelector(".hand-motion");
+  const instruction = document.getElementById("shake-instructions");
+  const REQUIRED = 4;
   let drawing = false;
+  let revealed = false;
+  let strokes = 0;
+  let gesture = null;
+  let keyAnimation = null;
+
+  function setButton(label) {
+    button.innerHTML = '<span aria-hidden="true">✦</span> ' + label + ' <span aria-hidden="true">✦</span>';
+  }
+  function refreshProgress(customText) {
+    progress.setAttribute("aria-valuenow", String(strokes));
+    [...progress.children].forEach((segment, i) => segment.classList.toggle("is-filled", i < strokes));
+    feedback.textContent = customText ?? (strokes === REQUIRED ? "4 / 4 回　手を離してください" : strokes + " / 4 回");
+  }
+  function addStroke() {
+    if (strokes < REQUIRED) {
+      strokes += 1;
+      refreshProgress();
+    }
+  }
+  function reset() {
+    revealed = false;
+    strokes = 0;
+    instruction.innerHTML = "筒をつかんだまま、上下に4回振ってください。<br>振り終えたら手を離すと、棒が出ます。";
+    box.classList.remove("is-revealed", "is-key-shaking");
+    paper.classList.remove("revealed");
+    result.hidden = true;
+    before.hidden = false;
+    announcement.textContent = "";
+    refreshProgress();
+    setButton("1回振る");
+    try { sessionStorage.removeItem(key); } catch { /* no persistence */ }
+  }
 
   function randomIndex(n) {
     // Rejection sampling avoids modulo bias. A fallback is only for browsers without Web Crypto.
@@ -44,7 +81,11 @@
       void paper.offsetWidth;
       paper.classList.add("revealed");
     }
-    button.innerHTML = '<span aria-hidden="true">✦</span> もう一度引く <span aria-hidden="true">✦</span>';
+    revealed = true;
+    strokes = REQUIRED;
+    refreshProgress("おみくじが出ました");
+    instruction.textContent = "今年のひとことが届きました。";
+    setButton("もう一度引く");
     if (announce) {
       announcement.textContent = "おみくじの結果は" + item.type + "です。" + item.message
         + " 学び・仕事。" + item.work + " 暮らし。" + item.life + " 福を呼ぶ一歩。" + item.luck;
@@ -59,14 +100,16 @@
     }
   } catch { /* Private browsing can restrict session storage. The game still works. */ }
 
-  button.addEventListener("click", () => {
-    if (drawing) return;
+  function finishDraw() {
+    if (drawing || revealed || strokes !== REQUIRED) return;
     drawing = true;
     button.disabled = true;
-    button.textContent = "おみくじを引いています…";
+    setButton("おみくじを引いています…");
+    refreshProgress("棒が出てくるまで、お待ちください");
     paper.setAttribute("aria-busy", "true");
     announcement.textContent = "";
-    box.classList.remove("is-revealed");
+    box.classList.remove("is-revealed", "is-grabbing", "is-key-shaking");
+    handMotion.setAttribute("transform", "translate(0 0)");
     box.classList.add("is-drawing");
     setTimeout(() => {
       const index = randomIndex(fortunes.length);
@@ -77,9 +120,86 @@
       show(index, !reduceMotion.matches, true);
       button.disabled = false;
       drawing = false;
+      // Let the completed stick remain in view briefly before moving to the result.
       if (paper.getBoundingClientRect().top > window.innerHeight - 90) {
-        paper.scrollIntoView({behavior:reduceMotion.matches ? "instant" : "smooth",block:"nearest"});
+        setTimeout(() => {
+          if (revealed && paper.getBoundingClientRect().top > window.innerHeight - 90) {
+            paper.scrollIntoView({behavior:reduceMotion.matches ? "instant" : "smooth",block:"nearest"});
+          }
+        }, reduceMotion.matches ? 0 : 350);
       }
-    }, reduceMotion.matches ? 0 : 1920);
+    }, reduceMotion.matches ? 0 : 1100);
+  }
+
+  box.addEventListener("pointerdown", (event) => {
+    if (drawing || revealed || gesture || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    const scale = box.getBoundingClientRect().width / 290;
+    gesture = {id:event.pointerId,start:event.clientY,extreme:event.clientY,direction:0,threshold:Math.max(14,25*scale),scale};
+    box.setPointerCapture(event.pointerId);
+    box.classList.add("is-grabbing");
+    event.preventDefault();
+  });
+  box.addEventListener("pointermove", (event) => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const y = event.clientY;
+    const offset = Math.max(-40,Math.min(40,(y-gesture.start)/gesture.scale));
+    if (!reduceMotion.matches) handMotion.setAttribute("transform", "translate(0 " + offset + ")");
+    if (strokes >= REQUIRED) return;
+    const distance = y - gesture.extreme;
+    if (gesture.direction === 0) {
+      if (Math.abs(distance) >= gesture.threshold) {
+        gesture.direction = Math.sign(distance);
+        gesture.extreme = y;
+        addStroke();
+      }
+    } else if (Math.sign(distance) === gesture.direction) {
+      // Track the current extreme: jitter inside a stroke does not add progress.
+      gesture.extreme = y;
+    } else if (Math.abs(distance) >= gesture.threshold) {
+      gesture.direction = Math.sign(distance);
+      gesture.extreme = y;
+      addStroke();
+    }
+  });
+
+  function endGesture(event, cancelled) {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const id = gesture.id;
+    gesture = null;
+    box.classList.remove("is-grabbing");
+    handMotion.setAttribute("transform", "translate(0 0)");
+    if (box.hasPointerCapture(id)) box.releasePointerCapture(id);
+    if (cancelled) {
+      // Interrupted gestures never draw. Start another gesture deliberately.
+      strokes = Math.min(strokes, REQUIRED-1);
+      refreshProgress();
+      return;
+    }
+    if (strokes === REQUIRED) finishDraw();
+  }
+  box.addEventListener("pointerup", (event) => endGesture(event, false));
+  box.addEventListener("pointercancel", (event) => endGesture(event, true));
+  box.addEventListener("lostpointercapture", (event) => endGesture(event, true));
+
+  button.addEventListener("click", () => {
+    if (drawing || gesture) return;
+    if (revealed) {
+      reset();
+      return;
+    }
+    addStroke();
+    if (strokes === REQUIRED) {
+      finishDraw();
+      return;
+    }
+    // An individual button press is exactly one shake, not a shortcut to the result.
+    if (!reduceMotion.matches) {
+      clearTimeout(keyAnimation);
+      box.classList.remove("is-key-shaking");
+      void box.getBoundingClientRect();
+      box.classList.add("is-key-shaking");
+      keyAnimation = setTimeout(() => box.classList.remove("is-key-shaking"), 220);
+    }
+    setButton("1回振る");
   });
 })();

@@ -145,17 +145,18 @@
       </div>
       <div class="fortune-grid">
         <div class="fortune-draw">
-          <div class="fortune-box-scene" aria-hidden="true">
-            <svg class="fortune-box" viewBox="0 0 290 290" width="290" height="290">
+          <div class="fortune-box-scene">
+            <svg class="fortune-box" id="shake-area" viewBox="0 -16 290 322" width="290" height="322" role="img" aria-label="上下にドラッグしておみくじの筒を振るイラスト">
               <defs>
                 <linearGradient id="wood" x1="0" x2="1"><stop stop-color="#9b2c27"/><stop offset=".48" stop-color="#c64935"/><stop offset="1" stop-color="#74251f"/></linearGradient>
-                <clipPath id="stick-mouth"><rect x="128" y="-35" width="40" height="120"/></clipPath>
+                <clipPath id="stick-mouth"><rect x="128" y="-8" width="40" height="94"/></clipPath>
                 <pattern id="wood-grain" width="7" height="29" patternUnits="userSpaceOnUse"><path d="M1 0 Q5 10 1 29M6 2V26" fill="none" stroke="#4e211c" stroke-opacity=".16" stroke-width="1"/></pattern>
               </defs>
               <circle cx="145" cy="145" r="120" fill="#203d55" stroke="#b49a68" stroke-opacity=".38"/>
               <circle cx="145" cy="145" r="133" fill="none" stroke="#b49a68" stroke-opacity=".23" stroke-dasharray="3 7"/>
               <path d="M145 7 151 20 145 33 139 20Z M14 145 27 139 40 145 27 151Z M250 145 263 139 276 145 263 151Z M145 258 151 270 145 282 139 270Z" fill="#c3a971"/>
               <ellipse cx="148" cy="249" rx="65" ry="9" fill="#081725" opacity=".45"/>
+              <g class="hand-motion" transform="translate(0 0)">
               <g class="shake-object">
                 <g transform="rotate(-11 145 147)">
                   <path d="M103 84 122 70H176L191 84V229L176 244H122L103 229Z" fill="url(#wood)" stroke="#e1b97c" stroke-width="2"/>
@@ -166,14 +167,20 @@
                   <path d="M139 200Q149 187 159 200Q149 212 139 200Z" stroke="#a64b34" fill="none"/>
                   <ellipse cx="148" cy="83" rx="37" ry="9" fill="#65332b" stroke="#d6a76b" stroke-width="1.5"/>
                   <ellipse cx="148" cy="83" rx="12" ry="3.5" fill="#261a1b"/>
-                  <g clip-path="url(#stick-mouth)"><path class="draw-stick" d="M141 85 V37 Q141 30 148 30 Q155 30 155 37 V85Z" stroke="#ad8051" stroke-width="1.5" fill="#e8cf9b"/></g>
+                  <g clip-path="url(#stick-mouth)"><path class="draw-stick" d="M141 91 V15 Q141 7 148 7 Q155 7 155 15 V91Z" stroke="#ad8051" stroke-width="1.5" fill="#e8cf9b"/><path class="draw-stick stick-grain" d="M145 27V80" stroke="#b99965" stroke-opacity=".45" fill="none"/></g>
                   <path d="M135 86 Q148 91 161 86" fill="none" stroke="#d6a76b" stroke-width="1.1"/>
                 </g>
               </g>
+              </g>
             </svg>
           </div>
-          <p class="draw-caption">心を落ち着かせて、ひとつ願いを込めて。</p>
-          <button class="button draw-button" type="button" id="draw-button"><span aria-hidden="true">✦</span> おみくじを引く <span aria-hidden="true">✦</span></button>
+          <p class="draw-caption" id="shake-instructions">筒をつかんだまま、上下に4回振ってください。<br>振り終えたら手を離すと、棒が出ます。</p>
+          <div class="shake-progress" role="progressbar" aria-label="おみくじを振った回数" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="shake-progress">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </div>
+          <p class="shake-feedback" id="shake-feedback" aria-live="polite" aria-atomic="true">0 / 4 回</p>
+          <button class="button draw-button" type="button" id="draw-button" aria-describedby="shake-alternative"><span aria-hidden="true">✦</span> 1回振る <span aria-hidden="true">✦</span></button>
+          <p class="shake-alternative" id="shake-alternative">ドラッグしにくい場合は、ボタンを4回押しても引けます。</p>
           <p class="fortune-note">このおみくじは新年を楽しむための占いです。</p>
         </div>
         <div class="fortune-paper" id="fortune-paper">
