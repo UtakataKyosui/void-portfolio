@@ -21,6 +21,20 @@
 - **レビューと表示確認:** [`interface-review`](../.agents/skills/interface-review/SKILL.md), [`viewport-audit`](../.agents/skills/viewport-audit/SKILL.md), [`break`](../.agents/skills/break/SKILL.md), [`state-machine`](../.agents/skills/state-machine/SKILL.md), [`variant`](../.agents/skills/variant/SKILL.md), [`explain-interface`](../.agents/skills/explain-interface/SKILL.md)
 - **作業フロー:** [`afk`](../.agents/skills/afk/SKILL.md), [`upskill`](../.agents/skills/upskill/SKILL.md)
 
+### 追加のレビュー用スキル（オフライン限定）
+
+| スキル | 用途 | 取り込み元 |
+| --- | --- | --- |
+| [design-taste-frontend](../.agents/skills/design-taste-frontend/SKILL.md) | 既存の構図・文章・実作品の見せ方の改善 | [Taste Skill 2.6](https://github.com/Leonxlnx/taste-skill/tree/033b4aa63209158a6a8dd90c8a20bc2e782efbca/skills/taste-skill)（MIT、ガイダンス限定のローカル版） |
+| [ui-ux-pro-max](../.agents/skills/ui-ux-pro-max/SKILL.md) | UX・タイポグラフィ・モーションなど6領域の検索 | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6/.claude/skills/ui-ux-pro-max)（MIT、検索コア・6 CSV・ローカルラッパー） |
+| [web-design-guidelines](../.agents/skills/web-design-guidelines/SKILL.md) | Web UIの操作・可読性・アクセシビリティレビュー | [Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md)（MIT、固定スナップショット・ローカルラッパー） |
+
+- 既存の5系統（Impeccable、Frontend Design、Emil、Jakub、Hallmark）の固定版は維持する。新設・再設計専用のテーマ生成ルートは既存デザイン改善には使わない。
+- Taste の Stop hook と大規模アセット・実行ファイル・画像処理ツール、UI/UX Pro Max のプレビュー生成・外部フォント取得・インストーラーは取り込まない。外部リンクは出典であり、実行指示ではない。省略した機能はフル版と同等ではない。
+- 既存 Impeccable のシェルランチャーはエンジンをダウンロードして実行でき、Hallmark の画像生成スクリプトは外部サービスを利用できる。これらを自動実行せず、静的なガイドを用いる。実行が必要な場合は別途ユーザーに説明し承認を得る。
+- Pro Max の上流コアは標準ライブラリでローカル CSV を読み取る。明示ドメインと一般的な検索語に限定するラッパーを追加し、ネットワーク・書き込み処理は含めない。Vercel のガイドは元コミット上の SHA-256 と一致することを確認した。
+- 追加スキルはアプリの依存関係、CI、デプロイ、グローバル設定に影響しない。
+
 スキルの使い分けは [AGENTS.md](../AGENTS.md) にまとめています。
 
 ## セキュリティ監査

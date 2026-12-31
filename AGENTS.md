@@ -32,6 +32,9 @@
 - Use `impeccable` for a requested interface critique, audit, polish, or broader redesign. For a focused review, prefer the matching `better-*` skill such as `better-interface`, `better-layout`, `better-motion`, or `better-accessibility`.
 - For interaction details, prefer `emil-design-eng`; use `better-motion`, `threejs-animation`, or `web-motion-view-transitions` when the task is specifically about those areas.
 - The user’s brief and `DESIGN.md` define the project direction. Treat skill advice as guidance and adapt it to the existing code, accessibility needs, and requested scope.
+- Use `design-taste-frontend` to refine the composition of the existing public portfolio, `ui-ux-pro-max` for local UX catalog lookup, and `web-design-guidelines` for accessibility and interaction review. These are intentionally limited, offline adaptations; do not run the omitted upstream tools.
+- For an existing site, review a real desktop and mobile render before changes and after changes. Use meaningful visual hierarchy, preserve verified content, and record the checks and remaining limitations in the PR. Use only site-owned visuals. Do not introduce a new theme, framework, or runtime dependencies merely because a skill suggests them.
+- No design skill may execute a downloaded engine, enable hooks, connect browser debugging sessions, upload files or screenshots, call external AI/telemetry providers, or install software without explicit approval. Use the textual guidance and trusted local browser/tests by default. Keep the user’s security boundary intact.
 - Preserve upstream skill references, invocation metadata, and license files when updating imported skills. Their source commits are recorded in `docs/agent-skills.md`.
 
 ## Security review
