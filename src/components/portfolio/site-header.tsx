@@ -1,7 +1,8 @@
 import { Menu, MoveRight, Pause, Play, X } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { IconButton, LinkButton, Sheet } from "@utakata-ui/react";
+import { Button, IconButton, LinkButton, Sheet } from "@utakata-ui/react";
+import { useSeasonalTheme } from "./seasonal-theme";
 import { navItems, site } from "@/content/portfolio";
 
 function Brand() {
@@ -26,6 +27,7 @@ export function SiteHeader({
   backgroundPaused?: boolean;
   onToggleBackground?: () => void;
 } = {}) {
+  const { seasonYear, theme, toggleTheme } = useSeasonalTheme();
   const navigatingToAnchor = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -139,6 +141,27 @@ export function SiteHeader({
           </Sheet.Root>
         </div>
       </div>
+      {seasonYear !== null && (
+        <div className="new-year-theme-bar border-t border-border/60">
+          <div className="mx-auto flex min-w-0 max-w-[1120px] items-center justify-between gap-2 px-4 sm:px-6">
+            <p className="text-sm leading-tight text-foreground">
+              <span className="hidden sm:inline">{seasonYear}年 </span>
+              三が日限定
+              <span className="hidden sm:inline">
+                {" "}
+                · {theme === "new-year" ? "初日の出" : "通常表示"}
+              </span>
+            </p>
+            <Button
+              variant="ghost"
+              onClick={toggleTheme}
+              className="min-h-11 shrink-0 px-2 text-primary sm:px-3"
+            >
+              {theme === "new-year" ? "通常版に切り替え" : "お正月版に切り替え"}
+            </Button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

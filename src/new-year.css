@@ -1,0 +1,203 @@
+/* Three days on the water's surface. Existing content and observatory tokens stay intact
+ * outside the explicit theme attribute (including owner dashboard and utility apps). */
+html:has([data-portfolio-theme="new-year"]) {
+  --foreground: #f7f4ed;
+  --card-foreground: #f7f4ed;
+  --popover-foreground: #f7f4ed;
+  --primary: #ffda96;
+  --primary-foreground: #101a26;
+  --ring: #ffda96;
+  --border: #f4c9894d;
+  --input: #f4c98980;
+  --ui-color-border: #d4ae78;
+}
+
+html:has([data-portfolio-theme="new-year"]) .observatory-porthole {
+  border-color: #f4c989;
+  background: radial-gradient(circle at 35% 30%, #fff3d4 0 12%, #f6c273 40%, #a35536 80%);
+}
+
+.new-year-theme-bar {
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+}
+
+/* Fallback before ResizeObserver measures the two-row sticky header. */
+html:has(main[data-home-scroll]):has([data-new-year-available]) {
+  --home-header-block: 106px;
+}
+
+@media (width >= 768px) {
+  html:has(main[data-home-scroll]):has([data-new-year-available]) {
+    --home-header-block: 114px;
+  }
+}
+
+@media (height >= 360px) {
+  html:has([data-new-year-available]) .depth-gauge {
+    inset-block-start: max(8rem, 18dvh);
+  }
+}
+
+.new-year-sunrise {
+  --sunrise-horizon: 51%;
+  --sunrise-x: 74%;
+  --sunrise-size: clamp(5.5rem, 10vw, 10rem);
+  background: #07101c;
+}
+
+.new-year-sky {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--sunrise-horizon));
+  background:
+    radial-gradient(ellipse 17% 2.5% at 70% 48%, #c997a534, transparent 95%),
+    radial-gradient(ellipse 24% 3% at 87% 56%, #e3af9c26, transparent 95%),
+    radial-gradient(ellipse 30% 78% at var(--sunrise-x) 100%, #ffb278aa, #bf6c6966 38%, transparent 82%),
+    linear-gradient(to bottom, #071222, #142d49 45%, #654d63 80%, #bd7f7c);
+}
+
+.new-year-sun {
+  position: absolute;
+  inset-inline-start: var(--sunrise-x);
+  inset-block-start: calc(var(--sunrise-horizon) - var(--sunrise-size) * 0.89);
+  inline-size: var(--sunrise-size);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff4bc, #ffc37e 58%, #f7785e);
+  box-shadow: 0 0 35px #ffc07859, 0 0 108px #ef826934;
+}
+
+.new-year-sea {
+  position: absolute;
+  inset-block: var(--sunrise-horizon) 0;
+  inset-inline: 0;
+  block-size: calc(100% - var(--sunrise-horizon));
+  inline-size: 100%;
+}
+
+.new-year-horizon {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--sunrise-horizon);
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, #e6b99c66, #ffe2a9, #d6a69a66, transparent);
+}
+
+.new-year-reflection {
+  position: absolute;
+  inset-block: var(--sunrise-horizon) 0;
+  inset-inline-start: var(--sunrise-x);
+  inline-size: min(48vw, 440px);
+  transform: translateX(-50%);
+  block-size: calc(100% - var(--sunrise-horizon));
+  mask-image: linear-gradient(to bottom, #000, #000b 45%, transparent 98%);
+}
+
+.new-year-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #07101cd9, #07101ca8 36%, #07101c22 63%, transparent 84%),
+    linear-gradient(to bottom, transparent 40%, #07101c25 66%, #07101c80);
+}
+
+.new-year-greeting {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--primary);
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.new-year-seal {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid #efb6a0;
+  color: #fff1e5;
+  background: #8d302d;
+  border-radius: 0.2rem;
+  letter-spacing: 0.025em;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+
+.new-year-hero-view {
+  min-block-size: 8rem;
+}
+
+@media (width >= 1024px) {
+  .new-year-hero-view {
+    min-block-size: 22rem;
+  }
+}
+
+@media (width < 1024px) {
+  .new-year-sunrise {
+    --sunrise-horizon: 70%;
+    --sunrise-x: 73%;
+    --sunrise-size: clamp(4.75rem, 18vw, 7.5rem);
+  }
+
+  .new-year-scrim {
+    background: linear-gradient(to bottom, #07101c9e, #07101c70 45%, #07101c1a 67%, #07101c44 100%);
+  }
+
+  .new-year-reflection {
+    inline-size: min(58vw, 340px);
+  }
+}
+
+/* A small light shimmer, never a required animation; the existing pause control
+ * and OS reduced-motion preference stop it completely. */
+@media (prefers-reduced-motion: no-preference) {
+  .new-year-sunrise:not([data-background-paused]) .new-year-reflection {
+    animation: new-year-glint 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes new-year-glint {
+  from { opacity: 0.68; }
+  to { opacity: 1; }
+}
+
+/* On phones keep the greeting and CTA above the sun rather than covering it. */
+@media (width < 480px) {
+  main[data-home-scroll] > section[data-new-year-hero]:not(#contact) {
+    justify-content: start;
+    padding-block-start: clamp(1.25rem, 5dvh, 2.5rem);
+  }
+
+  section[data-new-year-hero] .hero-copy {
+    gap: 1rem;
+  }
+
+  .new-year-sunrise {
+    --sunrise-horizon: 76%;
+  }
+}
+
+@media (width < 480px) and (height < 700px) {
+  .new-year-sunrise {
+    --sunrise-horizon: 87%;
+    --sunrise-size: 4rem;
+  }
+
+  main[data-home-scroll] > section[data-new-year-hero]:not(#contact) {
+    padding-block-start: 1.25rem;
+  }
+
+  section[data-new-year-hero] .hero-copy {
+    gap: 0.75rem;
+  }
+
+  section[data-new-year-hero] .hero-copy > div:first-child {
+    gap: 0.5rem;
+  }
+
+  .new-year-hero-view {
+    min-block-size: 5rem;
+  }
+}
