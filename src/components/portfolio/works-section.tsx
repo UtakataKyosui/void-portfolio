@@ -32,10 +32,21 @@ export function WorksSection({ projects }: { projects: ReadonlyArray<Project> })
           <ArrowRight aria-hidden="true" />
         </LinkButton>
       </div>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {projects.map((project) => (
-          <ProjectCard key={project.slug} project={project} compact />
+      <div className="home-selected-works grid min-w-0 grid-cols-1 gap-4">
+        {projects.map((project, index) => (
+          <ProjectCard
+            key={project.slug}
+            project={project}
+            compact
+            featured={index === 0}
+            showCategory
+          />
         ))}
+        {projects.length === 0 && (
+          <p className="portfolio-copy text-muted-foreground">
+            作品一覧から公開作品をご確認ください。
+          </p>
+        )}
       </div>
     </section>
   );

@@ -7,6 +7,7 @@ import { ProjectVisual } from "@/components/portfolio/project-visual";
 import { Badge, Card, LinkButton } from "@utakata-ui/react";
 import { projectCategories } from "@/content/portfolio";
 import type { Project } from "@/content/portfolio";
+import { cn } from "@/lib/utils";
 import { workTransitionNames } from "@/lib/view-transition";
 
 export function ProjectCard({
@@ -15,12 +16,14 @@ export function ProjectCard({
   showCategory = false,
   heading = "h3",
   compact = false,
+  featured = false,
 }: {
   project: Project;
   showYear?: boolean;
   showCategory?: boolean;
   heading?: "h2" | "h3";
   compact?: boolean;
+  featured?: boolean;
 }) {
   const Heading = heading;
   const transitionNames = workTransitionNames(project.slug);
@@ -28,17 +31,20 @@ export function ProjectCard({
 
   return (
     <Card.Root
-      className="h-full gap-0 overflow-hidden border-border bg-card py-0 backdrop-blur-md transition-colors focus-within:border-primary/60 hover:border-primary/40"
+      className={cn(
+        "h-full min-w-0 gap-0 overflow-hidden border-border py-0 transition-colors focus-within:border-primary/60 hover:border-primary/40",
+        compact ? (featured ? "home-featured-work" : "home-supporting-work") : "bg-card",
+      )}
       style={{ viewTransitionName: transitionNames.card }}
     >
-      {project.caseStudy && (
-        <div className={compact ? "hidden md:block" : undefined}>
+      {project.caseStudy && (!compact || featured) && (
+        <div>
           <ProjectVisual visual={project.caseStudy.visual} thumbnail />
         </div>
       )}
       <div
         className={
-          compact ? "flex grow flex-col gap-2 p-4 md:gap-4 md:p-5" : "flex grow flex-col gap-4 p-5"
+          compact ? "flex grow min-w-0 flex-col gap-2 p-4 sm:p-5" : "flex grow flex-col gap-4 p-5"
         }
       >
         <div className="grid gap-2">
@@ -51,21 +57,23 @@ export function ProjectCard({
             </div>
           )}
           <Heading
-            className={
+            className={cn(
+              "w-fit leading-tight",
               compact
-                ? "w-fit text-xl font-medium leading-tight md:text-2xl"
-                : "w-fit text-2xl font-medium leading-tight"
-            }
+                ? featured
+                  ? "text-2xl font-semibold text-balance"
+                  : "text-xl font-semibold text-balance"
+                : "text-2xl font-medium",
+            )}
             style={{ viewTransitionName: transitionNames.title }}
           >
             {project.title}
           </Heading>
           <p
-            className={
-              compact
-                ? "line-clamp-2 text-sm leading-relaxed text-muted-foreground md:line-clamp-3"
-                : "leading-relaxed text-muted-foreground"
-            }
+            className={cn(
+              "leading-relaxed text-muted-foreground",
+              compact && !featured && "text-base",
+            )}
           >
             {project.description}
           </p>
@@ -86,13 +94,7 @@ export function ProjectCard({
             </ul>
           </>
         )}
-        <div
-          className={
-            compact
-              ? "mt-auto border-t border-border/60 md:pt-2"
-              : "mt-auto border-t border-border/60 pt-2"
-          }
-        >
+        <div className={compact ? "mt-auto pt-1" : "mt-auto border-t border-border/60 pt-2"}>
           <LinkButton
             variant="link"
             className="-ml-1 min-h-11 px-1 text-primary"

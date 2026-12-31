@@ -39,13 +39,15 @@ export function AnnualSection({
         一年ごとの目標と、作ったもの・学んだことを記録しています。
       </p>
       {annual && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <Card.Root
-            className="border-border bg-card"
+            className="home-annual-goal border-border"
             style={{ viewTransitionName: yearTransitionName(annual.goalYear) }}
           >
-            <Card.Content className="grid gap-3 px-4 sm:px-6">
-              <h3 className="text-xl font-semibold">{annual.goalYear}年の目標</h3>
+            <Card.Content className="grid gap-3 px-5 sm:px-7">
+              <h3 className="text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-balance">
+                {annual.goalYear}年の目標
+              </h3>
               {annual.featuredGoal ? (
                 <>
                   <p className="portfolio-copy text-primary">{annual.featuredGoal.theme}</p>
@@ -61,17 +63,25 @@ export function AnnualSection({
                   </LinkButton>
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground">公開準備中</p>
+                <p className="flex items-center gap-2 text-base text-muted-foreground">
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full border border-current"
+                  />
+                  公開準備中
+                </p>
               )}
             </Card.Content>
           </Card.Root>
           {previous && (
             <Card.Root
-              className="border-border bg-card"
+              className="home-annual-record border-border"
               style={{ viewTransitionName: yearTransitionName(previous.year) }}
             >
-              <Card.Content className="grid gap-3 px-4 sm:px-6">
-                <h3 className="text-xl font-semibold">{previous.heading}</h3>
+              <Card.Content className="grid gap-3 px-5 sm:px-7">
+                <h3 className="text-xl font-semibold leading-tight text-balance sm:text-2xl">
+                  {previous.heading}
+                </h3>
                 <p className="portfolio-copy text-primary">{previous.theme}</p>
                 <LinkButton
                   variant="link"

@@ -20,13 +20,13 @@ export function ContactSection() {
         className="md:col-span-5"
       />
 
-      <Card.Root className="border-border bg-card backdrop-blur-md md:col-span-7 md:col-start-6">
+      <Card.Root className="border-border bg-card md:col-span-7 md:col-start-6">
         <Card.Content className="grid gap-5 px-5 sm:px-6 md:px-8">
           <div className="grid gap-2">
             <p className="text-sm text-muted-foreground">メールアドレス</p>
             <a
               href={`mailto:${contact.email}`}
-              className="flex min-h-11 w-fit items-center gap-2 text-lg break-all text-primary underline underline-offset-4"
+              className="flex min-h-11 w-fit items-center gap-2 text-base break-all text-primary sm:text-lg underline underline-offset-4"
             >
               <Mail aria-hidden="true" className="size-5 shrink-0" />
               {contact.email}

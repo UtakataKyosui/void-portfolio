@@ -48,9 +48,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   --color-abyss: var(--abyss);
   --color-glow: var(--glow);
-  --font-sans: "Inter", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Meiryo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", "Meiryo", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Space Grotesk", var(--font-sans);
-  --font-name: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "MS PMincho", serif;
+  --font-name: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", "MS PMincho", serif;
   --animate-bubble-rise: bubble-rise var(--bubble-duration, 28s) linear infinite;
 }
 
@@ -222,8 +222,103 @@ main[data-home-scroll] > section:not(#contact) {
 /* Contact と footer を最後の1画面に収める。長い内容は必要なだけ伸ばす。 */
 main[data-home-scroll] > #contact {
   min-block-size: max(0px, calc(100dvh - var(--home-header-block) - var(--home-footer-block)));
-  align-content: start;
+  align-content: safe center;
   align-items: start;
+}
+
+/* The four observation stops have distinct editorial hierarchy, not repeated tile grids. */
+main[data-home-scroll] > section {
+  min-inline-size: 0;
+}
+
+.home-annual-goal {
+  --ui-card-background: color-mix(in srgb, var(--popover) 96%, transparent);
+  border-inline-start: 3px solid var(--primary);
+}
+
+.home-annual-record {
+  --ui-card-background: color-mix(in srgb, var(--background) 92%, transparent);
+}
+
+.home-profile-panel {
+  --ui-card-background: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.home-profile-lead {
+  max-inline-size: 23em;
+  line-break: strict;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.home-direction-list {
+  border-block: 1px solid var(--border);
+}
+
+@media (width >= 360px) {
+  .home-direction-list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.5rem;
+  }
+}
+
+@media (width >= 900px) {
+  .home-selected-works:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .home-selected-works:has(> :nth-child(3)) > .home-featured-work {
+    grid-row: span 2;
+  }
+}
+
+.home-featured-work {
+  --ui-card-background: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.home-supporting-work {
+  --ui-card-background: transparent;
+  --ui-card-border: 0;
+  border: 0;
+  border-radius: 0;
+  border-block-end: 1px solid var(--border);
+  box-shadow: none;
+  justify-content: center;
+}
+
+.home-supporting-work > div {
+  flex-grow: 0;
+  padding-inline: 0.25rem;
+}
+
+@media (width >= 900px) {
+  .home-supporting-work > div {
+    padding-inline: clamp(0.75rem, 1.5vw, 1.5rem);
+  }
+}
+
+.home-selected-works :is(h3, p) {
+  overflow-wrap: anywhere;
+}
+
+.home-selected-works:not(:has(> :nth-child(2))) > .home-featured-work {
+  max-inline-size: 42rem;
+}
+
+/* Background stays visible, while text and sheet surfaces read over the light. */
+.observatory-reading-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  background: linear-gradient(90deg, #07101c55, #07101c10 70%, transparent);
+}
+
+@media (width < 768px) {
+  .observatory-reading-scrim {
+    background: #07101c28;
+  }
 }
 
 /* 深度計: 訪問者の現在地を可視化し、潜水艦からいつでも水面へ戻れる。 */
@@ -349,10 +444,9 @@ html:has(body[data-scroll-locked]) .depth-gauge {
 .observatory-window {
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid #6cb6ff80;
   border-radius: 1rem;
   background: #0a1626ed;
-  box-shadow: 0 20px 52px #07101c80, 0 0 40px #6cb6ff13;
+  box-shadow: 0 12px 38px #07101c55;
 }
 
 .observatory-window-image {
