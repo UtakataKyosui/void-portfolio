@@ -321,6 +321,23 @@ main[data-home-scroll] > section {
   }
 }
 
+/* Motion feedback is brief, does not shift layout and is never required to discover a link. */
+@media (prefers-reduced-motion: no-preference) {
+  main[data-home-scroll] :is(#year, #profile, #hobby) .ui-link-button svg {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    main[data-home-scroll] :is(#year, #profile, #hobby) .ui-link-button:hover svg {
+      transform: translateX(2px);
+    }
+  }
+
+  main[data-home-scroll] :is(#year, #profile, #hobby) .ui-link-button:active svg {
+    transform: translateX(1px);
+  }
+}
+
 /* 深度計: 訪問者の現在地を可視化し、潜水艦からいつでも水面へ戻れる。 */
 .depth-gauge {
   position: fixed;
@@ -525,6 +542,11 @@ html[data-gsap-scroll] {
   .ocean::after {
     animation: surface-drift 7s ease-in-out infinite alternate;
   }
+}
+
+.ocean[data-background-paused]::before,
+.ocean[data-background-paused]::after {
+  animation: none;
 }
 
 @keyframes light-drift {
