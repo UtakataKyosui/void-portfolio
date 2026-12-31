@@ -34,6 +34,131 @@
   let gesture = null;
   let keyAnimation = null;
 
+  // Original interaction sound assets rendered offline with Lumina SFX v1.5.0.
+  // The source is bundled locally; loading bytes is silent. AudioContext starts
+  // only from a pointerdown or button activation. See the repository SFX notes.
+  const soundToggle = document.getElementById("sound-toggle");
+  const soundLabel = document.getElementById("sound-toggle-label");
+  const soundKey = "utakata:newyear:2027:omikuji:sound";
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  const soundVolume = 0.64;
+  let soundEnabled = true;
+  let audioContext = null;
+  let audioMaster = null;
+  let rattleBuffer = null;
+  let stickBuffer = null;
+  let assetsPromise = null;
+  let decodePromise = null;
+  let resumePromise = null;
+  let soundEpoch = 0;
+  let lastSoundAt = -1;
+  const activeWoodSources = new Set();
+
+  try { soundEnabled = sessionStorage.getItem(soundKey) !== "off"; } catch { /* private mode */ }
+  if (!AudioContextConstructor) {
+    soundEnabled = false;
+    soundToggle.disabled = true;
+  }
+
+  function updateSoundControl() {
+    soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+    soundLabel.textContent = AudioContextConstructor ? "効果音：" + (soundEnabled ? "オン" : "オフ") : "効果音：非対応";
+  }
+  updateSoundControl();
+
+  function loadSoundAssets() {
+    if (!assetsPromise) {
+      // Fetch only the two compact same-origin WAV files, never an external service.
+      assetsPromise = Promise.all(["./media/omikuji-rattle.wav","./media/omikuji-stick.wav"].map(async (path) => {
+        const response = await fetch(path);
+        if (!response.ok) throw new Error("Effect unavailable");
+        return response.arrayBuffer();
+      })).catch(() => null);
+    }
+    return assetsPromise;
+  }
+
+  // A silent prefetch avoids the first real shake being delayed by network IO.
+  // A persisted mute preference skips prefetch altogether.
+  if (soundEnabled) loadSoundAssets();
+
+  function unlockSound() {
+    if (!soundEnabled || !AudioContextConstructor) return null;
+    try {
+      if (!audioContext) {
+        audioContext = new AudioContextConstructor();
+        audioMaster = audioContext.createGain();
+        audioMaster.gain.value = soundVolume;
+        audioMaster.connect(audioContext.destination);
+        decodePromise = loadSoundAssets().then((assets) => {
+          if (!assets) return null;
+          return Promise.all(assets.map((bytes) => audioContext.decodeAudioData(bytes.slice(0))));
+        }).then((decoded) => {
+          if (decoded) [rattleBuffer,stickBuffer] = decoded;
+        }).catch(() => {/* Unavailable audio must never prevent a draw. */});
+      }
+      if (audioContext.state === "running") return Promise.resolve();
+      // Must be called synchronously within pointerdown/click for mobile Safari.
+      if (!resumePromise) {
+        resumePromise = audioContext.resume().catch(() => {}).finally(() => {resumePromise = null;});
+      }
+      return resumePromise;
+    } catch { return null; }
+  }
+
+  function playWoodSound(delay = 0, final = false) {
+    if (!soundEnabled || !audioContext) return;
+    const epoch = soundEpoch;
+    const stroke = strokes;
+    const schedule = () => {
+      if (!soundEnabled || epoch !== soundEpoch || audioContext.state !== "running" || !rattleBuffer || !stickBuffer) return;
+      const now = audioContext.currentTime;
+      const at = Math.max(now + Math.max(0,delay), lastSoundAt + 0.065);
+      // Rate-limit exceptionally rapid gestures instead of building up a sound queue.
+      if (at-now > 0.20) return;
+      try {
+        const node = audioContext.createBufferSource();
+        const volume = audioContext.createGain();
+        node.buffer = final ? stickBuffer : rattleBuffer;
+        // A tiny pitch/pace change makes neighboring wooden contacts feel less repetitive.
+        node.playbackRate.value = final ? 1 : [0.96,1.02,0.99,1.05][stroke % 4];
+        volume.gain.value = final ? 0.76 : 0.78 + (stroke % 3)*0.07;
+        node.connect(volume);
+        volume.connect(audioMaster);
+        node.onended = () => {
+          activeWoodSources.delete(node);
+          node.disconnect();
+          volume.disconnect();
+        };
+        node.start(at);
+        activeWoodSources.add(node);
+        lastSoundAt = at;
+      } catch { /* Unsupported or suspended audio never blocks the draw. */ }
+    };
+    if (audioContext.state === "running" && rattleBuffer && stickBuffer) schedule();
+    else Promise.all([decodePromise,resumePromise]).then(schedule);
+  }
+
+  soundToggle.addEventListener("click", () => {
+    if (!AudioContextConstructor) return;
+    soundEnabled = !soundEnabled;
+    soundEpoch += 1;
+    updateSoundControl();
+    try { sessionStorage.setItem(soundKey,soundEnabled ? "on" : "off"); } catch { /* private mode */ }
+    if (soundEnabled) {
+      unlockSound();
+      if (audioMaster && audioContext) audioMaster.gain.setValueAtTime(soundVolume,audioContext.currentTime);
+    } else if (audioMaster && audioContext) {
+      audioMaster.gain.setValueAtTime(0,audioContext.currentTime);
+      // A very quick on/off/on must not revive a queued collision sound.
+      for (const source of activeWoodSources) {
+        try { source.stop(); } catch { /* already ended */ }
+      }
+      activeWoodSources.clear();
+      lastSoundAt = -1;
+    }
+  });
+
   function setButton(label) {
     button.innerHTML = '<span aria-hidden="true">✦</span> ' + label + ' <span aria-hidden="true">✦</span>';
   }
@@ -50,10 +175,11 @@
       ? "4 / 4 往復　手を離してください"
       : completed + " / 4 往復" + (half ? "　反対方向へ" : ""));
   }
-  function addStroke() {
+  function addStroke(soundDelay = 0) {
     if (strokes < REQUIRED_STROKES) {
       strokes += 1;
       refreshProgress();
+      playWoodSound(soundDelay);
     }
   }
   function reset() {
@@ -127,6 +253,7 @@
     box.classList.add("is-drawing");
     setTimeout(() => {
       const index = randomIndex(fortunes.length);
+      playWoodSound(0,true);
       try { sessionStorage.setItem(key, String(index)); } catch { /* no persistence needed */ }
       box.classList.remove("is-drawing");
       box.classList.add("is-revealed");
@@ -147,6 +274,8 @@
 
   box.addEventListener("pointerdown", (event) => {
     if (drawing || revealed || gesture || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    // Unlock audio from the gesture, without making sound until a stroke is accepted.
+    unlockSound();
     // The drag mode requires four round trips during the same pointer capture.
     strokes = 0;
     refreshProgress();
@@ -206,8 +335,9 @@
       return;
     }
     // A keyboard / tap activation represents one complete up-and-down round trip.
+    unlockSound();
     addStroke();
-    addStroke();
+    addStroke(0.105);
     if (strokes === REQUIRED_STROKES) {
       finishDraw();
       return;

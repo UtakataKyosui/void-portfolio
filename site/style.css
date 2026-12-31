@@ -146,3 +146,10 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 
 /* Traditional omikuji result: eight concise subjects and readable labels. */
 .fortune-grid{align-items:start}.fortune-details dt{font-size:13px;line-height:1.45}.fortune-details dt span{display:block;font-weight:normal;font-size:9px;color:#8a714b;letter-spacing:.02em}.fortune-details dd{font-size:13px;line-height:1.65}.fortune-details div{grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:12px;padding:9px 0}.paper-inner{height:auto}.fortune-message{line-height:1.85}.fortune-before{min-height:297px}@media(max-width:620px){.fortune-draw{position:static}.fortune-details dt{font-size:12px}.fortune-details dd{font-size:12px}.fortune-details div{grid-template-columns:minmax(65px,auto) minmax(0,1fr);gap:9px}.fortune-before{min-height:258px}}
+
+/* Audio belongs to the draw alone; keep the volume preference close to its controls. */
+.sound-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:7px 0 0;padding:6px 13px;border:1px solid #d9bd8466;border-radius:2px;background:transparent;color:#e4c88d;font-size:12px;letter-spacing:.025em;line-height:1.35;cursor:pointer;transition:background-color .15s,border-color .15s}
+.sound-toggle:hover{background:#d9bd841a;border-color:#d9bd84}
+.sound-toggle .sound-muted,.sound-toggle[aria-pressed="false"] .sound-waves{display:none}
+.sound-toggle[aria-pressed="false"] .sound-muted{display:inline}
+.sound-toggle[aria-pressed="false"]{color:#c8d7dd}

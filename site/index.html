@@ -81,22 +81,22 @@
         <span class="landscape-label"><span>初日の出</span><span>THE FIRST SUNRISE</span></span>
       </div>
     </div>
-    <div class="hero-bottom"><span>元旦 / 2027</span><span>新しい一年へ、光を。</span><a href="#film">SCROLL <span aria-hidden="true">↓</span></a></div>
+    <div class="hero-bottom"><span>元旦 / 2027</span><span>2027年 新年のご挨拶</span><a href="#film">SCROLL <span aria-hidden="true">↓</span></a></div>
   </section>
 
   <section class="section film-section" id="film" aria-labelledby="film-heading">
     <div class="section-inner">
       <div class="section-heading">
-        <div><p class="eyebrow on-dark"><span class="section-number">01</span> THE NEW YEAR FILM</p><h2 id="film-heading">夜明けへ。</h2></div>
-        <p>青い炎、泡沫の紋章、そして海に昇る初日の出。<br>2027年の始まりを、短い映像に込めました。</p>
+        <div><p class="eyebrow on-dark"><span class="section-number">01</span> THE NEW YEAR FILM</p><h2 id="film-heading">新年のご挨拶</h2></div>
+        <p>2027年の新年のお祝い動画です。</p>
       </div>
       <div class="video-shell">
         <video aria-label="2027年 新年のお祝い動画" controls playsinline preload="metadata" poster="./media/newyear-card-eto.png">
-          <source src="./media/newyear-2027-eto-acoustic.mp4" type="video/mp4">
-          <p>動画を再生できない場合は、<a href="./media/newyear-2027-eto-acoustic.mp4" download>こちらからダウンロード</a>してください。</p>
+          <source src="./media/newyear-2027-solemn.mp4" type="video/mp4">
+          <p>動画を再生できない場合は、<a href="./media/newyear-2027-solemn.mp4" download>こちらからダウンロード</a>してください。</p>
         </video>
       </div>
-      <div class="media-meta"><span>UTAKATA KYOSUI / NEW YEAR 2027</span><a href="./media/newyear-2027-eto-acoustic.mp4" download="utakata-newyear-2027.mp4">動画を保存 <span aria-hidden="true">↓</span></a></div>
+      <div class="media-meta"><span>UTAKATA KYOSUI / NEW YEAR 2027</span><a href="./media/newyear-2027-solemn.mp4" download="utakata-newyear-2027.mp4">動画を保存 <span aria-hidden="true">↓</span></a></div>
     </div>
   </section>
 
@@ -181,6 +181,14 @@
           <p class="shake-feedback" id="shake-feedback" aria-live="polite" aria-atomic="true">0 / 4 往復</p>
           <button class="button draw-button" type="button" id="draw-button" aria-describedby="shake-alternative"><span aria-hidden="true">✦</span> 1往復振る <span aria-hidden="true">✦</span></button>
           <p class="shake-alternative" id="shake-alternative">ドラッグしにくい場合は、ボタンを4回押しても引けます（1回につき1往復）。</p>
+          <button class="sound-toggle" type="button" id="sound-toggle" aria-label="おみくじの効果音" aria-pressed="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9v6h4l5 4V5L8 9H4Z"/>
+              <g class="sound-waves"><path d="M16 8q4 4 0 8M19 5q7 7 0 14"/></g>
+              <g class="sound-muted"><path d="m17 9 5 6m0-6-5 6"/></g>
+            </svg>
+            <span id="sound-toggle-label">効果音：オン</span>
+          </button>
           <p class="fortune-note">このおみくじは新年を楽しむための創作の占いです。</p>
         </div>
         <div class="fortune-paper" id="fortune-paper">
