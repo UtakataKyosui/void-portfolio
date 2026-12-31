@@ -108,10 +108,12 @@ export function mountFortuneTie(doc, win) {
     if(event.pointerType!=="mouse"&&!grip.contains(event.target))return;
     if(event.target.closest?.("button,a,input,textarea,select"))return;
     gesture={id:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,active:false};
-    paper.setPointerCapture(event.pointerId);
+    try { paper.setPointerCapture(event.pointerId); } catch { /* document tracking still works */ }
     event.preventDefault();
   });
-  paper.addEventListener("pointermove",event=>{
+  // Track the active pointer at document level as well as requesting capture.
+  // This remains reliable when the pointer leaves the sheet or capture is not delivered.
+  doc.addEventListener("pointermove",event=>{
     if(!gesture||event.pointerId!==gesture.id)return;
     gesture.x=event.clientX;gesture.y=event.clientY;
     if(!gesture.active&&Math.hypot(gesture.x-gesture.startX,gesture.y-gesture.startY)>=6) {
@@ -120,14 +122,14 @@ export function mountFortuneTie(doc, win) {
       frame=win.requestAnimationFrame(autoscroll);
     }
     updateTarget();
-  });
-  paper.addEventListener("pointerup",event=>{
+  },true);
+  doc.addEventListener("pointerup",event=>{
     if(!gesture||event.pointerId!==gesture.id)return;
     const shouldTie=gesture.active&&dropTarget(event.clientX,event.clientY);
     cancelDrag();
     if(shouldTie)tie();
-  });
-  paper.addEventListener("pointercancel",event=>{if(gesture?.id===event.pointerId)cancelDrag();});
+  },true);
+  doc.addEventListener("pointercancel",event=>{if(gesture?.id===event.pointerId)cancelDrag();},true);
   paper.addEventListener("lostpointercapture",event=>{if(gesture?.id===event.pointerId)cancelDrag();});
   doc.addEventListener("keydown",event=>{if(event.key==="Escape"&&gesture)cancelDrag();});
   button.addEventListener("click",()=>{if(state.isReady()&&!tying)tie();});

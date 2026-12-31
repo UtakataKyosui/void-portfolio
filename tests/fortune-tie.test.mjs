@@ -39,11 +39,11 @@ function fixture() {
     }];
   }));
   let next=0;const frames=new Map(), map=new Map();
-  const doc={getElementById:id=>elements[id],addEventListener(){}};
+  const docEvents={};const doc={getElementById:id=>elements[id],addEventListener(k,fn){docEvents[k]=fn;}};
   const win={innerHeight:800,matchMedia:()=>({matches:true}),sessionStorage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)},requestAnimationFrame(f){frames.set(++next,f);return next},cancelAnimationFrame(id){frames.delete(id)},scrollBy(){}};
   const controller=mountFortuneTie(doc,win);
   const paper=elements["fortune-paper"], grip=elements["fortune-grab"], scene=elements["tie-scene"], button=elements["tie-button"], ghost=elements["tie-drag-ghost"];
-  const pointer=(type,x,y,device="mouse",target=paper)=>paper.events[type]({clientX:x,clientY:y,isPrimary:true,pointerType:device,pointerId:1,button:0,target,preventDefault(){}});
+  const pointer=(type,x,y,device="mouse",target=paper)=>(paper.events[type]||docEvents[type])({clientX:x,clientY:y,isPrimary:true,pointerType:device,pointerId:1,button:0,target,preventDefault(){}});
   return {controller,paper,grip,scene,button,ghost,pointer,frames};
 }
 test("actual paper drags to rack; outside, click and cancellation do not tie",()=>{
