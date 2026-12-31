@@ -44,6 +44,12 @@ jobs:
           URL=https://utakata-newyear-2027.utakata.workers.dev
           curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 "$URL/" -o /tmp/newyear-index.html
           grep -q 'id="draw-button"' /tmp/newyear-index.html
+          grep -Fq 'property="og:url" content="https://utakata-newyear-2027.utakata.workers.dev/"' /tmp/newyear-index.html
+          grep -Fq 'property="og:image" content="https://utakata-newyear-2027.utakata.workers.dev/media/newyear-card-eto.png"' /tmp/newyear-index.html
+          grep -Fq 'property="og:image:width" content="1920"' /tmp/newyear-index.html
+          grep -Fq 'property="og:image:height" content="1080"' /tmp/newyear-index.html
+          grep -Fq 'name="twitter:card" content="summary_large_image"' /tmp/newyear-index.html
+          grep -Fq 'name="twitter:image" content="https://utakata-newyear-2027.utakata.workers.dev/media/newyear-card-eto.png"' /tmp/newyear-index.html
           grep -q 'media/newyear-card-vertical-eto.png' /tmp/newyear-index.html
           grep -q 'media/newyear-2027-flip.mp4' /tmp/newyear-index.html
           curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-card-eto.png" -o /tmp/newyear-card.png
