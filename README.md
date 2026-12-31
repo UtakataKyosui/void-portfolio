@@ -72,6 +72,14 @@ npm run build
 
 CloudflareへのデプロイにはCloudflareアカウントが必要です。初回は `npx void deploy --platform cloudflare` を実行してください。詳しくは [Void Quickstart](https://void.cloud/guide/quickstart) を参照してください。
 
+### 正月デザインの自動マージ
+
+[`newyear-merge.yml`](.github/workflows/newyear-merge.yml) が日本時間の1月1日0時7分から数回起動し、`newyear-<その年>` ブランチを `main` へマージして本番へデプロイします。マージの前に、マージ後の内容で CI と同じ確認を行います。
+
+- ブランチがないときと、すでに `main` に入っているときは、マージしません。
+- 競合、確認の失敗、`.github/workflows` の変更があるときは、`main` を変えずに失敗で終わります。
+- 事前の確認や再実行は、Actions の「Merge New Year design」の「Run workflow」で行います。`dry_run` にチェックが入っていれば、`main` は変わりません。チェックを外したマージは、1月1日〜3日だけ動きます。
+
 ### お問い合わせ
 
 お問い合わせフォームは設けず、Home の Contact にメールアドレス（`src/content/portfolio.ts` の `contact.email`）を掲載しています。
