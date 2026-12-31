@@ -70,7 +70,7 @@ export function mountGoshuin(doc,win) {
     download.disabled=true;status.textContent="記念印の画像を準備しています。";
     try{
       const image=new win.Image();
-      image.src="./media/goshuin-wave-2027.svg";
+      image.src="./media/goshuin-hana-2027.svg";
       await image.decode();
       const canvas=doc.createElement("canvas");canvas.width=1140;canvas.height=1560;
       const ctx=canvas.getContext("2d");if(!ctx)throw Error("canvas unavailable");
