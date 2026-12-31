@@ -34,7 +34,7 @@
   let gesture = null;
   let keyAnimation = null;
 
-  // Original interaction sound assets rendered offline with Lumina SFX v1.5.0.
+  // Recorded CC0 wooden-stick and matchbox sound effects from Freesound.
   // The source is bundled locally; loading bytes is silent. AudioContext starts
   // only from a pointerdown or button activation. See the repository SFX notes.
   const soundToggle = document.getElementById("sound-toggle");
@@ -69,7 +69,7 @@
   function loadSoundAssets() {
     if (!assetsPromise) {
       // Fetch only the two compact same-origin WAV files, never an external service.
-      assetsPromise = Promise.all(["./media/omikuji-rattle.wav","./media/omikuji-stick.wav"].map(async (path) => {
+      assetsPromise = Promise.all(["./media/omikuji-wood-rattle.wav","./media/omikuji-wood-stick.wav"].map(async (path) => {
         const response = await fetch(path);
         if (!response.ok) throw new Error("Effect unavailable");
         return response.arrayBuffer();

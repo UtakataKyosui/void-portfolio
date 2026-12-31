@@ -1,5 +1,40 @@
 # おみくじの効果音
 
+## 現在採用している実録音（2026-12-31）
+
+木の質感をより自然にするため、初版の Lumina SFX 版から、Freesound の作者が **CC0 1.0**（パブリックドメイン相当）で公開した実録音に差し替えた。合成音や楽曲は含まない。公開されている公式 HQ プレイヤー用 MP3 を使用し、ログインが必要な原本ダウンロードは行っていない。
+
+### 使用した録音とクレジット
+
+| 録音・作者 | 調整内容 | ライセンス |
+| --- | --- | --- |
+| [Falling Sticks.wav — Shamewap](https://freesound.org/people/Shamewap/sounds/389679/) | 実際の木の棒が落ちて互いに当たる音。0.40–0.64秒の複数の乾いた木の打音を主成分とした。 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Matchbox shake 2 — giddster](https://freesound.org/people/giddster/sounds/866722/) | Zoom H1で録音されたマッチ箱を振る音。0.01–0.25秒を加え、棒が容器の中で動く軽い質感を補った。 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Sticks Hitting sticks.wav — worthahep88](https://freesound.org/people/worthahep88/sounds/319217/) | 木の棒が互いに当たる鈍い音。5.42–5.54秒の単発を棒の出るタイミングに使用。 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+各作者の公開ページで素材の説明と CC0 表記を確認した。CC0 は改変・商用利用・再配布を許可するため、公開 GitHub リポジトリおよびブラウザーからアクセスできる WAV の配信にも適している。クレジットは必須ではないが、出典・作者を記録する。
+
+実際のおみくじ筒そのものの録音ではなく、木の棒とマッチ箱という物理的な音源を短く編集した近似。実物のおみくじ音も調査したが、ポケットサウンドの利用規約には素材単体の再配布・直リンク禁止、クレジット要件があるため、公開ソースリポジトリと WAV を配信する本用途では CC0 を優先した。爪楊枝ホルダーの [Toothpick Holder Shacking.wav — KCJones321](https://freesound.org/people/KCJones321/sounds/411204/) も CC0 の実録音として比較し、より複数の木の打音を含む Falling Sticks を採用した。
+
+### 現行ファイル
+
+| ファイル | 尺・形式 | ピーク / 平均 | SHA-256 |
+| --- | --- | --- | --- |
+| `site/media/omikuji-wood-rattle.wav` | 0.240秒 / mono PCM16 44.1kHz / 21,212 bytes | -4.4 / -25.7 dBFS | `9774c9ba2601d956137393d5e2ca87c227c350b5b0b1c01df5814fce749d59d2` |
+| `site/media/omikuji-wood-stick.wav` | 0.120秒 / mono PCM16 44.1kHz / 10,628 bytes | -8.0 / -26.5 dBFS | `82a8b7674aad7984c71d699c40e463f10693abf9951739bb054367013a8c2a01` |
+
+加工は FFmpeg によるモノラル 44.1kHz PCM へのデコードと区間抽出、DC除去、短い端部フェード、音量調整、2つの実録音の重ね合わせのみ。rattle は各区間をピーク0.72・0.28にそろえて加算し、ピーク0.60に正規化。stick はピーク0.40に正規化した。主要な音は木の棒で、容器音は補助的に加えている。バージョン付きファイル名で旧効果音のキャッシュを回避する。
+
+再生成に使用した public HQ preview URL（各素材の公開ページ内プレイヤーに記載）:
+
+- https://cdn.freesound.org/previews/389/389679_6861640-hq.mp3 （SHA-256: `2cd8a1419f028f97c73b7ef5797a6b55f1d7e4b2adc19741fe3f5de8a2f606a3`）
+- https://cdn.freesound.org/previews/866/866722_1738686-hq.mp3 （SHA-256: `0ff28320bf29c02a299879076229a92fe10093f460f385d3312724db27f00211`）
+- https://cdn.freesound.org/previews/319/319217_3443504-hq.mp3 （SHA-256: `e30d25c5637f362466b388ba2172900816447886f2095db751d2946c976db2fd`）
+
+録音の利用者として、公式公開プレビューから取得できる範囲のみを使用した。原本のログイン制限は回避していない。
+
+## 初版の制作記録（Lumina SFX 版・現行実行時は未使用）
+
 ## 採用した制作ツール
 
 [Lumina SFX](https://github.com/LuminaBench/lumina-sfx) v1.5.0
@@ -42,7 +77,7 @@ CLI の JSON 結果で両レシピとも `pass:true`、QA 4 variants を確認�
 
 - [Lumina SFX — Split License（固定コミット）](https://github.com/LuminaBench/lumina-sfx/blob/81939e56b880532b2cb094954a50c5aa7a2ea302/LICENSE)。コードとドキュメントは MIT、音声レシピおよびそのレンダリングは Lumina Open Game Audio License 1.0。個人・商用アプリでのランタイム音声の利用・配布が許可されている。音声パック、サンプル集、学習用データセット、Agent Skill としての再配布は禁止。
 - rattle のレシピ内録音：Hano_van_Dalen, [WOODImpt_Large Axe Chopping Small Log_HvD_OwSFX](https://freesound.org/people/Hano_van_Dalen/sounds/767326/), CC0-1.0。録音クレジットは Lumina CLI のレンダリング結果にも含まれる。stick は手続き生成（録音なし）。
-- 本リポジトリではアプリ内で使用するレンダリング済み WAV 2点と再生成用のパラメーターのみを収録し、Lumina 本体・レシピ集・録音カタログは再配布しない。
+- 初版ではアプリ内で使用するレンダリング済み WAV 2点と再生成用のパラメーターのみを収録した。現行版本体ではこれらの WAV を使用しない。Lumina 本体・レシピ集・録音カタログは再配布しない。
 
 ## 実行時の設計
 
