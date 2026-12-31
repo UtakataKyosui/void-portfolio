@@ -44,11 +44,20 @@ jobs:
       - name: Verify public site, card and video
         run: |
           URL=https://utakata-newyear-2027.utakata.workers.dev
-          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 "$URL/" -o /tmp/newyear-index.html
+          # Wait for the new deployment to reach the public edge, not just a 200 from the old version.
+          for attempt in {1..12}; do
+            if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/?v=$GITHUB_SHA" -o /tmp/newyear-index.html &&
+              grep -Fq 'id="countdown-clock"' /tmp/newyear-index.html &&
+              curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/countdown.mjs?v=$GITHUB_SHA" -D /tmp/newyear-countdown.headers -o /tmp/newyear-countdown.mjs &&
+              cmp -s site/countdown.mjs /tmp/newyear-countdown.mjs; then
+              break
+            fi
+            sleep 3
+          done
           grep -q 'id="draw-button"' /tmp/newyear-index.html
           grep -Fq 'id="countdown-clock"' /tmp/newyear-index.html
-          curl -fsSL --max-time 30 "$URL/countdown.mjs" -o /tmp/newyear-countdown.mjs
           cmp site/countdown.mjs /tmp/newyear-countdown.mjs
+          grep -Ei '^content-type: *(application|text)/(javascript|ecmascript)' /tmp/newyear-countdown.headers
           grep -Fq 'property="og:url" content="https://utakata-newyear-2027.utakata.workers.dev/"' /tmp/newyear-index.html
           grep -Fq 'property="og:image" content="https://utakata-newyear-2027.utakata.workers.dev/media/newyear-card-eto.png"' /tmp/newyear-index.html
           grep -Fq 'property="og:image:width" content="1920"' /tmp/newyear-index.html
