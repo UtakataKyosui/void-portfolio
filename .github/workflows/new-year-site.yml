@@ -1,0 +1,52 @@
+name: Deploy 2027 New Year greeting site
+on:
+  push:
+    branches: [deploy/newyear-2027-site]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: utakata-newyear-2027-greeting
+  cancel-in-progress: true
+jobs:
+  deploy-site:
+    if: github.ref == 'refs/heads/deploy/newyear-2027-site'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Validate assets-only build
+        run: |
+          sha256sum -c assets.sha256
+          npx --no-install cf deploy ./site --provision=false --dry-run
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path(".cloudflare/output/v1/workers/default/worker.config.json")
+          config = json.loads(p.read_text())
+          assert config["name"] == "utakata-newyear-2027"
+          assert not any(config.get(k) for k in ("env","routes","triggers","durableObjects","queues","workflows","services"))
+          config["workersDev"] = True
+          config["previewUrls"] = False
+          p.write_text(json.dumps(config))
+          PY
+      - name: Deploy dedicated static Worker
+        run: npx --no-install cf deploy --prebuilt --provision=false
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_WORKERS_SUBDOMAIN: utakata
+      - name: Verify public site, card and video
+        run: |
+          URL=https://utakata-newyear-2027.utakata.workers.dev
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 "$URL/" -o /tmp/newyear-index.html
+          grep -q 'id="draw-button"' /tmp/newyear-index.html
+          grep -q 'media/newyear-2027.mp4' /tmp/newyear-index.html
+          curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-card.png" -o /tmp/newyear-card.png
+          curl --fail --silent --show-error --max-time 30 "$URL/media/newyear-2027.mp4" -o /tmp/newyear-2027.mp4
+          cmp site/media/newyear-card.png /tmp/newyear-card.png
+          cmp site/media/newyear-2027.mp4 /tmp/newyear-2027.mp4
+          echo "Published: $URL/" >> "$GITHUB_STEP_SUMMARY"
