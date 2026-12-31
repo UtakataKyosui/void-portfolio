@@ -257,3 +257,7 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 @media(max-width:850px){.goshuin-grid{grid-template-columns:1fr;gap:25px}.goshuin-sheet{max-width:610px}}
 @media(max-width:690px){.goshuin-sheet{max-width:382px}.goshuin-book{grid-template-columns:30px minmax(0,1fr);padding:6px}.goshuin-book-left{background:linear-gradient(90deg,#f6ecd5,#fffdfa 65%,#e5d7bb)}.goshuin-page-prompt{min-height:125px;padding:14px 7px}.goshuin-page-prompt strong{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.goshuin-page-icon{transform:none}}
+
+/* Direct links from the hero land on the physical book, including mobile. */
+#goshuin-book{scroll-margin-top:24px}
+@media(max-width:355px){.header nav{gap:5px;font-size:10px}.wordmark small{letter-spacing:.02em}}
