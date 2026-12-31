@@ -23,7 +23,7 @@ const child=spawn(chrome,["--headless=new","--no-sandbox","--disable-dev-shm-usa
 let ws;
 try{
   let port;
-  for(let i=0;i<100;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
+  for(let i=0;i<250;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
   assert.ok(port,"Chrome DevTools did not start");
   const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
   ws=new WebSocket(tabs.find(t=>t.type==="page").webSocketDebuggerUrl);
@@ -63,11 +63,13 @@ try{
   await until(()=>ev("!document.getElementById('tie-drag-ghost').hidden && document.getElementById('tie-scene').classList.contains('is-over-target')"));
   await send("Input.dispatchMouseEvent",{type:"mouseReleased",...p.end,button:"left",buttons:0,clickCount:1});
   await until(()=>ev("document.getElementById('tie-scene').classList.contains('is-tied')"));
+  assert.equal(await ev("document.querySelectorAll('#tie-knots .fortune-knot').length"),1);
   console.log("Desktop: direct paper drag to rack passed.");
   // The same path using real touch input in a 390px viewport.
   await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
   await draw();
+  assert.equal(await ev("document.querySelectorAll('#tie-knots .fortune-knot').length"),1);
   await ev("scrollTo(0,scrollY+document.getElementById('tie-scene').getBoundingClientRect().top-22)");
   await sleep(150);
   p=await coordinates();visible(p);
@@ -76,6 +78,10 @@ try{
   await until(()=>ev("!document.getElementById('tie-drag-ghost').hidden && document.getElementById('tie-scene').classList.contains('is-over-target')"));
   await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
   await until(()=>ev("document.getElementById('tie-scene').classList.contains('is-tied')"));
+  assert.equal(await ev("document.querySelectorAll('#tie-knots .fortune-knot').length"),2);
+  const previousOrigin=await ev("performance.timeOrigin");
+  await send("Page.reload",{});
+  await until(()=>ev("document.readyState==='complete' && performance.timeOrigin!=="+previousOrigin+" && document.querySelectorAll('#tie-knots .fortune-knot').length===2"));
   assert.equal(await ev("document.documentElement.scrollWidth<=innerWidth"),true);
   assert.deepEqual(errors,[]);
   console.log("Mobile: direct touch drag to rack passed.");

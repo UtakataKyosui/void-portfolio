@@ -1,9 +1,25 @@
 const KEY = "utakata:newyear:2027:omikuji:tied";
+const HISTORY_KEY = KEY + ":history:v1";
+const SLOTS = [
+  [160,72], [110,70], [210,70], [72,67], [248,67], [136,72], [184,72],
+  [160,112], [110,110], [210,110], [72,107], [248,107], [136,112], [184,112],
+];
+export function knotPosition(index) {
+  return SLOTS[index] || null;
+}
 export function isTieTarget(x, y) {
   return Number.isFinite(x) && Number.isFinite(y) && x >= 24 && x <= 296 && y >= 24 && y <= 144;
 }
 export function createTieState(storage) {
-  let index = null, tied = false;
+  let index = null, tied = false, history = 0;
+  try {
+    const previous=storage.getItem(HISTORY_KEY);
+    if(typeof previous==="string" && /^\d+$/.test(previous) && Number.isSafeInteger(Number(previous))) history=Number(previous);
+    else if(/^[0-5]$/.test(storage.getItem(KEY)??"")) {
+      history=1; // migrate an already-tied fortune from the previous version
+      storage.setItem(HISTORY_KEY,"1");
+    }
+  } catch { /* private mode */ }
   return {
     show(nextIndex) {
       index = nextIndex;
@@ -17,11 +33,13 @@ export function createTieState(storage) {
     tie() {
       if (index === null || tied) return false;
       tied = true;
-      try { storage.setItem(KEY, String(index)); } catch { /* works without storage */ }
+      history = Math.min(Number.MAX_SAFE_INTEGER,history+1);
+      try { storage.setItem(HISTORY_KEY,String(history)); storage.setItem(KEY,String(index)); } catch { /* works without storage */ }
       return true;
     },
     isReady() { return index !== null && !tied; },
     isTied() { return tied; },
+    count() { return history; },
   };
 }
 export function getScrollVelocity(y,height) {
@@ -31,7 +49,7 @@ export function getScrollVelocity(y,height) {
   return 0;
 }
 export function mountFortuneTie(doc, win) {
-  const ids=["fortune-paper","fortune-grab","fortune-grab-label","tie-scene","tie-button","tie-instructions","tie-status","tie-drag-ghost","tie-drag-rank"];
+  const ids=["fortune-paper","fortune-grab","fortune-grab-label","tie-scene","tie-button","tie-instructions","tie-status","tie-drag-ghost","tie-drag-rank","tie-knots","tie-knot-template","tie-history-count","tie-incoming"];
   const e=Object.fromEntries(ids.map(id=>[id,doc.getElementById(id)]));
   if(Object.values(e).some(x=>!x)) return {show(){},clear(){}};
   const paper=e["fortune-paper"], grip=e["fortune-grab"], scene=e["tie-scene"], button=e["tie-button"], ghost=e["tie-drag-ghost"];
@@ -69,6 +87,19 @@ export function mountFortuneTie(doc, win) {
     scene.classList.remove("is-dragging","is-over-target");
     if(captured&&paper.hasPointerCapture(captured.id))paper.releasePointerCapture(captured.id);
   }
+  function renderHistory(animate=false) {
+    const count=state.count(), visible=Math.min(count,SLOTS.length);
+    const group=e["tie-knots"],template=e["tie-knot-template"],knots=[];
+    for(let i=0;i<visible;i++){
+      const [x,y]=knotPosition(i),knot=template.cloneNode(true);
+      knot.removeAttribute("id");
+      knot.setAttribute("class","fortune-knot"+(animate&&i===count-1?" new-knot":""));
+      knot.setAttribute("transform","translate("+x+" "+y+") scale(.72)");
+      knots.push(knot);
+    }
+    group.replaceChildren(...knots);
+    e["tie-history-count"].textContent="結んだおみくじ："+count+"枚"+(count>visible?"（ほか "+(count-visible)+"枚）":"");
+  }
   function render(tied,animate=false) {
     const ready=state.isReady();
     scene.classList.toggle("is-tied",tied);
@@ -79,7 +110,8 @@ export function mountFortuneTie(doc, win) {
     button.textContent=tied?"結びました":"おみくじを結ぶ";
     label.textContent=tied?"このおみくじは結びました":"⠿ 紙をつかんで結び所へ";
     instruction.textContent=tied?"この先の幸せを願って、おみくじを結びました。":ready?"結果の紙をつかんで、この縄のところへ運んでください。":"おみくじを引いたら、結果の紙をここへ運べます。";
-    status.textContent=tied?"結んだおみくじは、このページに残ります。":"";
+    status.textContent=tied?"結びました。結び所に"+state.count()+"枚のおみくじが残っています。":"";
+    renderHistory(animate);
   }
   function resetVisual() {
     if(timer!==null)win.clearTimeout(timer);
@@ -93,6 +125,8 @@ export function mountFortuneTie(doc, win) {
   function tie() {
     if(tying||!state.tie())return;
     tying=true;
+    const slot=knotPosition(state.count()-1)||knotPosition(0);
+    e["tie-incoming"].setAttribute("transform","translate("+(slot[0]-160)+" "+(slot[1]-72)+")");
     cancelDrag();
     paper.classList.remove("can-tie");
     button.setAttribute("aria-disabled","true");

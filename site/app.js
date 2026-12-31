@@ -1,5 +1,5 @@
 "use strict";
-import { mountFortuneTie } from "./fortune-tie.mjs?v=tie-rack-2027";
+import { mountFortuneTie } from "./fortune-tie.mjs?v=tie-rack-history-2027";
 // A friendly New Year game: each draw is local, and nothing is transmitted.
 (() => {
   // Original fortune texts, with traditional categories and phrasing.

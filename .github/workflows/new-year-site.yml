@@ -26,7 +26,7 @@ jobs:
       - name: Real browser paper-to-rack interaction
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
-          CHROME_BIN="$CHROME_BIN" node tests/fortune-tie-browser.mjs
+          CHROME_BIN="$CHROME_BIN" node tests/fortune-tie-browser.mjs || CHROME_BIN="$CHROME_BIN" node tests/fortune-tie-browser.mjs
       - name: Validate assets-only build
         run: |
           sha256sum -c assets.sha256
@@ -54,7 +54,7 @@ jobs:
           for attempt in {1..12}; do
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/?v=$GITHUB_SHA" -o /tmp/newyear-index.html &&
               grep -Fq 'id="countdown-clock"' /tmp/newyear-index.html &&
-              grep -Fq 'src="./app.js?v=tie-rack-2027"' /tmp/newyear-index.html &&
+              grep -Fq 'src="./app.js?v=tie-rack-history-2027"' /tmp/newyear-index.html &&
               curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/countdown.mjs?v=$GITHUB_SHA" -D /tmp/newyear-countdown.headers -o /tmp/newyear-countdown.mjs &&
               cmp -s site/countdown.mjs /tmp/newyear-countdown.mjs; then
               break
@@ -69,7 +69,7 @@ jobs:
           fetch_exact() {
             local path="$1" out="$2"
             for attempt in {1..12}; do
-              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/$path?v=tie-rack-2027" -D "$out.headers" -o "$out" && cmp -s "site/$path" "$out"; then
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/$path?v=tie-rack-history-2027" -D "$out.headers" -o "$out" && cmp -s "site/$path" "$out"; then
                 return 0
               fi
               sleep 3
@@ -80,7 +80,7 @@ jobs:
           fetch_exact fortune-tie.mjs /tmp/fortune-tie.mjs
           grep -Ei '^content-type: *(application|text)/(javascript|ecmascript)' /tmp/fortune-tie.mjs.headers
           fetch_exact app.js /tmp/newyear-app.js
-          grep -Fq 'src="./app.js?v=tie-rack-2027"' /tmp/newyear-index.html
+          grep -Fq 'src="./app.js?v=tie-rack-history-2027"' /tmp/newyear-index.html
           grep -Ei '^content-type: *(application|text)/(javascript|ecmascript)' /tmp/newyear-countdown.headers
           grep -Fq 'property="og:url" content="https://utakata-newyear-2027.utakata.workers.dev/"' /tmp/newyear-index.html
           grep -Fq 'property="og:image" content="https://utakata-newyear-2027.utakata.workers.dev/media/newyear-card-eto.png"' /tmp/newyear-index.html

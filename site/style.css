@@ -188,12 +188,14 @@ h2{font-family:var(--serif);font-size:clamp(32px,4vw,57px);font-weight:400;line-
 .tie-scene{display:block;width:100%;max-width:340px;height:auto;margin:5px auto;overflow:visible}
 .tie-scene.is-dragging .tie-target-halo{stroke:#d9bd84;stroke-width:2}
 .tie-scene.is-over-target .tie-target-halo{stroke:#f0d79f;stroke-width:3;stroke-dasharray:none;fill:#d9bd8425}
-.tie-drop-paper,.fortune-knot{opacity:0;pointer-events:none}
-.tie-scene.is-tied .fortune-knot{opacity:1}
+.tie-drop-paper{opacity:0;pointer-events:none}
+.fortune-knot-template{visibility:hidden;pointer-events:none}
+.fortune-knot{pointer-events:none}
+.tie-history-count{font-size:12px;line-height:1.6;color:#f0d79f;font-variant-numeric:tabular-nums;margin:9px 0 0}
 .tie-scene.is-tied .tie-target-halo,.tie-scene.is-tying .tie-target-halo{opacity:.45}
 .tie-scene.is-tying .tie-drop-paper{opacity:1;animation:tie-approach .82s ease-in-out both}
 .tie-scene.is-tying .tie-fold{transform-box:fill-box;transform-origin:center;animation:tie-fold .82s ease-in-out both}
-.tie-scene.is-tied.from-action .knot-tail{transform-box:fill-box;transform-origin:center top;animation:tie-settle .6s cubic-bezier(.2,.8,.3,1) both}
+.fortune-knot.new-knot .knot-tail{transform-box:fill-box;transform-origin:center top;animation:tie-settle .6s cubic-bezier(.2,.8,.3,1) both}
 @keyframes tie-approach{0%{transform:translate(160px,110px)}64%,100%{transform:translate(160px,72px)}}
 @keyframes tie-fold{0%,30%{transform:rotate(-8deg) scaleX(1)}55%{transform:rotate(0deg) scaleX(.35)}78%{transform:rotate(20deg) scale(.38,.65);opacity:1}100%{transform:rotate(-20deg) scale(.2,.3);opacity:0}}
 @keyframes tie-settle{0%{transform:rotate(-14deg) scaleY(.6)}55%{transform:rotate(5deg) scaleY(1.06)}100%{transform:rotate(0) scaleY(1)}}
