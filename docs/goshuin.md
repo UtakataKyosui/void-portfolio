@@ -21,3 +21,7 @@ The red portion is now an original oval ornament with repeating seigaiha arcs an
 ## Floral kimono-inspired revision
 
 Preserved the bold Yuji Boku outlines and the oval wave-and-bubble seal. Added original stylized five-petal plum blossoms on curved branches, diagonal shippō (overlapping circular) and asanoha-inspired geometric textile sections, all in the same vermilion ink and ivory negative space. This is a kimono-pattern-inspired illustration, not a reproduction of any textile, existing crest, or shrine's seal. The exact finished artwork was visually reviewed as an exported PNG before deployment; animation order and 16 brush guides are unchanged.
+
+## Date placement
+
+At the user's request, the previous left-side date and lower-right 京水 inscription were replaced by a single vertical 令和九年一月一日 at the lower right. The decorative crest and calligraphic 泡沫 are unchanged. The public SVG and PNG export use exactly the same date as the animated artwork.

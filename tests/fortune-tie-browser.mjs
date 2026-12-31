@@ -94,6 +94,8 @@ try{
   await until(()=>ev("document.getElementById('goshuin-status').textContent==='記念印が完成しました。'"));
   assert.equal(await ev("document.querySelectorAll('[data-ink-trace][stroke-dashoffset=\"0\"]').length"),16);
   assert.equal(await ev("document.querySelectorAll('[data-ink-complete][visibility=visible]').length"),2);
+  assert.equal(await ev("document.getElementById('goshuin-side-inscriptions').textContent"),"令和九年一月一日");
+  assert.equal(await ev("Array.from(document.querySelectorAll('#goshuin-side-inscriptions text')).every(t=>t.getAttribute('x')==='348')"),true);
   assert.equal(await ev("document.getElementById('goshuin-pattern').getAttribute('opacity')"),"1");
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await ev("document.getElementById('goshuin-replay').click()");
