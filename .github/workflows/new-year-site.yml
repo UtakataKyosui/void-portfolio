@@ -23,6 +23,10 @@ jobs:
         run: |
           node --check site/app.js
           node --test tests/countdown.test.mjs tests/fortune-tie.test.mjs
+      - name: Real browser paper-to-rack interaction
+        run: |
+          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          CHROME_BIN="$CHROME_BIN" node tests/fortune-tie-browser.mjs
       - name: Validate assets-only build
         run: |
           sha256sum -c assets.sha256
@@ -50,7 +54,7 @@ jobs:
           for attempt in {1..12}; do
             if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/?v=$GITHUB_SHA" -o /tmp/newyear-index.html &&
               grep -Fq 'id="countdown-clock"' /tmp/newyear-index.html &&
-              grep -Fq 'id="tie-scene"' /tmp/newyear-index.html &&
+              grep -Fq 'id="tie-drag-ghost"' /tmp/newyear-index.html &&
               curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$URL/countdown.mjs?v=$GITHUB_SHA" -D /tmp/newyear-countdown.headers -o /tmp/newyear-countdown.mjs &&
               cmp -s site/countdown.mjs /tmp/newyear-countdown.mjs; then
               break
@@ -61,6 +65,9 @@ jobs:
           grep -Fq 'id="countdown-clock"' /tmp/newyear-index.html
           cmp site/countdown.mjs /tmp/newyear-countdown.mjs
           grep -Fq 'id="tie-scene"' /tmp/newyear-index.html
+          grep -Fq 'id="tie-drag-ghost"' /tmp/newyear-index.html
+          curl -fsSL --max-time 30 -H 'Cache-Control: no-cache' "$URL/style.css?v=$GITHUB_SHA" -o /tmp/newyear-style.css
+          cmp site/style.css /tmp/newyear-style.css
           curl -fsSL --max-time 30 -H 'Cache-Control: no-cache' "$URL/fortune-tie.mjs?v=$GITHUB_SHA" -D /tmp/fortune-tie.headers -o /tmp/fortune-tie.mjs
           cmp site/fortune-tie.mjs /tmp/fortune-tie.mjs
           grep -Ei '^content-type: *(application|text)/(javascript|ecmascript)' /tmp/fortune-tie.headers

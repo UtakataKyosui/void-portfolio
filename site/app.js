@@ -209,8 +209,8 @@ import { mountFortuneTie } from "./fortune-tie.mjs";
   }
 
   function show(index, animate, announce) {
-    tie.show(index);
     const item = fortunes[index];
+    tie.show(index,item.type);
     document.getElementById("fortune-number").textContent = "第" + ("一二三四五六"[index]) + "番";
     document.getElementById("fortune-value").textContent = item.type;
     document.getElementById("fortune-message").textContent = item.message;

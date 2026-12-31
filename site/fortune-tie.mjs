@@ -1,9 +1,7 @@
 const KEY = "utakata:newyear:2027:omikuji:tied";
-const START_X = 62, START_Y = 121, KNOT_X = 210, KNOT_Y = 72;
 export function isTieTarget(x, y) {
-  return Number.isFinite(x) && Number.isFinite(y) && x >= 137 && x <= 286 && Math.abs(y - KNOT_Y) <= 24;
+  return Number.isFinite(x) && Number.isFinite(y) && x >= 24 && x <= 296 && y >= 24 && y <= 144;
 }
-
 export function createTieState(storage) {
   let index = null, tied = false;
   return {
@@ -22,105 +20,120 @@ export function createTieState(storage) {
       try { storage.setItem(KEY, String(index)); } catch { /* works without storage */ }
       return true;
     },
+    isReady() { return index !== null && !tied; },
     isTied() { return tied; },
   };
 }
-
+export function getScrollVelocity(y,height) {
+  const edge = Math.min(90,height*.16);
+  if(y<edge) return -Math.min(18,Math.ceil((edge-y)/edge*18));
+  if(y>height-edge) return Math.min(18,Math.ceil((y-height+edge)/edge*18));
+  return 0;
+}
 export function mountFortuneTie(doc, win) {
-  const scene = doc.getElementById("tie-scene");
-  const slip = doc.getElementById("tie-slip");
-  const button = doc.getElementById("tie-button");
-  const instruction = doc.getElementById("tie-instructions");
-  const status = doc.getElementById("tie-status");
-  if (!scene || !slip || !button || !instruction || !status) return {show(){},clear(){}};
-  const initialInstruction = instruction.textContent;
-  const motion = win.matchMedia("(prefers-reduced-motion: reduce)");
-  const state = createTieState({
-    getItem: key => win.sessionStorage.getItem(key),
-    setItem: (key,value) => win.sessionStorage.setItem(key,value),
-    removeItem: key => win.sessionStorage.removeItem(key),
+  const ids=["fortune-paper","fortune-grab","fortune-grab-label","tie-scene","tie-button","tie-instructions","tie-status","tie-drag-ghost","tie-drag-rank"];
+  const e=Object.fromEntries(ids.map(id=>[id,doc.getElementById(id)]));
+  if(Object.values(e).some(x=>!x)) return {show(){},clear(){}};
+  const paper=e["fortune-paper"], grip=e["fortune-grab"], scene=e["tie-scene"], button=e["tie-button"], ghost=e["tie-drag-ghost"];
+  const label=e["fortune-grab-label"], instruction=e["tie-instructions"], status=e["tie-status"];
+  const motion=win.matchMedia("(prefers-reduced-motion: reduce)");
+  const state=createTieState({
+    getItem:key=>win.sessionStorage.getItem(key),
+    setItem:(key,value)=>win.sessionStorage.setItem(key,value),
+    removeItem:key=>win.sessionStorage.removeItem(key),
   });
-  let drag = null, timer = null, tying = false;
-  function moveSlip(dx, dy) { slip.setAttribute("transform", "translate(" + dx + " " + dy + ")"); }
-  function cancelDrag() {
-    const captured = drag;
-    drag = null;
-    scene.classList.remove("is-dragging","is-over-target");
-    if (captured && slip.hasPointerCapture(captured.id)) slip.releasePointerCapture(captured.id);
-    moveSlip(0,0);
+  let gesture=null, frame=null, timer=null, tying=false;
+  function dropTarget(x,y) {
+    const rect=scene.getBoundingClientRect();
+    if(rect.width<=0||rect.height<=0)return false;
+    return isTieTarget((x-rect.left)/rect.width*320,(y-rect.top)/rect.height*160);
   }
-  function render(tied, animate = false) {
-    scene.classList.toggle("is-tied", tied);
-    scene.classList.toggle("from-action", tied && animate);
-    button.setAttribute("aria-disabled", String(tied));
-    button.textContent = tied ? "結びました" : "おみくじを結ぶ";
-    instruction.textContent = tied ? "この先の幸せを願って、おみくじを結びました。" : initialInstruction;
-    status.textContent = tied ? "結んだおみくじは、このページに残ります。" : "";
+  function updateTarget() {
+    if(!gesture?.active)return;
+    ghost.style.transform="translate3d("+gesture.x+"px,"+gesture.y+"px,0)";
+    scene.classList.toggle("is-over-target",dropTarget(gesture.x,gesture.y));
+  }
+  function autoscroll() {
+    if(!gesture?.active){frame=null;return;}
+    const velocity=getScrollVelocity(gesture.y,win.innerHeight);
+    if(velocity)win.scrollBy({top:velocity,behavior:"instant"});
+    updateTarget();
+    frame=win.requestAnimationFrame(autoscroll);
+  }
+  function cancelDrag() {
+    const captured=gesture;
+    gesture=null;
+    if(frame!==null){win.cancelAnimationFrame(frame);frame=null;}
+    ghost.hidden=true;
+    paper.classList.remove("is-being-tied");
+    scene.classList.remove("is-dragging","is-over-target");
+    if(captured&&paper.hasPointerCapture(captured.id))paper.releasePointerCapture(captured.id);
+  }
+  function render(tied,animate=false) {
+    const ready=state.isReady();
+    scene.classList.toggle("is-tied",tied);
+    scene.classList.toggle("from-action",tied&&animate);
+    paper.classList.toggle("can-tie",ready);
+    paper.classList.toggle("has-tied",tied);
+    button.setAttribute("aria-disabled",String(!ready));
+    button.textContent=tied?"結びました":"おみくじを結ぶ";
+    label.textContent=tied?"このおみくじは結びました":"⠿ 紙をつかんで結び所へ";
+    instruction.textContent=tied?"この先の幸せを願って、おみくじを結びました。":ready?"結果の紙をつかんで、この縄のところへ運んでください。":"おみくじを引いたら、結果の紙をここへ運べます。";
+    status.textContent=tied?"結んだおみくじは、このページに残ります。":"";
   }
   function resetVisual() {
-    if (timer !== null) win.clearTimeout(timer);
-    timer = null; tying = false;
-    cancelDrag();
-    scene.classList.remove("is-tying","from-button","from-action","is-tied");
+    if(timer!==null)win.clearTimeout(timer);
+    timer=null;tying=false;
+    cancelDrag();scene.classList.remove("is-tying","from-action","is-tied");
   }
   function finish() {
-    timer = null; tying = false;
-    scene.classList.remove("is-tying","from-button");
-    render(true, !motion.matches);
+    timer=null;tying=false;scene.classList.remove("is-tying");
+    render(true,!motion.matches);
   }
-  function tie(fromButton) {
-    if (tying || !state.tie()) return;
-    tying = true;
+  function tie() {
+    if(tying||!state.tie())return;
+    tying=true;
+    cancelDrag();
+    paper.classList.remove("can-tie");
     button.setAttribute("aria-disabled","true");
-    button.textContent = "結んでいます…";
-    status.textContent = "";
-    scene.classList.remove("is-dragging","is-over-target");
+    button.textContent="結んでいます…";
+    status.textContent="";
     scene.classList.add("is-tying");
-    if (fromButton) { moveSlip(0,0); scene.classList.add("from-button"); }
-    else moveSlip(KNOT_X-START_X,KNOT_Y-START_Y);
-    if (motion.matches) finish();
-    else timer = win.setTimeout(finish, 860);
+    if(motion.matches)finish();else timer=win.setTimeout(finish,820);
   }
-  function svgPoint(event) {
-    const matrix = scene.getScreenCTM();
-    if (!matrix) return null;
-    const point = scene.createSVGPoint();
-    point.x = event.clientX; point.y = event.clientY;
-    return point.matrixTransform(matrix.inverse());
-  }
-  function position(event) {
-    const point = svgPoint(event);
-    if (!point || !drag) return null;
-    return {x:Math.max(20, Math.min(300, START_X+point.x-drag.x)),y:Math.max(22,Math.min(140,START_Y+point.y-drag.y))};
-  }
-  slip.addEventListener("pointerdown", event=>{
-    if (state.isTied() || tying || drag || !event.isPrimary || (event.pointerType==="mouse" && event.button!==0)) return;
-    const point = svgPoint(event);
-    if (!point) return;
-    drag = {id:event.pointerId,x:point.x,y:point.y};
-    slip.setPointerCapture(event.pointerId);
-    scene.classList.add("is-dragging");
+  paper.addEventListener("pointerdown",event=>{
+    if(!state.isReady()||tying||gesture||!event.isPrimary||(event.pointerType==="mouse"&&event.button!==0))return;
+    // Mouse: the entire result sheet is grabbable. On touch, the large title
+    // area is the handle, leaving the long fortune body available for scrolling.
+    if(event.pointerType!=="mouse"&&!grip.contains(event.target))return;
+    if(event.target.closest?.("button,a,input,textarea,select"))return;
+    gesture={id:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,active:false};
+    paper.setPointerCapture(event.pointerId);
     event.preventDefault();
   });
-  slip.addEventListener("pointermove", event=>{
-    if (!drag || event.pointerId!==drag.id) return;
-    const p = position(event);
-    if (!p) return;
-    moveSlip(p.x-START_X,p.y-START_Y);
-    scene.classList.toggle("is-over-target",isTieTarget(p.x,p.y));
+  paper.addEventListener("pointermove",event=>{
+    if(!gesture||event.pointerId!==gesture.id)return;
+    gesture.x=event.clientX;gesture.y=event.clientY;
+    if(!gesture.active&&Math.hypot(gesture.x-gesture.startX,gesture.y-gesture.startY)>=6) {
+      gesture.active=true;
+      ghost.hidden=false;paper.classList.add("is-being-tied");scene.classList.add("is-dragging");
+      frame=win.requestAnimationFrame(autoscroll);
+    }
+    updateTarget();
   });
-  slip.addEventListener("pointerup", event=>{
-    if (!drag || event.pointerId!==drag.id) return;
-    const p = position(event);
-    const target = p && isTieTarget(p.x,p.y);
+  paper.addEventListener("pointerup",event=>{
+    if(!gesture||event.pointerId!==gesture.id)return;
+    const shouldTie=gesture.active&&dropTarget(event.clientX,event.clientY);
     cancelDrag();
-    if (target) tie(false);
+    if(shouldTie)tie();
   });
-  slip.addEventListener("pointercancel", event=>{if(drag?.id===event.pointerId)cancelDrag();});
-  slip.addEventListener("lostpointercapture", event=>{if(drag?.id===event.pointerId)cancelDrag();});
-  button.addEventListener("click", ()=>{if(tying || state.isTied())return;cancelDrag();tie(true);});
+  paper.addEventListener("pointercancel",event=>{if(gesture?.id===event.pointerId)cancelDrag();});
+  paper.addEventListener("lostpointercapture",event=>{if(gesture?.id===event.pointerId)cancelDrag();});
+  doc.addEventListener("keydown",event=>{if(event.key==="Escape"&&gesture)cancelDrag();});
+  button.addEventListener("click",()=>{if(state.isReady()&&!tying)tie();});
+  render(false);
   return {
-    show(index) { resetVisual(); render(state.show(index)); },
-    clear() { resetVisual(); state.clear(); render(false); },
+    show(index,rank){resetVisual();e["tie-drag-rank"].textContent=rank;render(state.show(index));},
+    clear(){resetVisual();state.clear();render(false);},
   };
 }
