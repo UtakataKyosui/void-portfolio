@@ -69,6 +69,17 @@ describe("New Year sunrise SSR", () => {
   });
 });
 
+describe("New Year sunrise layers", () => {
+  it("lets the sun emerge from behind the sea, in front of the night sky", () => {
+    const html = renderToStaticMarkup(<NewYearSunrise />);
+    const order = ["sky", "night", "dawn", "sun", "fuji", "sea", "reflection", "horizon", "dusk", "scrim"]
+      .map((layer) => html.indexOf(`class="new-year-${layer}"`));
+    expect(order).not.toContain(-1);
+    expect(order.slice(1).every((position, index) => position > order[index])).toBe(true);
+    expect(html).not.toContain("data-background-paused");
+  });
+});
+
 describe("first New Year greeting in a session", () => {
   it("opens the first time and does not reopen for the same year", () => {
     expect(shouldShowNewYearWelcome(2027, null)).toBe(true);

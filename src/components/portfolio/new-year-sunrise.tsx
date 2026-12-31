@@ -1,6 +1,10 @@
 import { useId } from "react";
 
-/** New Year: the observatory has surfaced. CSS/inline SVG only; no network assets or GPU scene. */
+/** New Year: the observatory has surfaced. CSS/inline SVG only; no network assets or GPU scene.
+ *
+ * The sunrise plays once from the CSS in new-year.css. Layer order is part of the effect: the night
+ * sky and the dawn glow sit behind the sun, and the opaque sea sits in front of it, so the sun
+ * emerges from the horizon without a clip or mask. */
 export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
   const id = useId();
   const waterId = `new-year-water-gradient-${id}`;
@@ -12,6 +16,8 @@ export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
       data-background-paused={paused ? "" : undefined}
     >
       <div className="new-year-sky" />
+      <div className="new-year-night" />
+      <div className="new-year-dawn" />
       <div className="new-year-sun" />
       {/* A distant snow-capped Fuji and auspicious gold clouds anchor the sunrise
           in a Japanese New Year print, not a generic dawn landscape. */}
@@ -126,6 +132,7 @@ export function NewYearSunrise({ paused = false }: { paused?: boolean }) {
         </g>
       </svg>
       <div className="new-year-horizon" />
+      <div className="new-year-dusk" />
       <div className="new-year-scrim" />
     </div>
   );
