@@ -11,7 +11,6 @@ export const site = {
   tagline: ["アイデアは、", "日常に転がっている。"],
   intro:
     "日常や開発の面倒をプログラムで解消するフロントエンドエンジニア。ReactとTypeScriptを軸に、Goのバックエンド開発やRustのCLI開発へ領域を広げ、新しい言語・ツールを探究しています。",
-  copyright: "© 2026 UtakataKyosui",
 } as const;
 
 // 作品の詳細ページからも戻れるよう、トップページのパスを付けておく

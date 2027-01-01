@@ -1,5 +1,6 @@
 import { LinkButton } from "@utakata-ui/react";
 import { navItems, site } from "@/content/portfolio";
+import { currentYear } from "@/lib/year-record";
 
 export function SiteFooter() {
   return (
@@ -37,7 +38,7 @@ export function SiteFooter() {
             開発ダッシュボード（本人用）
           </a>
           <p className="text-xs text-muted-foreground">{site.themeName}</p>
-          <p className="text-sm text-muted-foreground">{site.copyright}</p>
+          <p className="text-sm text-muted-foreground">{`© ${currentYear()} ${site.brand}`}</p>
         </div>
       </div>
     </footer>
